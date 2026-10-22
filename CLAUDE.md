@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-CS2242 final project: a re-implementation of **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402), a randomized reviewer–paper assignment method, plus the Default / PLRA / PM baselines. All code lives in `RAMP/`; the virtualenv is at the repo root (`.venv`). `RAMP/README.md` maps each module to its paper section and records interpretation choices where the paper is underspecified — read it before changing modeling behavior, and update it when you make a new interpretation choice.
+CS2242 final project: a re-implementation of **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402), a randomized reviewer–paper assignment method, plus the Default / PLRA / PM baselines. All code lives in `RAMP/`; `PM/` is an unmodified vendored copy of the upstream perturbed-maximization repo (github.com/YixuanEvenXu/perturbed-maximization @ 73c38bc, MIT) kept for reference — don't edit it. The virtualenv is at the repo root (`.venv`). `RAMP/README.md` maps each module to its paper section and records interpretation choices where the paper is underspecified — read it before changing modeling behavior, and update it when you make a new interpretation choice.
 
 ## Commands
 
