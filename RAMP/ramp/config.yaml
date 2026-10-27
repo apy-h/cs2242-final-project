@@ -1,0 +1,9 @@
+dataset_dir: upstream/datasets/sample
+output_dir: results/ramp
+2stage: false
+optimize_sampling: true
+maxprob: 0.9
+beta: 0.1
+reward_region: 0.05
+pen_coauthor: 0.2
+pen_2cycle: 0.1

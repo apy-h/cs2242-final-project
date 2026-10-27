@@ -1,0 +1,5 @@
+dataset_dir: upstream/datasets/sample
+output_dir: results/plra
+2stage: false
+optimize_sampling: false
+maxprob: 0.9

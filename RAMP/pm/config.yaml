@@ -1,0 +1,6 @@
+dataset_dir: upstream/datasets/sample
+output_dir: results/pm
+2stage: false
+optimize_sampling: false
+maxprob: 0.9
+beta: 0.1

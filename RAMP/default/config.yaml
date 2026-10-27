@@ -1,0 +1,4 @@
+dataset_dir: upstream/datasets/sample
+output_dir: results/default
+2stage: false
+optimize_sampling: false

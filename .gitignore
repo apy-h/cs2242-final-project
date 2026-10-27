@@ -221,3 +221,6 @@ __marimo__/
 
 # Gurobi license files (personal; never commit)
 *.lic
+
+# Experiment outputs (RAMP/<algo>/run.py)
+results/
