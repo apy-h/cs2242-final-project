@@ -36,10 +36,16 @@ How the randomized methods differ:
 | `PM/` | PM (quadratic and exponential), PLRA | Xu et al., NeurIPS 2023 | [YixuanEvenXu/perturbed-maximization](https://github.com/YixuanEvenXu/perturbed-maximization) @ `73c38bc` | Gurobi |
 | `PLRA/` | PLRA (plus fairness and institution variants) | Jecmen et al., NeurIPS 2020 | [theryanl/mitigating_manipulation_via_randomized_reviewer_assignment](https://github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment) @ `f1f382b` | Gurobi |
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** |
+| `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), **our Python port** | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
 | `archive/` | Retired: our own RAMP re-implementation and a Taylor (2008) Default | — | — | — |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability
 cap at 1.
+
+**HotCRP** is the conference system many CS venues actually use, so it serves as a "what practitioners deploy"
+baseline. HotCRP is a PHP web application, so `HOTCRP/` is a Python port of only its assignment algorithm,
+validated against brute force (see [`HOTCRP/README.md`](HOTCRP/README.md)). Like Default and MILP, it is
+deterministic.
 
 `PM/`, `PLRA/`, `MILP/` and `RAMP/upstream/` are **unmodified copies** of the upstream repos. Don't edit
 them. If something needs changing, wrap it from outside, or split it out the way `RAMP/` is.

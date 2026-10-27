@@ -21,6 +21,10 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - `RAMP/ramp/`, `RAMP/pm/`, `RAMP/plra/` and `RAMP/default/` each hold one algorithm.
   - `RAMP/common/` holds the shared loader, sampler and runner.
   - This means there are two PM implementations: `PM/` (the PM paper's) and `RAMP/pm/` (the RAMP paper's).
+- `HOTCRP/`: **our own** Python port of HotCRP's review autoassigner (kohler/hotcrp @ 14b019d, MIT-style).
+  - It is not vendored. It follows our conventions (camelCase, docstrings cite the HotCRP function each piece reproduces).
+  - Tests: `cd HOTCRP && ../.venv/bin/python -m pytest -q`.
+  - Keep it faithful to HotCRP. Record any deviation in `HOTCRP/README.md`.
 - `archive/`: retired code that is not part of the comparison. It holds our own RAMP re-implementation (`archive/ramp-reimplementation/`) and the Taylor 2008 LP (`archive/default-taylor/`).
 - Any further algorithm repos are to be added the same way: vendor them unmodified, and split them only if the user asks.
 
