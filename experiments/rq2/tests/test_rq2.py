@@ -1,0 +1,87 @@
+import numpy as np
+import pytest
+
+from benchInstance import BenchInstance, attachMetadata, loadPmDataset
+from benchMetrics import DrawMetrics
+from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runMilp, runPmq, runRamp,
+                     writeRampDataset)
+from similarityModels import generateBenchInstance
+
+
+@pytest.fixture(scope="module")
+def instance():
+    return generateBenchInstance("bids", numPapers=40, numReviewers=24, seed=3)
+
+
+def testAamasIsBidsWithPmLoads():
+    aamas = loadPmDataset("aamas2015")
+    assert aamas.similarity.shape == (613, 201)
+    assert aamas.similarityModel == "bids" and aamas.bids is not None
+    assert (aamas.ellp, aamas.ellr) == (3, 12)  # PM/python/classes.py: ellr = 6 + 6 for AAMAS
+
+
+def testSimilarityModelsHaveTheRightShape(instance):
+    assert set(np.unique(instance.similarity)) <= {0.0, 0.25, 0.5, 1.0}
+    text = generateBenchInstance("text", numPapers=40, numReviewers=24, seed=3)
+    assert text.bids is None and 0 <= text.similarity.min() and text.similarity.max() <= 1
+    assert len(np.unique(text.similarity)) > 100
+    mixed = generateBenchInstance("mixed", numPapers=40, numReviewers=24, seed=3)
+    assert np.allclose(mixed.similarity, (text.similarity + instance.similarity) / 2)
+
+
+def testMetadataIsConsistent(instance):
+    assert all(a < b for a, b in instance.coauthorPairs)
+    for paper, writers in enumerate(instance.authors):
+        assert set(writers) <= set(np.argsort(-instance.similarity[paper])[:15])
+    assert instance.conflicts().sum() == sum(len(w) for w in instance.authors)
+
+
+def testFeasibleSimilarityFloorsAllowedPairsAndZeroesConflicts(instance):
+    s = feasibleSimilarity(instance)
+    conflicts = instance.conflicts()
+    assert np.all(s[conflicts] == 0)
+    assert np.all(s[~conflicts] >= SIMILARITY_FLOOR)
+
+
+def testRampLoadsOurCsvs(instance, tmp_path):
+    from common import buildinstance
+    from common.runner import INPUT_FILENAMES
+
+    writeRampDataset(instance, tmp_path)
+    loaded = buildinstance.InputInstance(*(tmp_path / name for name in INPUT_FILENAMES))
+    assert (loaded.np, loaded.nr) == (instance.numPapers, instance.numReviewers)
+    assert sum(len(c) for c in loaded.constraint) == instance.conflicts().sum()
+    assert sum(len(b) for b in loaded.bid) == int((instance.bids > 0).sum())
+
+
+@pytest.mark.parametrize("run", [runDefault, lambda i: runPmq(i, 0.5), lambda i: runRamp(i, 0.5)])
+def testMethodsRespectConstraints(instance, run):
+    result = run(instance)
+    x = result.x
+    assert np.allclose(x.sum(axis=1), instance.ellp, atol=1e-6)
+    assert np.all(x.sum(axis=0) <= instance.ellr + 1e-6)
+    assert x.max() <= result.maxprob + 1e-6
+    assert x[instance.conflicts()].sum() < 1e-6
+
+
+@pytest.mark.skipif(not MILP_PYTHON.is_file(), reason=".venv-milp not set up")
+def testMilpReturnsAValidMatching(instance):
+    x = runMilp(instance, maxIter=2).x
+    assert set(np.unique(x)) <= {0.0, 1.0}
+    assert np.all(x.sum(axis=1) <= instance.ellp) and np.all(x.sum(axis=0) <= instance.ellr)
+    assert x[instance.conflicts()].sum() == 0
+
+
+def testDrawMetricsCountCoauthorsAndTwoCycles():
+    similarity = np.ones((2, 3))
+    inst = BenchInstance("hand", "text", similarity, similarity, ellp=2, ellr=2, region=np.array([0, 0, 1]),
+                         seniority=np.array([0, 3, 0]), authors=[[0], [1]], coauthorPairs=[(1, 2)])
+    assignment = np.array([[False, True, True],   # paper 0 (by r0): r1 and r2, coauthors
+                           [True, False, True]])  # paper 1 (by r1): r0 -> with r1 on paper 0, a 2-cycle
+    draws = DrawMetrics(inst)
+    draws.add(assignment)
+    out = draws.means()
+    assert out["coauthorCoReviews"] == 1
+    assert out["twoCycles"] == 1
+    assert out["regionDiversity"] == 1.0
+    assert out["seniorCoverage"] == 0.5

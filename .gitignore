@@ -224,3 +224,6 @@ __marimo__/
 
 # Experiment outputs (RAMP/<algo>/run.py)
 results/
+
+# Separate Python 3.11 / pandas 1.5 env for MILP/ (see experiments/rq2/README.md)
+.venv-milp

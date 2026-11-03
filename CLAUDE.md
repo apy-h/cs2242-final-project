@@ -25,6 +25,19 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - It is not vendored. It follows our conventions (camelCase, docstrings cite the HotCRP function each piece reproduces).
   - Tests: `cd HOTCRP && ../.venv/bin/python -m pytest -q`.
   - Keep it faithful to HotCRP. Record any deviation in `HOTCRP/README.md`.
+- `experiments/rq1/`: **our own** RQ1 experiment: do PM's structural correlates (AvgMaxProb, entropy, support size, L2 norm) track ground-truth robustness and diversity on synthetic adversarial instances? Read `experiments/rq1/README.md` first.
+  - It wraps `PM/python` unmodified (`pmBridge.py`) and samples with `RAMP/common/build/bin/bvn` (`make -C RAMP/common`).
+  - Its modules import each other by bare name. Don't name a file `algorithms.py`, `metrics.py`, `classes.py` or `utils.py`: those would shadow PM's modules.
+  - Run: `.venv/bin/python experiments/rq1/sweep.py --quick`, then `analyze.py <run dir>`. Tests: `cd experiments/rq1 && ../../.venv/bin/python -m pytest -q`.
+- `experiments/rq2/`: **our own** RQ2 benchmark of Default, MILP, PM and RAMP across similarity models (bids vs text vs mixed) on synthetic data and AAMAS 2015 / ICLR 2018 (`PM/datasets/`), with synthetic metadata attached. Read `experiments/rq2/README.md` first: it records the conversion decisions.
+  - It reuses `experiments/rq1/pmBridge.py` and `bvnSampler.py`; `rq2Paths.py` puts rq1 and `RAMP/` on `sys.path` and must be imported first.
+  - MILP runs on **Gurobi instead of CPLEX** through `milpGurobi.py`, in a separate `.venv-milp` (Python 3.11, pandas 1.5; gitignored). Upstream MILP breaks under pandas 2+.
+  - Run: `.venv/bin/python experiments/rq2/benchmark.py --quick`, then `report.py <run dir>`. Tests: `cd experiments/rq2 && ../../.venv/bin/python -m pytest -q`.
+- `experiments/rq3/`: **our own** RQ3(a): new algorithms that optimize each PM correlate (AvgMaxProb, L2, entropy, support) explicitly. Each is solved exactly, with RAMP's piecewise linearization, or with PM's network-flow approximation. Read `experiments/rq3/README.md` first.
+  - `cpp/correlateFlow.cpp` is a modified copy of `PM/cpp/lib/PerturbedMaximization.hpp` (MIT; additive gains, per-edge caps). Build it with `make -C experiments/rq3`.
+  - It reuses rq1 (instances, desiderata, sampler, pmBridge), rq2 (dataset loader) and `RAMP/common/model.py` `_pwl_grid`; `rq3Paths.py` must be imported first.
+  - Tests: `cd experiments/rq3 && ../../.venv/bin/python -m pytest -q`.
+- `experiments/quantization/`: **our own** test of PM's few-distinct-levels assumption (Theorem 3). It quantizes continuous similarities to k levels, runs PM on them, and scores on the original similarity. See its README. Tests: `cd experiments/quantization && ../../.venv/bin/python -m pytest -q`.
 - `archive/`: retired code that is not part of the comparison. It holds our own RAMP re-implementation (`archive/ramp-reimplementation/`) and the Taylor 2008 LP (`archive/default-taylor/`).
 - Any further algorithm repos are to be added the same way: vendor them unmodified, and split them only if the user asks.
 

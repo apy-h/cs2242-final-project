@@ -1,0 +1,195 @@
+"""
+Run each RQ2 method on a BenchInstance through its authors' unmodified code, and return the (P x R)
+marginal assignment matrix.
+
+- Default / PM: PM/python/algorithms.py PLRA (maxprob 1) and PMQ, via experiments/rq1/pmBridge.py.
+  PM has no conflict-of-interest constraint, so conflicted pairs get similarity 0, below every allowed
+  pair (see feasibleSimilarity); any leftover mass shows up in the conflictMass metric. (A negative
+  similarity would make PMQ's objective non-concave.)
+- RAMP: RAMP/ramp/algorithm.py ramp(), called in-process on a RAMP InputInstance loaded from the five
+  CSVs that RAMP/common/buildinstance.py reads. Conflicts are passed as constraint -1. RAMP's coauthor
+  and 2-cycle terms only range over bid pairs, so they are inactive on text-only data, as upstream.
+- MILP: MILP/iter_solve.py (AAAI) in its own environment (.venv-milp) through milpGurobi.py. Every
+  reviewer is a PC member. MILP gets the same similarity as its text scores (ntpms = nacl = nk) and,
+  where the data has bids, the bids on AAAI's scale, so it combines them its own way
+  (score = text^(1/exponent(bid)), MILP/compute_scores.py).
+"""
+
+import csv
+import json
+import subprocess
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from rq2Paths import HERE, REPO_ROOT
+from pmBridge import runPm  # noqa: E402  (experiments/rq1)
+
+MILP_PYTHON = REPO_ROOT / ".venv-milp" / "bin" / "python"
+
+# RAMP/ramp/config.yaml (the RAMP authors' sample settings), except maxprob, which is swept.
+RAMP_DEFAULTS = {"beta": 0.1, "reward_region": 0.05, "pen_coauthor": 0.2, "pen_2cycle": 0.1}
+# MILP/toy_config.yml HYPER_PARAMS, with roles collapsed to PC and the loads/threshold set per instance.
+MILP_DEFAULTS = {
+    "sparsity_k": 50, "score_threshold": 0.0, "region_reward": 0.1, "coreview_dis0_pen": -0.3,
+    "coreview_dis1_pen": -0.2, "cycle_pen": -0.05, "bid_inverse_exponents": [0.05, 1, 1.5, 2.5, 4],
+    "remove_non_symmetric": True, "relax_paper_capacity": True, "sen_reward": 0.1, "min_seniority": 0,
+    "target_seniority": 5, "include_d1": True,
+    "paper_distribution_pen": {"AC": {20: -0.05, 30: -0.05, 40: -0.05, 50: -0.05, 60: -0.5},
+                               "SPC": {8: -0.05, 12: -0.05, 16: -0.05, 20: -0.05, 24: -0.5}},
+}
+SIMILARITY_FLOOR = 1e-4
+# Our bid levels -> AAAI's rubric (0.05 not willing, 1 not entered, 2 in a pinch, 4 willing, 6 eager).
+AAAI_BIDS = {0.25: 2, 0.5: 4, 1.0: 6}
+
+
+@dataclass
+class MethodResult:
+    method: str
+    maxprob: float
+    x: np.ndarray
+    seconds: float
+    info: dict = field(default_factory=dict)
+
+
+def feasibleSimilarity(instance):
+    """
+    The similarity every method gets: observed similarity, floored at SIMILARITY_FLOOR on every
+    non-conflicted pair, and 0 on conflicts. On sparse bid data "no bid" must mean unattractive, not
+    forbidden: RAMP and MILP only create variables for positive scores (RAMP is otherwise infeasible
+    at Q < 1), while PM's dense model uses every pair. The floor gives all methods the same feasible
+    set, and makes PM (which has no COI constraint) prefer any allowed pair over a conflicted one.
+    """
+    s = np.maximum(instance.similarity, SIMILARITY_FLOOR)
+    s[instance.conflicts()] = 0.0
+    return s
+
+
+
+def runDefault(instance):
+    start = time.time()
+    x = runPm("PLRA", feasibleSimilarity(instance), instance.ellp, instance.ellr, 1.0)
+    return MethodResult("Default", 1.0, x, time.time() - start)
+
+
+def runPmq(instance, maxprob, beta=0.5):
+    start = time.time()
+    x = runPm("PMQ", feasibleSimilarity(instance), instance.ellp, instance.ellr, maxprob, beta)
+    return MethodResult("PM", maxprob, x, time.time() - start, {"beta": beta})
+
+
+def _writeCsv(path, header, rows):
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def writeRampDataset(instance, directory):
+    """The five CSVs RAMP/common/buildinstance.py InputInstance reads (see RAMP/upstream/datasets/sample)."""
+    directory = Path(directory)
+    authored = instance.authoredBy()
+    coauthors = [[] for _ in range(instance.numReviewers)]
+    for a, b in instance.coauthorPairs:
+        coauthors[a].append(b)
+        coauthors[b].append(a)
+    _writeCsv(directory / "paper_info.csv", ["paper_id", "senior_reviewers_needed", "reviewers_needed"],
+              [[f"p{p}", 0, instance.ellp] for p in range(instance.numPapers)])
+    _writeCsv(directory / "reviewer_info.csv",
+              ["reviewer_id", "max_load", "min_load", "seniority", "region", "authored_paper_ids",
+               "coauthor_reviewer_ids"],
+              [[f"r{r}", instance.ellr, 0, int(instance.seniority[r]), int(instance.region[r]),
+                json.dumps([f"p{p}" for p in authored[r]]), json.dumps([f"r{c}" for c in coauthors[r]])]
+               for r in range(instance.numReviewers)])
+    similarity = feasibleSimilarity(instance)
+    papers, reviewers = np.nonzero(similarity > 0)
+    _writeCsv(directory / "similarity_scores.csv", ["paper_id", "reviewer_id", "score"],
+              [[f"p{p}", f"r{r}", repr(float(similarity[p, r]))] for p, r in zip(papers, reviewers)])
+    bidRows = []
+    if instance.bids is not None:
+        papers, reviewers = np.nonzero(instance.bids > 0)
+        bidRows = [[f"p{p}", f"r{r}", repr(float(instance.bids[p, r]))] for p, r in zip(papers, reviewers)]
+    _writeCsv(directory / "bid_scores.csv", ["paper_id", "reviewer_id", "score"], bidRows)
+    papers, reviewers = np.nonzero(instance.conflicts())
+    _writeCsv(directory / "constraints.csv", ["paper_id", "reviewer_id", "constraint"],
+              [[f"p{p}", f"r{r}", -1] for p, r in zip(papers, reviewers)])
+
+
+def runRamp(instance, maxprob, **params):
+    from common import buildinstance  # noqa: E402  (RAMP/common)
+    from common.runner import INPUT_FILENAMES  # noqa: E402
+    from ramp.algorithm import ramp  # noqa: E402  (RAMP/ramp, verbatim upstream)
+
+    settings = {**RAMP_DEFAULTS, **params}
+    with tempfile.TemporaryDirectory() as directory:
+        writeRampDataset(instance, directory)
+        rampInstance = buildinstance.InputInstance(*(Path(directory) / name for name in INPUT_FILENAMES))
+    start = time.time()
+    assignment = ramp(rampInstance, maxprob=maxprob, **settings)
+    seconds = time.time() - start
+    x = np.zeros(instance.similarity.shape)
+    for p, row in enumerate(assignment):
+        paper = int(rampInstance.paper_id(p)[1:])
+        for r, value in row.items():
+            x[paper, int(rampInstance.reviewer_id(r)[1:])] = value
+    return MethodResult("RAMP", maxprob, x, seconds, settings)
+
+
+def writeMilpDataset(instance, directory, **hyperParams):
+    """MILP/README.md input files + config, with every reviewer a PC member."""
+    directory = Path(directory)
+    similarity = feasibleSimilarity(instance)
+    papers, reviewers = np.nonzero(similarity > 0)
+    scores = similarity[papers, reviewers]
+    _writeCsv(directory / "scores.csv", ["paper", "reviewer", "ntpms", "nacl", "nk"],
+              [[p, r, repr(float(v)), repr(float(v)), repr(float(v))] for p, r, v in zip(papers, reviewers, scores)])
+    bidRows = []
+    if instance.bids is not None:
+        papers, reviewers = np.nonzero(instance.bids > 0)
+        bidRows = [[p, r, AAAI_BIDS[float(instance.bids[p, r])]] for p, r in zip(papers, reviewers)]
+    _writeCsv(directory / "bids.csv", ["paper", "reviewer", "bid"], bidRows)
+    authored = instance.authoredBy()
+    _writeCsv(directory / "reviewers.csv", ["reviewer", "role", "seniority", "conflict_papers", "authored", "region"],
+              [[r, "PC", int(instance.seniority[r]), json.dumps(authored[r]), json.dumps(authored[r]),
+                f"Region{int(instance.region[r])}"] for r in range(instance.numReviewers)])
+    _writeCsv(directory / "distances.csv", ["reviewer_1", "reviewer_2", "distance"],
+              [row for a, b in instance.coauthorPairs for row in ([a, b, 0], [b, a, 0])])
+    config = {
+        "RAW_SCORES_FILE": "scores.csv", "CACHED_SCORES_FILE": "cached_scores.csv", "BIDS_FILE": "bids.csv",
+        "REVIEWERS_FILE": "reviewers.csv", "COAUTHOR_DISTANCE_FILE": "distances.csv",
+        "NAN_AS_ZERO_SCORE": False, "POSITIVE_BID_THR": 4, "DEFAULT_BID_WHEN_NO_BIDS": 1,
+        "HYPER_PARAMS": {**MILP_DEFAULTS, "max_reviews_per_paper_PC": instance.ellp, "max_reviews_per_paper_SPC": 0,
+                         "max_reviews_per_paper_AC": 0, "max_papers_per_reviewer_PC": instance.ellr,
+                         "max_papers_per_reviewer_SPC": 0, "max_papers_per_reviewer_AC": 0, **hyperParams},
+    }
+    (directory / "config.yml").write_text(yaml.safe_dump(config, sort_keys=False))
+
+
+def runMilp(instance, workDir=None, maxIter=10, **hyperParams):
+    """Run MILP's row generation (up to maxIter rounds) and return the final 0/1 matching."""
+    if not MILP_PYTHON.is_file():
+        raise RuntimeError(f"{MILP_PYTHON} missing; see experiments/rq2/README.md (MILP environment)")
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(workDir or tmp)
+        (directory / "results").mkdir(parents=True, exist_ok=True)
+        writeMilpDataset(instance, directory, **hyperParams)
+        start = time.time()
+        result = subprocess.run([str(MILP_PYTHON), str(HERE / "milpGurobi.py"), "--config_file", "config.yml",
+                                 "--add_soft_constraints", "--output_files_prefix", "./results/milp",
+                                 "--max_iter", str(maxIter)],
+                                cwd=directory, capture_output=True, text=True, check=False)
+        seconds = time.time() - start
+        matchings = sorted((directory / "results").glob("milp_iter_*_matching.csv"),
+                           key=lambda p: int(p.name.split("_")[2]))
+        if result.returncode != 0 or not matchings:
+            raise RuntimeError(f"MILP failed (exit {result.returncode}):\n{result.stderr[-3000:]}")
+        x = np.zeros(instance.similarity.shape)
+        with open(matchings[-1]) as handle:
+            for row in csv.DictReader(handle):
+                x[int(row["paper"]), int(row["reviewer"])] = 1.0
+        status = json.loads(matchings[-1].with_name(matchings[-1].name.replace("_matching.csv", "_status.json")).read_text())
+    return MethodResult("MILP", 1.0, x, seconds, {"iterations": len(matchings), "status": status["status"]})

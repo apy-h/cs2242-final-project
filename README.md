@@ -8,8 +8,14 @@ its paper.
 authors' code, one folder per algorithm**. Later we'll write a harness that runs every algorithm on the same
 instances and scores them with the same metrics.
 
-**Status:** all code is collected. We haven't run any of it end to end in this repo yet, except `RAMP/` (see
-below). The comparison harness doesn't exist yet.
+**Status:** all code is collected and `RAMP/` runs end to end (see below). The research-question experiments
+live in `experiments/` and each has a README with its method and results:
+- `rq1/`: do PM's correlates track robustness?
+- `rq2/`: MILP vs PM vs RAMP across bids and text;
+- `rq3/`: optimizing the correlates explicitly;
+- `quantization/`: PM's few-distinct-levels assumption.
+
+Raw outputs (`results/`) are gitignored. Rerun the commands in each README to regenerate them.
 
 ## Background in one paragraph
 
@@ -37,6 +43,10 @@ How the randomized methods differ:
 | `PLRA/` | PLRA (plus fairness and institution variants) | Jecmen et al., NeurIPS 2020 | [theryanl/mitigating_manipulation_via_randomized_reviewer_assignment](https://github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment) @ `f1f382b` | Gurobi |
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), **our Python port** | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
+| `experiments/rq1/` | **RQ1 experiment** (our code): do PM's structural correlates track real robustness and diversity? Uses `PM/` unmodified. See [`experiments/rq1/README.md`](experiments/rq1/README.md) | — | — | Gurobi |
+| `experiments/rq2/` | **RQ2 benchmark** (our code): Default, MILP, PM and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015 and ICLR 2018. Runs MILP on Gurobi. See [`experiments/rq2/README.md`](experiments/rq2/README.md) | — | — | Gurobi |
+| `experiments/rq3/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3/README.md`](experiments/rq3/README.md) | — | — | Gurobi + C++ |
+| `experiments/quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/quantization/README.md`](experiments/quantization/README.md) | — | — | Gurobi |
 | `archive/` | Retired: our own RAMP re-implementation and a Taylor (2008) Default | — | — | — |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability

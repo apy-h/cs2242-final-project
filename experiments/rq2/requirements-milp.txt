@@ -1,0 +1,5 @@
+pandas==1.5.3
+numpy==1.26.4
+pyyaml
+tqdm
+gurobipy==13.0.3
