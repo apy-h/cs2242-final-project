@@ -13,7 +13,9 @@ live in `experiments/` and each has a README with its method and results:
 - `rq1/`: do PM's correlates track robustness?
 - `rq2/`: MILP vs PM vs RAMP across bids and text;
 - `rq3/`: optimizing the correlates explicitly;
-- `quantization/`: PM's few-distinct-levels assumption.
+- `quantization/`: PM's few-distinct-levels assumption;
+- `candidateGraph/`: the team's random candidate graph algorithm (hard rules + joint-probability
+  guarantee), up to its exact MILP, against BvN.
 
 Raw outputs (`results/`) are gitignored. Rerun the commands in each README to regenerate them.
 
@@ -47,6 +49,7 @@ How the randomized methods differ:
 | `experiments/rq2/` | **RQ2 benchmark** (our code): Default, MILP, PM and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015 and ICLR 2018. Runs MILP on Gurobi. See [`experiments/rq2/README.md`](experiments/rq2/README.md) | — | — | Gurobi |
 | `experiments/rq3/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3/README.md`](experiments/rq3/README.md) | — | — | Gurobi + C++ |
 | `experiments/quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/quantization/README.md`](experiments/quantization/README.md) | — | — | Gurobi |
+| `experiments/candidateGraph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/candidateGraph/README.md`](experiments/candidateGraph/README.md) | — | — | Gurobi |
 | `archive/` | Retired: our own RAMP re-implementation and a Taylor (2008) Default | — | — | — |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability

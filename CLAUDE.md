@@ -38,6 +38,7 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - It reuses rq1 (instances, desiderata, sampler, pmBridge), rq2 (dataset loader) and `RAMP/common/model.py` `_pwl_grid`; `rq3Paths.py` must be imported first.
   - Tests: `cd experiments/rq3 && ../../.venv/bin/python -m pytest -q`.
 - `experiments/quantization/`: **our own** test of PM's few-distinct-levels assumption (Theorem 3). It quantizes continuous similarities to k levels, runs PM on them, and scores on the original similarity. See its README. Tests: `cd experiments/quantization && ../../.venv/bin/python -m pytest -q`.
+- `experiments/candidateGraph/`: **our own** implementation of the team's "Random Candidate Graph" draft (Nov 2 2026, on the team Drive), which is its source of truth. It covers Steps 0–4 with Way A (exact MILP). Way B (flow + repair) is not implemented. Stage A uses the PLRA/PM/RAMP objective plus the document's region, senior and derated-capacity rows; for RAMP it wraps `ramp.algorithm._optimize_and_extract` to add rows without editing `RAMP/`. See its README. Tests: `cd experiments/candidateGraph && ../../.venv/bin/python -m pytest -q`.
 - `archive/`: retired code that is not part of the comparison. It holds our own RAMP re-implementation (`archive/ramp-reimplementation/`) and the Taylor 2008 LP (`archive/default-taylor/`).
 - Any further algorithm repos are to be added the same way: vendor them unmodified, and split them only if the user asks.
 
