@@ -62,6 +62,36 @@ For each dataset and each Stage-A objective:
 
 ρ = ½ unless total demand needs more (AAMAS: ρ ≈ 0.84, see `stageA.autoRho`).
 
+## Results
+
+Q₀ = ½, c = 4; 20 candidate-graph runs and 100 BvN draws per row. Full tables are in
+`results/document/report.md`.
+
+| Quality vs Default (mean) | synthetic (400 × 440) | AAMAS 2015 | ICLR 2018 |
+|---|---|---|---|
+| Candidate graph (PLRA / PM / RAMP Stage A) | 0.894 / 0.894 / 0.893 | 0.767 / 0.764 / 0.762 | 0.658 / 0.657 / 0.660 |
+| BvN status quo (PLRA / PM / RAMP at cap Q₀) | 0.955 / 0.915 / 0.947 | 0.831 / 0.826 / 0.806 | 0.721 / 0.703 / 0.713 |
+| Rule violations per assignment, candidate graph | 0 | 0 | 0 |
+| Rule violations per assignment, BvN (PLRA / PM / RAMP) | 333 / 318 / 211 | 453 / 449 / 230 | 711 / 695 / 343 |
+
+1. **G1 holds exactly.**
+   - Every candidate-graph output obeyed every rule.
+   - BvN outputs broke hundreds of rules per assignment:
+     - mostly same-region reviewers on a paper;
+     - plus 55–107 papers with no senior reviewer;
+     - plus 20–60 coauthor pairs and 2-cycles (fewer with RAMP, whose penalties act on bid data).
+2. **The cost is 2–7 points of similarity**, from the smaller Stage-A cap q = Q₀/c = ⅛ and the hard rules.
+   After the MILP, the Stage-A objective hardly matters: PLRA, PM and RAMP end within 0.005 of each
+   other.
+3. **The document's open quantities (§7) are favorable on every dataset:**
+   - **γ = 1:** every list was accepted on the first draw (Theorem 2 bound: 0.922);
+   - **δ = 0:** the MILP was feasible on the first candidate graph in every run;
+   - the MILP has 12 variables per paper and solves in under 0.2 s;
+   - the 2-cycle and coauthor constraint counts match Lemma 4's expected values.
+
+   **RAMP as Stage A cuts the 2-cycle constraints on AAMAS from about 750 to 32**, confirming the
+   unmeasured prediction in §6. It has no such effect on ICLR, which has no bids.
+
 ## Running
 
 ```bash
