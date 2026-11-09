@@ -80,6 +80,37 @@ Full tables are in `results/main/report.md` (regenerate with the commands below)
 size are not: optimized at a fixed quality, they spread probability in ways that can help colluders.
 Caveats: synthetic data, same-topic rings, single-pair manipulation.
 
+## Real data (`realSweep.py`)
+
+The same sweep, run on the real datasets in `PM/datasets/`, using **only what those datasets contain**:
+
+| Attribute | AAMAS 2015/2016, PrefLib 1–3 | ICLR 2018 |
+|---|---|---|
+| Similarity | bids (0, ¼, ½, 1) | continuous text scores |
+| Conflicts | — (the meaning of a 0 bid is undocumented) | PLRA's `mask_matrix` (3,135 pairs) |
+| Authorship, regions, seniority | — | — (authorship exists only in pickled fields we never load) |
+
+So the synthetic desiderata that need planted rings, regions or seniority are dropped. The real-data
+run uses `REAL_DESIDERATA`: measures that need only the similarity matrix.
+- `trueQuality`: quality on the real scores, relative to Default.
+- `manipulationGain`: one reviewer raises a mid-ranked score to 1; the increase in their probability
+  after re-solving.
+- `groupMass`, `groupHitProb`, `groupMajorityProb`: **coordinated manipulation**, which stands in for
+  collusion without authorship. Three reviewers all raise their score on one target paper to 1. We
+  measure the expected number of them on the paper, and P(≥ 1) and P(majority) over BVN draws.
+- `reviewerSetCollision`: how predictable each paper's reviewer set is.
+- `conflictMass` (ICLR only): PM cannot forbid pairs, so conflicted pairs get similarity 0, and any
+  leftover mass is reported.
+
+ICLR (911 × 2435) runs without PM-E and the max-entropy Goodhart program, with 3 trials of each kind
+and 100 draws, to keep its runtime to about 1.5 h.
+
+```bash
+.venv/bin/python experiments/rq1/realSweep.py --quick                              # ~20 s, PrefLib 1–2
+.venv/bin/python experiments/rq1/realSweep.py --out experiments/rq1/results/real   # all six, ~2 h
+.venv/bin/python experiments/rq1/analyze.py experiments/rq1/results/real
+```
+
 ## Running
 
 From the repo root. Needs Gurobi and the sampler binary (`make -C RAMP/common`).

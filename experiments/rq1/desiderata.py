@@ -32,6 +32,20 @@ DESIDERATA = {
     "seniorCoverage": +1,
     "reviewerSetCollision": -1,
 }
+# Real datasets (realSweep.py) have no planted rings, regions or seniority, so they get the desiderata
+# that need only the similarity matrix: attacks on the data itself, and the assignment's predictability.
+# groupMass / groupHitProb / groupMajorityProb: after groupSize reviewers all raise their score on one
+# target paper to 1 and the assignment is re-solved, the expected number of them on the paper, and the
+# probability that at least one / a majority of the paper's reviewers come from the group.
+REAL_DESIDERATA = {
+    "trueQuality": +1,
+    "manipulationGain": -1,
+    "groupMass": -1,
+    "groupHitProb": -1,
+    "groupMajorityProb": -1,
+    "reviewerSetCollision": -1,
+}
+ALL_DESIDERATA = {**DESIDERATA, **REAL_DESIDERATA}
 CORRELATES = {
     "avgMaxProb": -1,
     "supportSize": +1,

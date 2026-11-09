@@ -84,3 +84,25 @@ def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
     assert (s * x).sum() >= floor - 1e-6
     ours, theirs = (pmCorrelates(y, instance.ellp, instance.ellr)[key] for y in (x, pm))
     assert better * (ours - theirs) >= -1e-3 * abs(theirs)  # entropy is piecewise-linear, so allow slack
+
+
+def testRealIclrConflictsComeFromPlraMask():
+    from realSweep import loadRealDataset
+
+    similarity, conflicts, ellp, ellr = loadRealDataset("iclr2018")
+    assert similarity.shape == conflicts.shape == (911, 2435)
+    assert conflicts.sum() == 3135 and (ellp, ellr) == (3, 6)
+    _, none, _, aamasEllr = loadRealDataset("aamas2015")
+    assert none is None and aamasEllr == 12
+
+
+def testRealTrialsAvoidConflictsAndUseDistinctReviewers():
+    from realSweep import drawTrials
+
+    rng = np.random.default_rng(0)
+    similarity = rng.random((20, 15))
+    conflicts = rng.random((20, 15)) < 0.2
+    single, group = drawTrials(similarity, conflicts, 10, 10, 3, np.random.default_rng(1))
+    for paper, reviewers in single + group:
+        assert not conflicts[paper, reviewers].any()
+    assert all(len(set(reviewers)) == 3 for _, reviewers in group)
