@@ -38,7 +38,6 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - It reuses rq1 (instances, desiderata, sampler, pmBridge), rq2 (dataset loader) and `RAMP/common/model.py` `_pwl_grid`; `rq3Paths.py` must be imported first.
   - Tests: `cd experiments/rq3 && ../../.venv/bin/python -m pytest -q`.
 - `experiments/quantization/`: **our own** test of PM's few-distinct-levels assumption (Theorem 3). It quantizes continuous similarities to k levels, runs PM on them, and scores on the original similarity. See its README. Tests: `cd experiments/quantization && ../../.venv/bin/python -m pytest -q`.
-- `experiments/sampling/`: **our own** comparison of the concrete assignments each method produces. It BVN-samples many assignments from PLRA/PM/RAMP's probability matrices, checks each is a valid exact subset of the support, and compares their quality distribution with MILP's and Default's single assignment on the RQ2 instances. See its README. Tests: `cd experiments/sampling && ../../.venv/bin/python -m pytest -q`.
 - `archive/`: retired code that is not part of the comparison. It holds our own RAMP re-implementation (`archive/ramp-reimplementation/`) and the Taylor 2008 LP (`archive/default-taylor/`).
 - Any further algorithm repos are to be added the same way: vendor them unmodified, and split them only if the user asks.
 
