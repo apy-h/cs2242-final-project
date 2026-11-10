@@ -64,3 +64,48 @@ Each random arm is compared with the fixed-β and PLRA frontiers, interpolated a
 .venv/bin/python experiments/rq3c/randomPerturbation.py --out experiments/rq3c/results/main
 cd experiments/rq3c && ../../.venv/bin/python -m pytest -q
 ```
+
+## Results
+
+Full run: 5 synthetic seeds plus all 6 real datasets. Full tables are in `results/main/report.md`
+(gitignored). Gains count expected attackers on the target paper; lower is more robust. "Same quality"
+means the fixed-β or PLRA frontier interpolated at the random arm's own quality.
+
+ICLR's per-pair-β row was recomputed separately with the same seed, after a dropped connection to Gurobi's
+license server cut off the end of the full run.
+
+| | synthetic | PrefLib 1 | PrefLib 2 | PrefLib 3 | AAMAS 2016 | AAMAS 2015 | ICLR 2018 |
+|---|---|---|---|---|---|---|---|
+| quality of random β | 0.90 | 0.88 | 0.89 | 0.90 | 0.86 | 0.87 | 0.88 |
+| worstGain: random β (= A_mix) | 1.47 | 1.62 | 1.56 | 2.11 | 2.11 | 2.13 | 2.39 |
+| worstGain: fixed β, same quality | 1.27 | 1.86 | 1.70 | 2.05 | 2.00 | 2.19 | 2.75 |
+| worstGain: PLRA, same quality | **1.11** | 1.88 | **1.28** | **1.83** | **1.80** | **1.74** | **1.20** |
+| groupHitProb: random β | 0.85 | 0.96 | 0.94 | 0.94 | 0.96 | 0.95 | 0.98 |
+| groupHitProb: A_mix | 0.93 | 0.98 | 0.99 | 1.00 | 1.00 | 0.98 | 1.00 |
+| groupHitProb: fixed β, same quality | 0.88 | 0.99 | 0.99 | 0.99 | 1.00 | 0.99 | 1.00 |
+| valueOfHidingF: random β / per-pair β | 0.02 / 0.15 | 0.03 / 0.17 | 0.02 / 0.07 | 0.01 / 0 | 0.01 / 0.04 | 0.01 / 0.14 | 0 / 0.003 |
+
+1. **Runtime: no benefit, as predicted.** Every random arm costs one PM-Q solve per assignment, the same
+   as fixed β (ICLR: ~27 s; PLRA's LP takes ~9 s).
+2. **Expected manipulation gain: random β is exactly A_mix.** Against fixed β at the same quality it wins
+   on 4 datasets and loses on 3. It wins only where the fixed-β frontier is bent (e.g. PrefLib 1, where β
+   from 0.1 to 0.5 all allow gain ≈ 2), so averaging two ends beats the middle. That is a convexification
+   effect, not a hashing effect.
+3. **Joint events: the one real benefit.** Random β lowers the chance that a coordinated 3-reviewer group
+   lands its target on all 7 datasets:
+   - relative to A_mix (0.85 vs 0.93 on synthetic);
+   - relative to fixed β at the same quality.
+
+   Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group. Rounding
+   the average never does. The effect is small on real data (0.01–0.05), and planted collusion rings do
+   not benefit (0.78 vs fixed β 0.78).
+4. **Hiding f is worth almost nothing.** An attacker who sees the drawn β gains only 0.00–0.03 more than one
+   who doesn't, because the most profitable attack is the same under every β. Per-pair β hides more
+   (up to 0.17) but is no more robust than fixed β at the same quality.
+5. **PLRA still dominates on worst-case gain.** At the same quality, PLRA has a lower worstGain than every PM
+   variant on 6 of 7 datasets. It also has a lower ring-hit probability on synthetic (0.64 vs 0.78). The
+   only exception is PrefLib 1. Its cap bounds every pair directly, which is what an attacker exploits.
+
+**Answer to RQ3(c):** randomizing the perturbation function gives no runtime benefit. Its only robustness
+benefit is a small reduction in coordinated-group success. The hashing analogy breaks down because an
+attacker's best move does not depend on which concave function is drawn.
