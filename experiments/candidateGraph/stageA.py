@@ -46,6 +46,17 @@ def allowedPairs(instance, topK=None):
     return allowed
 
 
+def autoC(instance, c, q0):
+    """
+    The requested oversampling factor c, lowered if some paper has too few eligible reviewers for the
+    pair cap q = Q0 / c: demand ellp at cap q needs ellp / q = c * ellp / Q0 of them. The final cap Q0
+    is unchanged (q = Q0 / c for any c); a smaller c only shortens the candidate lists (k = c * ellp).
+    Only PrefLib 2 (24 reviewers, minus synthetic author conflicts) needs this at the document's c = 4.
+    """
+    eligible = int((~instance.conflicts()).sum(axis=1).min())
+    return max(1, min(c, int(q0 * eligible / instance.ellp)))
+
+
 def autoRho(instance, rho):
     """The requested rho, raised if the derated capacity could not cover total demand (x 1.1 slack)."""
     needed = instance.numPapers * instance.ellp / (instance.numReviewers * instance.ellr)

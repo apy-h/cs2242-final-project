@@ -10,12 +10,25 @@ from candidateGraph import listAccepted, pivotalSample, runPipeline, solveInGrap
 from rules import ruleViolations  # noqa: E402
 from run import pairMasses, rejectionBound  # noqa: E402
 from similarityModels import generateBenchInstance  # noqa: E402
-from stageA import SENIOR, solveStageA  # noqa: E402
+from benchInstance import attachMetadata, loadPmDataset  # noqa: E402
+from stageA import SENIOR, autoC, solveStageA  # noqa: E402
 
 
 @pytest.fixture(scope="module")
 def instance():
     return generateBenchInstance("text", numPapers=120, numReviewers=132, seed=4, numRegions=8)
+
+
+def testAutoCKeepsTheDocumentsCUnlessPapersLackReviewers(instance):
+    assert autoC(instance, 4, 0.5) == 4
+    preflib1 = attachMetadata(loadPmDataset("preflib1"), seed=0, numRegions=8)
+    assert autoC(preflib1, 4, 0.5) == 4
+    # PrefLib 2: 24 reviewers, so with author conflicts some paper has < 24 = ellp * c / Q0 eligible.
+    preflib2 = attachMetadata(loadPmDataset("preflib2"), seed=0, numRegions=8)
+    c = autoC(preflib2, 4, 0.5)
+    assert c < 4
+    eligible = (~preflib2.conflicts()).sum(axis=1)
+    assert np.all(eligible * (0.5 / c) >= preflib2.ellp)  # every paper can meet demand at cap q
 
 
 def testPivotalSamplingHasExactSizeAndMarginals():

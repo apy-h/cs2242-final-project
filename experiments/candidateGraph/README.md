@@ -52,7 +52,8 @@ For each dataset and each Stage-A objective:
 **Data:**
 - **One synthetic instance at the document's simulation size:** 400 papers × 440 reviewers, ℓ = 3, u = 6.
   Its similarity combines bids and text, as in the document's §1.1 (RQ2's "mixed" model).
-- **The real AAMAS 2015 and ICLR 2018 matrices,** following §7: "measure … on real similarity data".
+- **The real AAMAS 2015, ICLR 2018 and PrefLib 1–3 matrices,** following §7: "measure … on real
+  similarity data".
 - **All three carry RQ2's synthetic metadata:**
   - 8 regions;
   - seniority 0–3, with ≥ 2 counting as senior;
@@ -60,7 +61,16 @@ For each dataset and each Stage-A objective:
 
   The rules need this metadata and the real datasets don't have it.
 
+- PrefLib 1–3 are 54 × 31, 52 × 24 and 176 × 146. Like AAMAS they are bid-only. They aren't in the
+  results below yet.
+
 ρ = ½ unless total demand needs more (AAMAS: ρ ≈ 0.84, see `stageA.autoRho`).
+
+c = 4 unless some paper has too few eligible reviewers (see `stageA.autoC`). At cap q = Q₀/c, a paper
+needs c·ℓ/Q₀ = 24 non-conflicted reviewers. PrefLib 2 has only 24 reviewers, so the author conflicts
+leave some papers short. There c drops to 3: q = ⅙ and lists of k = 9. The final cap Q₀ = ½ still
+holds. The lists are just shorter, and Theorem 2's bound on γ is weaker. This is a deviation from the
+document's fixed c = 4. The `c` column of `summary.csv` records the value actually used.
 
 ## Results
 

@@ -13,9 +13,11 @@ For each dataset and each Stage-A objective (PLRA, PM, RAMP):
 
 Data: one synthetic instance at the document's simulation size (400 papers x 440 reviewers, l = 3,
 u = 6), with similarity from bids and text (experiments/rq2 "mixed" model; the document's Section 1.1
-similarity), plus the real AAMAS 2015 and ICLR 2018 matrices ("measure ... on real similarity data",
-Section 7). All carry RQ2's synthetic metadata (8 regions, seniority 0..3 with >= 2 senior, authorship,
-coauthors), which the rules need and the real datasets lack. rho is raised per instance when needed to cover demand (stageA.autoRho).
+similarity), plus the real AAMAS 2015, ICLR 2018 and PrefLib 1-3 matrices ("measure ... on real
+similarity data", Section 7). All carry RQ2's synthetic metadata (8 regions, seniority 0..3 with >= 2
+senior, authorship, coauthors), which the rules need and the real datasets lack. rho is raised per
+instance when needed to cover demand (stageA.autoRho), and c is lowered when a paper has too few
+eligible reviewers for q = Q0/c (stageA.autoC; only PrefLib 2).
 
 Usage (repo root):
     .venv/bin/python experiments/candidateGraph/run.py --quick
@@ -43,7 +45,7 @@ from methods import MethodResult, feasibleSimilarity, runDefault, runPmq, runRam
 from pmBridge import runPm  # noqa: E402
 from rules import RULES, ruleViolations  # noqa: E402
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance  # noqa: E402
-from stageA import OBJECTIVES, autoRho, solveStageA  # noqa: E402
+from stageA import OBJECTIVES, autoC, autoRho, solveStageA  # noqa: E402
 
 FIELDS = (["instance", "similarityModel", "objective", "pipeline", "Q0", "c", "q", "rho", "runs",
            "stageASeconds", "expectedQuality", "meanQuality", "minQuality", "X2", "Xco",
@@ -94,10 +96,13 @@ def runInstance(args, instance, writer):
     defaultQuality = float((observed * runDefault(instance).x).sum())
     quality = lambda a: float((observed * a).sum()) / defaultQuality  # noqa: E731  (total similarity vs Default)
     rho = autoRho(instance, args.rho)
-    q = args.Q0 / args.c
-    base = {"instance": instance.name, "similarityModel": instance.similarityModel, "Q0": args.Q0, "c": args.c,
+    c = autoC(instance, args.c, args.Q0)
+    if c != args.c:
+        print(f"  {instance.name}: c lowered from {args.c} to {c} (too few eligible reviewers for q = Q0/c)")
+    q = args.Q0 / c
+    base = {"instance": instance.name, "similarityModel": instance.similarityModel, "Q0": args.Q0, "c": c,
             "q": q, "rho": rho}
-    gammaBound = rejectionBound(args.c, instance.ellp, instance.numRegions)
+    gammaBound = rejectionBound(c, instance.ellp, instance.numRegions)
 
     for objective in args.objectives:
         rng = np.random.default_rng(args.seed)
@@ -106,7 +111,7 @@ def runInstance(args, instance, writer):
         x2, xco = pairMasses(instance, x)
         runs, violations = [], defaultdict(int)
         for _ in range(args.runs):
-            assignment, info = runPipeline(instance, x, args.c, rng, maxGraphs=args.maxGraphs)
+            assignment, info = runPipeline(instance, x, c, rng, maxGraphs=args.maxGraphs)
             for rule, count in ruleViolations(instance, assignment).items():
                 violations[rule] += count
             runs.append({"quality": quality(assignment), **info})
@@ -121,9 +126,9 @@ def runInstance(args, instance, writer):
                          "deltaHat": float((graphs - 1).sum() / graphs.sum()), "meanGraphs": graphs.mean(),
                          "maxListAttempts": int(attempts.max()),
                          "meanTwoCycleConstraints": np.mean([r["twoCycleConstraints"] for r in runs]),
-                         "twoCycleConstraintBound": (args.c / gammaHat) ** 2 * x2,
+                         "twoCycleConstraintBound": (c / gammaHat) ** 2 * x2,
                          "meanCoauthorConstraints": np.mean([r["coauthorConstraints"] for r in runs]),
-                         "coauthorConstraintBound": (args.c / gammaHat) ** 2 * xco,
+                         "coauthorConstraintBound": (c / gammaHat) ** 2 * xco,
                          "meanVariables": np.mean([r["variables"] for r in runs]),
                          "meanMilpSeconds": np.mean([r["milpSeconds"] for r in runs]),
                          "meanRunSeconds": np.mean([r["seconds"] for r in runs]),
@@ -220,7 +225,8 @@ def buildReport(runDir):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
-    parser.add_argument("--datasets", nargs="*", default=["aamas2015", "iclr2018"])
+    parser.add_argument("--datasets", nargs="*",
+                        default=["aamas2015", "iclr2018", "preflib1", "preflib2", "preflib3"])
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*", default=["mixed"],
                         choices=SIMILARITY_MODELS,
                         help="mixed = bids + text, the document's notion of similarity (Section 1.1)")
