@@ -1,11 +1,11 @@
 """
-RQ2 benchmark: run Default, PM, RAMP and MILP on the empirical datasets (AAMAS 2015 = bids,
+RQ2 benchmark: run Default, PM, RAMP, MILP and HotCRP on the empirical datasets (AAMAS 2015 = bids,
 ICLR 2018 = text) and on synthetic instances under each similarity generation model (text, bids,
 mixed), with synthetic metadata attached, and score them all with benchMetrics.
 
 Randomized methods (PM, RAMP) are run at each cap Q and scored on BVN draws: PM with plain dependent
 rounding (PM/python has no sampler), RAMP with its own sampler mode (bvn.cpp --optimize-sampling, as
-in RAMP/ramp/config.yaml). Default and MILP are deterministic.
+in RAMP/ramp/config.yaml). Default, MILP and HotCRP are deterministic.
 
 Writes one row per (instance, method, Q) to <out>/benchmark.csv; report.py summarizes it.
 
@@ -24,13 +24,13 @@ import rq2Paths  # noqa: F401
 from benchInstance import attachMetadata, loadPmDataset
 from benchMetrics import METRICS, DrawMetrics, exactMetrics
 from bvnSampler import BvnSampler
-from methods import runDefault, runMilp, runPmq, runRamp
+from methods import runDefault, runHotcrp, runMilp, runPmq, runRamp
 from pmBridge import runPm
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)
-METHODS = ("Default", "PM", "RAMP", "MILP")
+METHODS = ("Default", "PM", "RAMP", "MILP", "HotCRP")
 
 
 def instances(args):
@@ -84,6 +84,8 @@ def runInstance(args, source, instance, numDraws, writer):
             emit(runRamp(instance, maxprob), optimizeSampling=True)
     if "MILP" in args.methods:
         emit(runMilp(instance, maxIter=args.milpMaxIter))
+    if "HotCRP" in args.methods:
+        emit(runHotcrp(instance, seed=args.seed))
 
 
 def parseArgs(argv=None):

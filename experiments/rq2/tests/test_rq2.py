@@ -3,8 +3,8 @@ import pytest
 
 from benchInstance import BenchInstance, attachMetadata, loadPmDataset
 from benchMetrics import DrawMetrics
-from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runMilp, runPmq, runRamp,
-                     writeRampDataset)
+from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPmq,
+                     runRamp, writeRampDataset)
 from similarityModels import generateBenchInstance
 
 
@@ -18,6 +18,24 @@ def testAamasIsBidsWithPmLoads():
     assert aamas.similarity.shape == (613, 201)
     assert aamas.similarityModel == "bids" and aamas.bids is not None
     assert (aamas.ellp, aamas.ellr) == (3, 12)  # PM/python/classes.py: ellr = 6 + 6 for AAMAS
+
+
+@pytest.mark.parametrize("name, shape, ellr", [("preflib1", (54, 31), 6), ("preflib2", (52, 24), 7),
+                                               ("Preflib2", (52, 24), 7), ("preflib3", (176, 146), 6)])
+def testPreflibIsBidsWithPmLoads(name, shape, ellr):
+    preflib = loadPmDataset(name)
+    assert preflib.similarity.shape == shape
+    assert preflib.similarityModel == "bids" and preflib.bids is not None
+    assert (preflib.ellp, preflib.ellr) == (3, ellr)  # PM/python/classes.py: ellr = 6 + 1 for Preflib2
+
+
+def testPreflib2StaysFeasibleWithSyntheticConflicts():
+    # 52 papers x 3 = 156 reviews vs 24 reviewers x 7 = 168 slots: the tightest real instance.
+    preflib2 = attachMetadata(loadPmDataset("preflib2"), seed=0)
+    x = runDefault(preflib2).x
+    assert np.allclose(x.sum(axis=1), preflib2.ellp, atol=1e-6)
+    assert np.all(x.sum(axis=0) <= preflib2.ellr + 1e-6)
+    assert x[preflib2.conflicts()].sum() < 1e-6
 
 
 def testSimilarityModelsHaveTheRightShape(instance):
@@ -54,7 +72,7 @@ def testRampLoadsOurCsvs(instance, tmp_path):
     assert sum(len(b) for b in loaded.bid) == int((instance.bids > 0).sum())
 
 
-@pytest.mark.parametrize("run", [runDefault, lambda i: runPmq(i, 0.5), lambda i: runRamp(i, 0.5)])
+@pytest.mark.parametrize("run", [runDefault, runHotcrp, lambda i: runPmq(i, 0.5), lambda i: runRamp(i, 0.5)])
 def testMethodsRespectConstraints(instance, run):
     result = run(instance)
     x = result.x
@@ -62,6 +80,15 @@ def testMethodsRespectConstraints(instance, run):
     assert np.all(x.sum(axis=0) <= instance.ellr + 1e-6)
     assert x.max() <= result.maxprob + 1e-6
     assert x[instance.conflicts()].sum() < 1e-6
+
+
+def testHotcrpIsAFullMatchingNoBetterThanDefault(instance):
+    hotcrp, default = runHotcrp(instance), runDefault(instance)
+    assert set(np.unique(hotcrp.x)) <= {0.0, 1.0} and hotcrp.info["incompletePapers"] == 0
+    s = feasibleSimilarity(instance)
+    # Default maximizes total similarity; HotCRP minimizes rank cost plus a load-balancing cost.
+    assert (s * hotcrp.x).sum() <= (s * default.x).sum() + 1e-6
+    assert np.array_equal(runHotcrp(instance).x, hotcrp.x)  # fixed seed -> reproducible
 
 
 @pytest.mark.skipif(not MILP_PYTHON.is_file(), reason=".venv-milp not set up")

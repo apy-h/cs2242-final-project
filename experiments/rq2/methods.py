@@ -13,6 +13,11 @@ marginal assignment matrix.
   reviewer is a PC member. MILP gets the same similarity as its text scores (ntpms = nacl = nk) and,
   where the data has bids, the bids on AAAI's scale, so it combines them its own way
   (score = text^(1/exponent(bid)), MILP/compute_scores.py).
+- HotCRP: our port of HotCRP's default review autoassigner (HOTCRP/hotcrp, min-cost max-flow). It gets
+  the floored similarity as each reviewer's preference (only the per-reviewer rank order matters),
+  conflicts as HotCRP conflicts, count = ellp and max_load = ellr. It ignores regions, seniority and
+  coauthors, as HotCRP's default does. Ties are broken with a fixed seed, as HotCRP shuffles its flow
+  network; the result is one deterministic 0/1 matching.
 """
 
 import csv
@@ -74,6 +79,17 @@ def runDefault(instance):
     start = time.time()
     x = runPm("PLRA", feasibleSimilarity(instance), instance.ellp, instance.ellr, 1.0)
     return MethodResult("Default", 1.0, x, time.time() - start)
+
+
+def runHotcrp(instance, seed=0):
+    from hotcrp import autoassign  # noqa: E402  (HOTCRP/, our port)
+
+    start = time.time()
+    out = autoassign(feasibleSimilarity(instance), count=instance.ellp, conflicts=instance.conflicts(),
+                     maxLoad=instance.ellr, seed=seed)
+    seconds = time.time() - start
+    return MethodResult("HotCRP", 1.0, out.B.astype(float), seconds,
+                        {"seed": seed, "rounds": out.rounds, "incompletePapers": len(out.incompletePapers)})
 
 
 def runPmq(instance, maxprob, beta=0.5):

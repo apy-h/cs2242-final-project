@@ -1,19 +1,21 @@
-# RQ2: comparative benchmarking of MILP, PM and RAMP
+# RQ2: comparative benchmarking of MILP, HotCRP, PM and RAMP
 
-**Question.** How do MILP, PM and RAMP compare across different similarity generation models (reviewer
-bidding vs text overlap)? We use synthetic stress tests and empirical data: AAMAS 2015 (bids) and ICLR
-2018 (text). HotCRP data is not available yet, so it's left out for now.
+**Question.** How do MILP, HotCRP, PM and RAMP compare across different similarity generation models
+(reviewer bidding vs text overlap)? We use synthetic stress tests and empirical data: AAMAS 2015 (bids)
+and ICLR 2018 (text). We have no HotCRP conference *data*, but we do run HotCRP's assignment *algorithm*
+(our port in `HOTCRP/`).
 
-## Methods (original authors' code, unmodified)
+## Methods (original authors' code, unmodified, except HotCRP, which is our port)
 
 | Method | Code | Kind | Sampling |
 |---|---|---|---|
 | Default | `PM/python/algorithms.py` PLRA at Q = 1 | deterministic | — |
 | MILP | `MILP/iter_solve.py` (Leyton-Brown et al. 2022) via `milpGurobi.py` | deterministic | — |
+| HotCRP | `HOTCRP/hotcrp` `autoassign` (our port of HotCRP's default min-cost max-flow autoassigner) | deterministic | — |
 | PM | `PM/python/algorithms.py` PMQ, β = 0.5 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
 | RAMP | `RAMP/ramp/algorithm.py` (Cui et al. 2026), sample-config settings | randomized, cap Q | BVN `--optimize-sampling` (RAMP's own mode) |
 
-All four use Gurobi. PM and RAMP run at Q ∈ {0.5, 0.9} by default.
+All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). PM and RAMP run at Q ∈ {0.5, 0.9} by default.
 
 ## Data
 
@@ -22,6 +24,12 @@ All four use Gurobi. PM and RAMP run at Q ∈ {0.5, 0.9} by default.
 | AAMAS 2015 | `PM/datasets/aamas2015.in` | bids {0, .25, .5, 1} | 613 papers × 201 reviewers, ℓp = 3, ℓr = 12 |
 | ICLR 2018 | `PM/datasets/iclr2018.in` | text, continuous | 911 × 2435, ℓp = 3, ℓr = 6 |
 | synthetic text / bids / mixed | `similarityModels.py` | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
+
+**PrefLib 1–3** (`PM/datasets/preflib{1,2,3}.in`, bids from PrefLib MD-00002) also load, but they
+aren't in the default run: pass `--datasets aamas2015 iclr2018 preflib1 preflib2 preflib3`. They are
+54 × 31, 52 × 24 and 176 × 146, with ℓp = 3 and ℓr = 6 (7 for PrefLib 2, as in PM's
+`classes.py`; otherwise it's infeasible). Like AAMAS they are bids only, so they replicate the bid
+results and don't add text data. "No" bids are 0.25 there too, and they make up 80–90% of pairs.
 
 **Synthetic similarity models.** One latent topic model (paper and reviewer Dirichlet topic mixtures)
 is observed three ways. Quality is always judged on the latent similarity.
@@ -53,6 +61,18 @@ is observed three ways. Quality is always judged on the latent similarity.
   inactive on text-only data.
 - **MILP runs on Gurobi, not CPLEX.** It needs its own Python 3.11 / pandas 1.5 environment
   (see below).
+- **HotCRP** (`methods.runHotcrp`) gets these settings:
+  - the floored similarity as every reviewer's preference;
+  - the conflicts as HotCRP conflicts;
+  - `count` = ℓp and `max_load` = ℓr.
+
+  It only uses each reviewer's **rank order** of papers. It minimizes rank cost plus a cost that grows
+  with each reviewer's load, so it spreads load and doesn't maximize total similarity. Like HotCRP's
+  default, it ignores regions, seniority and coauthors. Its `--disjoint` option (`avoidPairs`) isn't
+  used. Ties are broken with the run's `--seed`, like HotCRP's shuffle, so it gives one reproducible
+  0/1 matching. Many pairs tie on bid data, so a different seed can give a different matching.
+- **HotCRP isn't in the main-run results yet.** The tables below predate it. Rerun the benchmark to add
+  it.
 
 ## Metrics (`benchMetrics.py`)
 

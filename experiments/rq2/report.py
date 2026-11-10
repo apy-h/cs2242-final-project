@@ -49,10 +49,10 @@ def methodKey(row):
 
 def methodLabel(key):
     method, maxprob = key
-    return method if method in ("Default", "MILP") else f"{method} (Q={maxprob:g})"
+    return method if method in ("Default", "MILP", "HotCRP") else f"{method} (Q={maxprob:g})"
 
 
-METHOD_ORDER = {"Default": 0, "MILP": 1, "PM": 2, "RAMP": 3}
+METHOD_ORDER = {"Default": 0, "MILP": 1, "HotCRP": 2, "PM": 3, "RAMP": 4}
 
 
 def groupTable(rows):

@@ -4,7 +4,9 @@ metadata (regions, seniority, authorship, coauthors) attached to them.
 
 - AAMAS 2015 and ICLR 2018 come from PM/datasets/*.in (the PM paper's copies). Format: first line
   "numPapers numReviewers", then one row of similarities per paper. Loads follow
-  PM/python/classes.py InputInstance: ellp = 3, ellr = 6, plus 6 for AAMAS datasets.
+  PM/python/classes.py InputInstance: ellp = 3, ellr = 6, plus 6 for AAMAS datasets, plus 1 for
+  PrefLib 2 (matched case-insensitively; PM spells it "Preflib2", our CLI passes "preflib2").
+- PrefLib 1-3 (PM/datasets/preflib*.in) load the same way and are bids too.
 - AAMAS similarities are bids in {0, 0.25, 0.5, 1}; ICLR similarities are continuous text scores.
 - The real datasets have no regions, seniority, authorship or coauthors, but RAMP and MILP use them,
   so attachMetadata() draws them in a way tied to the similarity structure: regions follow reviewer
@@ -69,7 +71,7 @@ def loadPmDataset(name):
     similarity = np.array([list(map(float, line.split())) for line in lines[1:1 + numPapers]])
     if similarity.shape != (numPapers, numReviewers):
         raise ValueError(f"{name}: expected {numPapers}x{numReviewers}, got {similarity.shape}")
-    ellr = 6 + 6 * name.upper().startswith("AAMAS") + (name == "Preflib2")
+    ellr = 6 + 6 * name.upper().startswith("AAMAS") + (name.lower() == "preflib2")
     isBids = set(np.unique(similarity)) <= {0.0, 0.25, 0.5, 1.0}
     return BenchInstance(name=name, similarityModel="bids" if isBids else "text", similarity=similarity,
                          trueSimilarity=similarity.copy(), ellp=3, ellr=ellr,
