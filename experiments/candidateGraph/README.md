@@ -61,8 +61,8 @@ For each dataset and each Stage-A objective:
 
   The rules need this metadata and the real datasets don't have it.
 
-- PrefLib 1–3 are 54 × 31, 52 × 24 and 176 × 146. Like AAMAS they are bid-only. They aren't in the
-  results below yet.
+- PrefLib 1–3 are 54 × 31, 52 × 24 and 176 × 146. Like AAMAS they are bid-only. Their results are in a
+  separate table below.
 
 ρ = ½ unless total demand needs more (AAMAS: ρ ≈ 0.84, see `stageA.autoRho`).
 
@@ -101,6 +101,29 @@ Q₀ = ½, c = 4; 20 candidate-graph runs and 100 BvN draws per row. Full tables
 
    **RAMP as Stage A cuts the 2-cycle constraints on AAMAS from about 750 to 32**, confirming the
    unmeasured prediction in §6. It has no such effect on ICLR, which has no bids.
+
+### PrefLib 1–3
+
+Same settings, run separately (`--datasets preflib1 preflib2 preflib3 --synthetic-models`, full tables in
+`results/preflib/report.md`). ρ is raised by demand: about 0.96 on PrefLib 1, 1 on PrefLib 2 and 0.66 on
+PrefLib 3. PrefLib 2 uses c = 3 (see above).
+
+| Quality vs Default (PLRA / PM / RAMP Stage A) | PrefLib 1 | PrefLib 2 | PrefLib 3 |
+|---|---|---|---|
+| Candidate graph | 0.765 / 0.770 / 0.781 | 0.756 / 0.750 / 0.749 | 0.773 / 0.766 / 0.771 |
+| BvN status quo | 0.831 / 0.830 / 0.815 | 0.836 / 0.834 / 0.825 | 0.847 / 0.844 / 0.839 |
+| Rule violations per assignment, candidate graph | 0 | 0 | 0 |
+| Rule violations per assignment, BvN | 40 / 43 / 22 | 44 / 47 / 24 | 103 / 105 / 67 |
+
+The findings above carry over:
+- **G1 holds exactly.** There are 0 violations in every run, against 22–105 per BvN assignment.
+- **The cost is 3–8 points of quality,** slightly more than on the larger datasets.
+- **γ = 1 everywhere.** On PrefLib 2, Theorem 2's bound is weaker (0.762) because c = 3.
+- **δ = 0 except PrefLib 2 with PM (δ ≈ 0.05).** One run in 20 needed a second candidate graph. That
+  is the first infeasible graph observed on any dataset.
+- **RAMP as Stage A again cuts 2-cycle constraints:**
+  - PrefLib 3: from 51–68 to about 2;
+  - PrefLib 1 and 2: by about 35%.
 
 ## Running
 
