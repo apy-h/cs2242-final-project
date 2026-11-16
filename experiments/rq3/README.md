@@ -106,6 +106,48 @@ cap remains hard to beat on collusion.
   linearization is 10–20× faster than PM's network flow, and every correlate solves in under 75 s.
   Peak memory was 5.4 GB.
 
+### Frontier on real data: PrefLib 1–3 (`realFrontier.py`, `results/frontier-real`)
+
+The same sweep runs on the three PrefLib bid datasets. They have no planted rings, so every assignment is
+scored on RQ1's real-data desiderata:
+- single-reviewer manipulation gain;
+- a 3-reviewer group raising its bids on one paper: P(≥ 1 of them lands on it), from 100 BvN draws;
+- reviewer-set predictability.
+
+Each dataset is reported separately.
+
+| At quality 0.90 | manipulation gain (P1 / P2 / P3) | P(group lands) (P1 / P2 / P3) | reviewer-set collision (P1 / P2 / P3) |
+|---|---|---|---|
+| PLRA (cap Q) | 0.66 / 0.47 / **0.49** | 0.99 / 0.97 / 0.89 | 0.15 / 0.12 / 0.12 |
+| PM-Q | 0.59 / 0.50 / 0.53 | 0.95 / 0.94 / 0.82 | **0.05** / **0.07** / **0.05** |
+| PM-E | 0.61 / 0.50 / 0.52 | **0.95** / 0.93 / 0.82 | 0.06 / 0.08 / 0.06 |
+| explicit AvgMaxProb | **0.59** / **0.41** / 0.59 | 0.99 / 0.96 / 0.84 | 0.26 / 0.15 / 0.17 |
+| explicit L2 | 0.62 / 0.51 / 0.55 | 0.95 / 0.95 / 0.84 | 0.05 / 0.07 / 0.06 |
+| explicit entropy | – / 0.53 / 0.54 | – / **0.91** / **0.80** | – / 0.09 / 0.08 |
+| explicit support | – / – / – | – / – / – | – / – / – |
+
+'–' means the family's sweep never reaches quality 0.90 on that dataset.
+
+1. **On real bids no family dominates, and the gaps are small.** At matched quality, the chance that a
+   3-reviewer group lands its paper varies by 0.04–0.10 across families.
+2. **Explicit AvgMaxProb is the best against single-reviewer manipulation on PrefLib 1–2** (P2: 0.41 vs
+   PM-Q's 0.50), as on synthetic data. It pays for it by being the most predictable: the same reviewer
+   set repeats 2–5× more often than under PM. It does not help on PrefLib 3, where plain PLRA is best.
+3. **Explicit entropy and support mostly cannot even reach 90% quality.** Where they can, they are no
+   better than PM, except at the edges (e.g. explicit support at 0.95 on PrefLib 3). Their synthetic
+   backfire is about collusion rings, which the real data does not have.
+4. **Explicit L2 ≈ PM-Q,** as on synthetic data.
+
+**On real data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
+The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
+reviewer sets.
+
+**Approximation on PrefLib (`results/approx-preflib`).** The conclusions match AAMAS and ICLR:
+- RAMP's linearization and PM's flow reach the same objective in every case.
+- The 0.1 grid is exact for support and within 1.3% for L2. It is off by up to 29% for entropy (PrefLib 3,
+  λ̃ = 0.5).
+- Every solve takes under 1 s. The linearization is 2–3× faster than the flow.
+
 ## Running
 
 From the repo root. Needs Gurobi, `make -C RAMP/common` (sampler) and `make -C experiments/rq3` (flow solver).
@@ -116,5 +158,8 @@ make -C experiments/rq3
 .venv/bin/python experiments/rq3/frontier.py --out experiments/rq3/results/frontier
 .venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier
 .venv/bin/python experiments/rq3/approximation.py --datasets synthetic aamas2015
+.venv/bin/python experiments/rq3/realFrontier.py --out experiments/rq3/results/frontier-real   # PrefLib 1-3
+.venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier-real
+.venv/bin/python experiments/rq3/approximation.py --datasets preflib1 preflib2 preflib3 --out experiments/rq3/results/approx-preflib
 cd experiments/rq3 && ../../.venv/bin/python -m pytest -q
 ```

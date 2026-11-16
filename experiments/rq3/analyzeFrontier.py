@@ -10,6 +10,9 @@ then averaged over instances. A family that never reaches a target level gets "â
 2. Per target and desideratum: which family is best, and whether the best explicit program beats
    the best PM variant (PM-Q / PM-E).
 
+Runs from realFrontier.py (real datasets, with a "dataset" column) are scored on RQ1's REAL_DESIDERATA
+and reported per dataset, since datasets are not interchangeable instances.
+
 Usage: .venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier
 """
 
@@ -21,10 +24,15 @@ from pathlib import Path
 import numpy as np
 
 import rq3Paths  # noqa: F401
-from desiderata import CORRELATES, DESIDERATA
+from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
 
 TARGETS = (0.85, 0.90, 0.95)
-METRICS = {**CORRELATES, **{k: v for k, v in DESIDERATA.items() if k != "trueQuality"}}
+
+def metricsFor(desiderata):
+    return {**CORRELATES, **{k: v for k, v in desiderata.items() if k != "trueQuality"}}
+
+
+METRICS = metricsFor(DESIDERATA)
 FAMILY_ORDER = ["PLRA", "PMQ", "PME", "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support"]
 
 
@@ -33,7 +41,7 @@ def loadRows(path):
         rows = list(csv.DictReader(handle))
     for row in rows:
         for key, value in row.items():
-            if key != "family":
+            if key not in ("family", "dataset"):
                 row[key] = float(value)
     return rows
 
@@ -56,7 +64,7 @@ def interpolate(points, target):
     return float(np.interp(target, qualities, [v for _, v in points]))
 
 
-def matchedValues(rows):
+def matchedValues(rows, metrics=METRICS):
     """{(family, target, metric): mean over instances of the interpolated value}."""
     perInstance = defaultdict(list)
     for row in rows:
@@ -64,7 +72,7 @@ def matchedValues(rows):
     collected = defaultdict(list)
     for (_, family), group in perInstance.items():
         for target in TARGETS:
-            for metric in METRICS:
+            for metric in metrics:
                 collected[family, target, metric].append(
                     interpolate([(r["trueQuality"], r[metric]) for r in group], target))
     out = {}
@@ -77,19 +85,31 @@ def matchedValues(rows):
 
 def buildReport(runDir):
     rows = loadRows(runDir / "frontier.csv")
+    if "dataset" not in rows[0]:
+        return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", DESIDERATA, "##")
+    sections = [f"# RQ3(a) frontier report on real data: {runDir.name}",
+                "trueQuality = quality on the real scores, relative to Default."]
+    for dataset in dict.fromkeys(r["dataset"] for r in rows):
+        sections.append(reportSections([r for r in rows if r["dataset"] == dataset], f"## {dataset}",
+                                       REAL_DESIDERATA, "###"))
+    return "\n\n".join(sections) + "\n"
+
+
+def reportSections(rows, title, desiderata, level):
+    metrics = metricsFor(desiderata)
     families = [f for f in FAMILY_ORDER if any(r["family"] == f for r in rows)]
-    values = matchedValues(rows)
+    values = matchedValues(rows, metrics)
     numInstances = len({r["instance"] for r in rows})
-    directions = ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in METRICS.items())
-    sections = [f"# RQ3(a) frontier report: {runDir.name}",
+    directions = ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in metrics.items())
+    sections = [title,
                 f"{numInstances} instances. Every value is interpolated at the given true quality and averaged "
                 f"over instances. Directions: {directions}."]
 
     winners = []
     for target in TARGETS:
-        body = [[family] + [fmt(values[family, target, m]) for m in METRICS] for family in families]
-        sections += [f"## At true quality {target:g}", table(["family"] + list(METRICS), body)]
-        for metric, sign in DESIDERATA.items():
+        body = [[family] + [fmt(values[family, target, m]) for m in metrics] for family in families]
+        sections += [f"{level} At true quality {target:g}", table(["family"] + list(metrics), body)]
+        for metric, sign in desiderata.items():
             if metric == "trueQuality":
                 continue
             scored = {f: sign * values[f, target, metric] for f in families
@@ -102,7 +122,7 @@ def buildReport(runDir):
             winners.append([f"{target:g}", metric, max(scored, key=scored.get),
                             bestExplicit or "â€“",
                             "yes" if bestExplicit and explicit[bestExplicit] > pmBest else "no"])
-    sections += ["## Summary: best family per desideratum at matched quality",
+    sections += [f"{level} Summary: best family per desideratum at matched quality",
                  "\"explicit beats PM\" compares the best explicit program with the better of PM-Q and PM-E.",
                  table(["true quality", "desideratum", "best family", "best explicit", "explicit beats PM"], winners)]
     return "\n\n".join(sections) + "\n"
