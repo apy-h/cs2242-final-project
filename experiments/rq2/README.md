@@ -1,8 +1,8 @@
-# RQ2: comparative benchmarking of MILP, HotCRP, PM and RAMP
+# RQ2: comparative benchmarking of seven assignment algorithms
 
-**Question.** How do MILP, HotCRP, PM and RAMP compare across different similarity generation models
+**Question.** How do Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP compare across different similarity generation models
 (reviewer bidding vs text overlap)? We use synthetic stress tests and empirical data: AAMAS 2015 (bids)
-and ICLR 2018 (text). We have no HotCRP conference *data*, but we do run HotCRP's assignment *algorithm*
+and ICLR 2018 (text), plus PrefLib 1–3 (bids). We have no HotCRP conference *data*, but we do run HotCRP's assignment *algorithm*
 (our port in `HOTCRP/`).
 
 ## Methods (original authors' code, unmodified, except HotCRP, which is our port)
@@ -12,10 +12,16 @@ and ICLR 2018 (text). We have no HotCRP conference *data*, but we do run HotCRP'
 | Default | `PM/python/algorithms.py` PLRA at Q = 1 | deterministic | — |
 | MILP | `MILP/iter_solve.py` (Leyton-Brown et al. 2022) via `milpGurobi.py` | deterministic | — |
 | HotCRP | `HOTCRP/hotcrp` `autoassign` (our port of HotCRP's default min-cost max-flow autoassigner) | deterministic | — |
-| PM | `PM/python/algorithms.py` PMQ, β = 0.5 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
+| PLRA | `PM/python/algorithms.py` PLRA at cap Q (Jecmen et al. 2020) | randomized, cap Q | BVN, plain dependent rounding |
+| PM-Q | `PM/python/algorithms.py` PMQ, β = 0.5 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
+| PM-E | `PM/python/algorithms.py` PME, α = 1 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
 | RAMP | `RAMP/ramp/algorithm.py` (Cui et al. 2026), sample-config settings | randomized, cap Q | BVN `--optimize-sampling` (RAMP's own mode) |
 
-All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). PM and RAMP run at Q ∈ {0.5, 0.9} by default.
+All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). The four randomized methods run at
+Q ∈ {0.5, 0.9} by default.
+- PLRA uses PM's copy of the PLRA LP (as in RQ1), not `PLRA/`'s CLI scripts. It is the same LP.
+- PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the real data (RQ1).
+- The CLI names are `PLRA`, `PM` (= PM-Q) and `PME` (= PM-E).
 
 ## Data
 
@@ -89,43 +95,60 @@ is observed three ways. Quality is always judged on the latent similarity.
 
 ## Results
 
-The full tables are in `results/preflib-hotcrp/report.md`. That run covers:
-- all five methods;
+The full tables are in `results/all7/report.md`. That run covers:
+- all seven methods;
 - AAMAS 2015, ICLR 2018 and PrefLib 1–3;
 - the three synthetic models.
 
-The command is under Running. It reproduces the earlier `results/main` numbers exactly; that run had no
-HotCRP and no PrefLib. Coverage is 1 and conflicts are ~0 for every method everywhere.
+The command is under Running. It reproduces the earlier `results/main` and `results/preflib-hotcrp`
+numbers exactly. Those runs had fewer methods and datasets. Coverage is 1 and conflicts are ~0 for every method everywhere.
 
 | True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | synth bids | synth mixed | synth text |
 |---|---|---|---|---|---|---|---|---|
 | MILP | 0.03 | 0.05 | 0.01 | 0.01 | 0.01 | 0.10 | 0.09 | 0.05 |
 | HotCRP | 0.05 | **0.63** | 0.01 | 0.01 | 0.04 | 0.10 | 0.08 | 0.04 |
-| PM, Q = 0.9 | 0.13 | 0.14 | 0.10 | 0.10 | 0.09 | 0.11 | 0.10 | 0.12 |
+| PLRA, Q = 0.9 | 0.03 | 0.05 | 0.03 | 0.02 | 0.02 | 0.10 | 0.07 | 0.02 |
+| PM-Q, Q = 0.9 | 0.13 | 0.14 | 0.10 | 0.10 | 0.09 | 0.11 | 0.10 | 0.12 |
+| PM-E, Q = 0.9 | 0.07 | 0.08 | 0.04 | 0.04 | 0.04 | 0.10 | 0.09 | 0.10 |
 | RAMP, Q = 0.9 | 0.09 | 0.06 | 0.05 | 0.07 | 0.03 | 0.10 | 0.09 | 0.05 |
-| PM, Q = 0.5 | 0.18 | 0.30 | 0.17 | 0.17 | 0.16 | 0.13 | 0.10 | 0.12 |
+| PLRA, Q = 0.5 | 0.17 | 0.28 | 0.17 | 0.16 | 0.15 | 0.13 | 0.10 | 0.05 |
+| PM-Q, Q = 0.5 | 0.18 | 0.30 | 0.17 | 0.17 | 0.16 | 0.13 | 0.10 | 0.12 |
+| PM-E, Q = 0.5 | 0.17 | 0.29 | 0.17 | 0.17 | 0.16 | 0.12 | 0.10 | 0.10 |
 | RAMP, Q = 0.5 | 0.20 | 0.29 | 0.18 | 0.18 | 0.16 | 0.13 | 0.10 | 0.06 |
 
-1. **Similarity model matters most for RAMP vs PM.**
+1. **At the same cap Q, quality mostly tracks how random each method chooses to be.**
+   - The cap is only an upper limit. At Q = 0.9:
+     - PLRA uses all of it (AvgMaxProb 0.9) and is close to deterministic, so it keeps the most quality
+       (2–5% loss on real data).
+     - PM-Q spreads probability the most (AvgMaxProb 0.56–0.67) and loses the most (9–14%).
+     - PM-E (0.66–0.79) and RAMP (0.77–0.89) fall in between.
+   - At Q = 0.5 the cap binds for everyone, so all four lose about the same.
+   - **Quality at equal Q is therefore not a fair comparison of randomized methods.** RQ1 and RQ3(a)
+     compare them at matched quality instead.
+2. **Similarity model matters most for RAMP vs PM.**
    - On text data (ICLR, synthetic text), RAMP at Q = 0.9 keeps far more quality than PM: 0.94 vs 0.86 on
      ICLR. PM is more random there (lower AvgMaxProb).
    - On bid data, the randomized methods lose about the same amount.
    - At Q = 0.5 the cap dominates and PM ≈ RAMP.
    - PrefLib 1–3 are bids and follow the AAMAS pattern, except that RAMP at Q = 0.9 keeps 3–6 points more
      quality than PM there.
-2. **RAMP's penalties only bite where there are bids.**
+3. **RAMP's penalties only bite where there are bids.**
    - On bid data, RAMP cuts coauthors co-reviewing a paper and 2-cycles:
      - AAMAS: coauthors about 4–6 vs PM's 51–55, and 2-cycles 3–4 vs PM's 56–57;
      - PrefLib: 2-cycles 0.1–4.6 vs PM's 3.4–12.3.
    - On text-only ICLR, 2-cycles are unchanged (about 33 for both). RAMP's penalties are defined over bid
      pairs only.
-   - RAMP also raises region diversity everywhere (0.76–0.91 vs PM’s 0.72–0.82).
-3. **MILP is the best deterministic method.**
+   - RAMP also raises region diversity everywhere (0.76–0.91 vs PM's 0.72–0.82).
+   - **PLRA, PM-Q and PM-E are indistinguishable on these rules.** None of them sees regions,
+     seniority or coauthors, so on these measures they match Default.
+4. **MILP is the best deterministic method.**
    - It has the highest quality after Default and the best region diversity and senior coverage, with the
      fewest coauthor co-reviews (0 on all three PrefLib datasets).
    - But it's deterministic (AvgMaxProb 1), so it has no randomness protection against manipulation.
-   - It's also the slowest: 2 min on AAMAS, 50 s on ICLR, vs 13–33 s for RAMP and PM.
-4. **HotCRP matches MILP's quality on bids but collapses on ICLR (0.37).** This is by design:
+   - It's slow: 2 min on AAMAS and 50 s on ICLR, against 9–11 s for PLRA, 13 s for RAMP and 36–43 s for
+     PM-Q. PM-E is the slowest randomized method (2–3 min on ICLR) because of its exponential
+     objective.
+5. **HotCRP matches MILP's quality on bids but collapses on ICLR (0.37).** This is by design:
    - HotCRP works from each reviewer's rank order of papers and adds a cost that grows with each
      reviewer's load, so it spreads work evenly.
    - ICLR has 2,435 reviewers for 2,733 review slots. HotCRP gives every reviewer at least one paper
@@ -133,7 +156,7 @@ HotCRP and no PrefLib. Coverage is 1 and conflicts are ~0 for every method every
    - Most ICLR reviewers have only weak matches, even to their own top-ranked paper. So the mean
      similarity of an assigned pair falls from 0.28 to 0.10.
    - Like HotCRP's default, it ignores regions, seniority and coauthors, so on those it matches Default.
-5. **On synthetic text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
+6. **On synthetic text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
    solution. Its own perturbation term caps the probabilities first.
 
 ## Running
@@ -145,7 +168,7 @@ uv venv --python 3.11 .venv-milp
 uv pip install --python .venv-milp/bin/python -r experiments/rq2/requirements-milp.txt
 
 .venv/bin/python experiments/rq2/benchmark.py --quick                                # ~10 s
-.venv/bin/python experiments/rq2/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --methods Default PM RAMP MILP HotCRP --out experiments/rq2/results/preflib-hotcrp   # full run (~17 min)
+.venv/bin/python experiments/rq2/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2/results/all7   # full run, all 7 methods (~25 min)
 .venv/bin/python experiments/rq2/report.py experiments/rq2/results/main              # writes report.md
 cd experiments/rq2 && ../../.venv/bin/python -m pytest -q                            # tests
 ```

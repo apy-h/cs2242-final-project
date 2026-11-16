@@ -1,10 +1,10 @@
 """
-RQ2 benchmark: run Default, PM, RAMP, MILP and HotCRP on the empirical datasets (AAMAS 2015 = bids,
+RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the empirical datasets (AAMAS 2015 = bids,
 ICLR 2018 = text) and on synthetic instances under each similarity generation model (text, bids,
 mixed), with synthetic metadata attached, and score them all with benchMetrics.
 
-Randomized methods (PM, RAMP) are run at each cap Q and scored on BVN draws: PM with plain dependent
-rounding (PM/python has no sampler), RAMP with its own sampler mode (bvn.cpp --optimize-sampling, as
+Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BVN draws: PLRA and PM
+with plain dependent rounding (PM/python has no sampler), RAMP with its own sampler mode (bvn.cpp --optimize-sampling, as
 in RAMP/ramp/config.yaml). Default, MILP and HotCRP are deterministic.
 
 Writes one row per (instance, method, Q) to <out>/benchmark.csv; report.py summarizes it.
@@ -24,13 +24,13 @@ import rq2Paths  # noqa: F401
 from benchInstance import attachMetadata, loadPmDataset
 from benchMetrics import METRICS, DrawMetrics, exactMetrics
 from bvnSampler import BvnSampler
-from methods import runDefault, runHotcrp, runMilp, runPmq, runRamp
+from methods import runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from pmBridge import runPm
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)
-METHODS = ("Default", "PM", "RAMP", "MILP", "HotCRP")
+METHODS = ("Default", "PLRA", "PM", "PME", "RAMP", "MILP", "HotCRP")  # PM = PM-Q, PME = PM-E
 
 
 def instances(args):
@@ -78,8 +78,12 @@ def runInstance(args, source, instance, numDraws, writer):
     if "Default" in args.methods:
         emit(default)
     for maxprob in args.maxprobs:
+        if "PLRA" in args.methods:
+            emit(runPlra(instance, maxprob))
         if "PM" in args.methods:
             emit(runPmq(instance, maxprob, beta=args.beta))
+        if "PME" in args.methods:
+            emit(runPme(instance, maxprob, alpha=args.alpha))
         if "RAMP" in args.methods:
             emit(runRamp(instance, maxprob), optimizeSampling=True)
     if "MILP" in args.methods:
@@ -101,6 +105,8 @@ def parseArgs(argv=None):
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=METHODS)
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.5, 0.9])
     parser.add_argument("--beta", type=float, default=0.5, help="PM-Q beta (PM paper default)")
+    parser.add_argument("--alpha", type=float, default=1.0,
+                        help="PM-E alpha (gives about PM-Q beta = 0.5's quality on the real data, see RQ1)")
     parser.add_argument("--samples", type=int, default=100, help="BVN draws per randomized synthetic run")
     parser.add_argument("--real-samples", dest="realSamples", type=int, default=30,
                         help="BVN draws per randomized run on the (larger) real datasets")

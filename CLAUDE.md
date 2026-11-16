@@ -29,7 +29,7 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - It wraps `PM/python` unmodified (`pmBridge.py`) and samples with `RAMP/common/build/bin/bvn` (`make -C RAMP/common`).
   - Its modules import each other by bare name. Don't name a file `algorithms.py`, `metrics.py`, `classes.py` or `utils.py`: those would shadow PM's modules.
   - Run: `.venv/bin/python experiments/rq1/sweep.py --quick`, then `analyze.py <run dir>`. Tests: `cd experiments/rq1 && ../../.venv/bin/python -m pytest -q`.
-- `experiments/rq2/`: **our own** RQ2 benchmark of Default, MILP, HotCRP (our `HOTCRP/` port), PM and RAMP across similarity models (bids vs text vs mixed) on synthetic data and AAMAS 2015 / ICLR 2018 / PrefLib 1–3 (`PM/datasets/`), with synthetic metadata attached. Read `experiments/rq2/README.md` first: it records the conversion decisions.
+- `experiments/rq2/`: **our own** RQ2 benchmark of Default, MILP, HotCRP (our `HOTCRP/` port), PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text vs mixed) on synthetic data and AAMAS 2015 / ICLR 2018 / PrefLib 1–3 (`PM/datasets/`), with synthetic metadata attached. Read `experiments/rq2/README.md` first: it records the conversion decisions.
   - It reuses `experiments/rq1/pmBridge.py` and `bvnSampler.py`; `rq2Paths.py` puts rq1 and `RAMP/` on `sys.path` and must be imported first.
   - MILP runs on **Gurobi instead of CPLEX** through `milpGurobi.py`, in a separate `.venv-milp` (Python 3.11, pandas 1.5; gitignored). Upstream MILP breaks under pandas 2+.
   - Run: `.venv/bin/python experiments/rq2/benchmark.py --quick`, then `report.py <run dir>`. Tests: `cd experiments/rq2 && ../../.venv/bin/python -m pytest -q`.

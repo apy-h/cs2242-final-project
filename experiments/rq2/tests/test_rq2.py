@@ -3,7 +3,7 @@ import pytest
 
 from benchInstance import BenchInstance, attachMetadata, loadPmDataset
 from benchMetrics import DrawMetrics
-from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPmq,
+from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq,
                      runRamp, writeRampDataset)
 from similarityModels import generateBenchInstance
 
@@ -72,7 +72,8 @@ def testRampLoadsOurCsvs(instance, tmp_path):
     assert sum(len(b) for b in loaded.bid) == int((instance.bids > 0).sum())
 
 
-@pytest.mark.parametrize("run", [runDefault, runHotcrp, lambda i: runPmq(i, 0.5), lambda i: runRamp(i, 0.5)])
+@pytest.mark.parametrize("run", [runDefault, runHotcrp, lambda i: runPlra(i, 0.5), lambda i: runPmq(i, 0.5),
+                                 lambda i: runPme(i, 0.5), lambda i: runRamp(i, 0.5)])
 def testMethodsRespectConstraints(instance, run):
     result = run(instance)
     x = result.x

@@ -2,8 +2,8 @@
 Run each RQ2 method on a BenchInstance through its authors' unmodified code, and return the (P x R)
 marginal assignment matrix.
 
-- Default / PM: PM/python/algorithms.py PLRA (maxprob 1) and PMQ, via experiments/rq1/pmBridge.py.
-  PM has no conflict-of-interest constraint, so conflicted pairs get similarity 0, below every allowed
+- Default / PLRA / PM-Q / PM-E: PM/python/algorithms.py PLRA (maxprob 1 for Default, the cap Q for
+  PLRA), PMQ and PME, via experiments/rq1/pmBridge.py. PM has no conflict-of-interest constraint, so conflicted pairs get similarity 0, below every allowed
   pair (see feasibleSimilarity); any leftover mass shows up in the conflictMass metric. (A negative
   similarity would make PMQ's objective non-concave.)
 - RAMP: RAMP/ramp/algorithm.py ramp(), called in-process on a RAMP InputInstance loaded from the five
@@ -92,10 +92,22 @@ def runHotcrp(instance, seed=0):
                         {"seed": seed, "rounds": out.rounds, "incompletePapers": len(out.incompletePapers)})
 
 
+def runPlra(instance, maxprob):
+    start = time.time()
+    x = runPm("PLRA", feasibleSimilarity(instance), instance.ellp, instance.ellr, maxprob)
+    return MethodResult("PLRA", maxprob, x, time.time() - start)
+
+
 def runPmq(instance, maxprob, beta=0.5):
     start = time.time()
     x = runPm("PMQ", feasibleSimilarity(instance), instance.ellp, instance.ellr, maxprob, beta)
-    return MethodResult("PM", maxprob, x, time.time() - start, {"beta": beta})
+    return MethodResult("PM-Q", maxprob, x, time.time() - start, {"beta": beta})
+
+
+def runPme(instance, maxprob, alpha=1.0):
+    start = time.time()
+    x = runPm("PME", feasibleSimilarity(instance), instance.ellp, instance.ellr, maxprob, alpha)
+    return MethodResult("PM-E", maxprob, x, time.time() - start, {"alpha": alpha})
 
 
 def _writeCsv(path, header, rows):
