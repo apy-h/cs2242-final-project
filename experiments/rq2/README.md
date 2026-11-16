@@ -71,8 +71,6 @@ is observed three ways. Quality is always judged on the latent similarity.
   default, it ignores regions, seniority and coauthors. Its `--disjoint` option (`avoidPairs`) isn't
   used. Ties are broken with the run's `--seed`, like HotCRP's shuffle, so it gives one reproducible
   0/1 matching. Many pairs tie on bid data, so a different seed can give a different matching.
-- **HotCRP isn't in the main-run results yet.** The tables below predate it. Rerun the benchmark to add
-  it.
 
 ## Metrics (`benchMetrics.py`)
 
@@ -89,36 +87,53 @@ is observed three ways. Quality is always judged on the latent similarity.
   - `twoCycles`.
 - Also: wall-clock `seconds`.
 
-## Results (main run)
+## Results
 
-The full tables are in `results/main/report.md`. Coverage is 1 and conflicts are ~0 for every method
-everywhere.
+The full tables are in `results/preflib-hotcrp/report.md`. That run covers:
+- all five methods;
+- AAMAS 2015, ICLR 2018 and PrefLib 1–3;
+- the three synthetic models.
 
-| True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | synth bids | synth mixed | synth text |
-|---|---|---|---|---|---|
-| MILP | 0.03 | 0.05 | 0.10 | 0.09 | 0.05 |
-| PM, Q = 0.9 | 0.13 | 0.14 | 0.11 | 0.10 | 0.12 |
-| RAMP, Q = 0.9 | 0.09 | 0.06 | 0.10 | 0.09 | 0.05 |
-| PM, Q = 0.5 | 0.18 | 0.30 | 0.13 | 0.10 | 0.12 |
-| RAMP, Q = 0.5 | 0.20 | 0.29 | 0.13 | 0.10 | 0.06 |
+The command is under Running. It reproduces the earlier `results/main` numbers exactly; that run had no
+HotCRP and no PrefLib. Coverage is 1 and conflicts are ~0 for every method everywhere.
+
+| True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | synth bids | synth mixed | synth text |
+|---|---|---|---|---|---|---|---|---|
+| MILP | 0.03 | 0.05 | 0.01 | 0.01 | 0.01 | 0.10 | 0.09 | 0.05 |
+| HotCRP | 0.05 | **0.63** | 0.01 | 0.01 | 0.04 | 0.10 | 0.08 | 0.04 |
+| PM, Q = 0.9 | 0.13 | 0.14 | 0.10 | 0.10 | 0.09 | 0.11 | 0.10 | 0.12 |
+| RAMP, Q = 0.9 | 0.09 | 0.06 | 0.05 | 0.07 | 0.03 | 0.10 | 0.09 | 0.05 |
+| PM, Q = 0.5 | 0.18 | 0.30 | 0.17 | 0.17 | 0.16 | 0.13 | 0.10 | 0.12 |
+| RAMP, Q = 0.5 | 0.20 | 0.29 | 0.18 | 0.18 | 0.16 | 0.13 | 0.10 | 0.06 |
 
 1. **Similarity model matters most for RAMP vs PM.**
    - On text data (ICLR, synthetic text), RAMP at Q = 0.9 keeps far more quality than PM: 0.94 vs 0.86 on
      ICLR. PM is more random there (lower AvgMaxProb).
    - On bid data, the randomized methods lose about the same amount.
    - At Q = 0.5 the cap dominates and PM ≈ RAMP.
+   - PrefLib 1–3 are bids and follow the AAMAS pattern, except that RAMP at Q = 0.9 keeps 3–6 points more
+     quality than PM there.
 2. **RAMP's penalties only bite where there are bids.**
-   - On bid data, RAMP cuts coauthors co-reviewing a paper (AAMAS: about 4–6 vs PM's 52) and 2-cycles
-     (AAMAS: 3–5 vs 56).
+   - On bid data, RAMP cuts coauthors co-reviewing a paper and 2-cycles:
+     - AAMAS: coauthors about 4–6 vs PM's 51–55, and 2-cycles 3–4 vs PM's 56–57;
+     - PrefLib: 2-cycles 0.1–4.6 vs PM's 3.4–12.3.
    - On text-only ICLR, 2-cycles are unchanged (about 33 for both). RAMP's penalties are defined over bid
      pairs only.
-   - RAMP also raises region diversity everywhere (0.76–0.91 vs PM's 0.72–0.77).
+   - RAMP also raises region diversity everywhere (0.76–0.91 vs PM’s 0.72–0.82).
 3. **MILP is the best deterministic method.**
-   - It has the highest quality after Default and the best region diversity and senior coverage, with few
-     coauthor co-reviews.
+   - It has the highest quality after Default and the best region diversity and senior coverage, with the
+     fewest coauthor co-reviews (0 on all three PrefLib datasets).
    - But it's deterministic (AvgMaxProb 1), so it has no randomness protection against manipulation.
    - It's also the slowest: 2 min on AAMAS, 50 s on ICLR, vs 13–33 s for RAMP and PM.
-4. **On synthetic text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
+4. **HotCRP matches MILP's quality on bids but collapses on ICLR (0.37).** This is by design:
+   - HotCRP works from each reviewer's rank order of papers and adds a cost that grows with each
+     reviewer's load, so it spreads work evenly.
+   - ICLR has 2,435 reviewers for 2,733 review slots. HotCRP gives every reviewer at least one paper
+     (max load 2), while Default uses only the 1,587 best-matched reviewers (load up to 6).
+   - Most ICLR reviewers have only weak matches, even to their own top-ranked paper. So the mean
+     similarity of an assigned pair falls from 0.28 to 0.10.
+   - Like HotCRP's default, it ignores regions, seniority and coauthors, so on those it matches Default.
+5. **On synthetic text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
    solution. Its own perturbation term caps the probabilities first.
 
 ## Running
@@ -130,7 +145,7 @@ uv venv --python 3.11 .venv-milp
 uv pip install --python .venv-milp/bin/python -r experiments/rq2/requirements-milp.txt
 
 .venv/bin/python experiments/rq2/benchmark.py --quick                                # ~10 s
-.venv/bin/python experiments/rq2/benchmark.py --out experiments/rq2/results/main     # full run
+.venv/bin/python experiments/rq2/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --methods Default PM RAMP MILP HotCRP --out experiments/rq2/results/preflib-hotcrp   # full run (~17 min)
 .venv/bin/python experiments/rq2/report.py experiments/rq2/results/main              # writes report.md
 cd experiments/rq2 && ../../.venv/bin/python -m pytest -q                            # tests
 ```
