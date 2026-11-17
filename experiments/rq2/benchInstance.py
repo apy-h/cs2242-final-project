@@ -8,9 +8,13 @@ metadata (regions, seniority, authorship, coauthors) attached to them.
   PrefLib 2 (matched case-insensitively; PM spells it "Preflib2", our CLI passes "preflib2").
 - PrefLib 1-3 (PM/datasets/preflib*.in) load the same way and are bids too.
 - AAMAS similarities are bids in {0, 0.25, 0.5, 1}; ICLR similarities are continuous text scores.
-- The real datasets have no regions, seniority, authorship or coauthors, but RAMP and MILP use them,
-  so attachMetadata() draws them in a way tied to the similarity structure: regions follow reviewer
-  clusters, and papers are authored by reviewers who are similar to them.
+- ICLR 2018 also has real conflicts: PLRA's mask_matrix (PLRA/experiments/data/iclr2018.npz, 3,135
+  pairs, the same file RQ1's realSweep uses). We read them as authorship (every reviewer-author is
+  conflicted with their own paper; the pattern fits authorship closely, but the file doesn't say so),
+  so ICLR's conflicts, 2-cycles and authorship-based coauthor pairs all come from the real data.
+- The real datasets have no regions or seniority, and only ICLR has authorship, but RAMP and MILP use
+  them, so attachMetadata() draws what is missing in a way tied to the similarity structure: regions
+  follow reviewer clusters, and papers are authored by reviewers who are similar to them.
 """
 
 from dataclasses import dataclass, field
@@ -20,6 +24,7 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PM_DATASETS = REPO_ROOT / "PM" / "datasets"
+ICLR_NPZ = REPO_ROOT / "PLRA" / "experiments" / "data" / "iclr2018.npz"
 
 
 @dataclass
@@ -35,6 +40,7 @@ class BenchInstance:
     seniority: np.ndarray = None    # (R,) int in 0..3 (MILP's scale); "senior" means >= 2
     authors: list = field(default_factory=list)       # authors[p] = reviewers who wrote paper p
     coauthorPairs: list = field(default_factory=list)  # (r1, r2) with r1 < r2
+    realAuthorship: bool = False    # authors come from the data (ICLR's conflicts); attachMetadata keeps them
 
     @property
     def numPapers(self):
@@ -73,9 +79,26 @@ def loadPmDataset(name):
         raise ValueError(f"{name}: expected {numPapers}x{numReviewers}, got {similarity.shape}")
     ellr = 6 + 6 * name.upper().startswith("AAMAS") + (name.lower() == "preflib2")
     isBids = set(np.unique(similarity)) <= {0.0, 0.25, 0.5, 1.0}
-    return BenchInstance(name=name, similarityModel="bids" if isBids else "text", similarity=similarity,
-                         trueSimilarity=similarity.copy(), ellp=3, ellr=ellr,
-                         bids=similarity.copy() if isBids else None)
+    instance = BenchInstance(name=name, similarityModel="bids" if isBids else "text", similarity=similarity,
+                             trueSimilarity=similarity.copy(), ellp=3, ellr=ellr,
+                             bids=similarity.copy() if isBids else None)
+    if name.lower() == "iclr2018":
+        instance.authors = loadIclrAuthors(similarity)
+        instance.realAuthorship = True
+    return instance
+
+
+def loadIclrAuthors(similarity=None):
+    """
+    ICLR 2018's real conflicts as authors[p] (P x R order), from PLRA's mask_matrix (R x P). Only the
+    plain arrays are read (allow_pickle=False): the file's author_idx / paper_idx are pickled objects.
+    If PM's similarity is given, check it is the same matrix as PLRA's, as RQ1's realSweep does.
+    """
+    with np.load(ICLR_NPZ, allow_pickle=False) as data:
+        if similarity is not None and not np.array_equal(data["similarity_matrix"].T, similarity):
+            raise ValueError("PLRA's and PM's ICLR 2018 similarity matrices differ")
+        mask = data["mask_matrix"].T.astype(bool)
+    return [np.flatnonzero(row).tolist() for row in mask]
 
 
 def attachMetadata(instance, seed=0, numRegions=5, regionAffinity=0.7, authoredFraction=0.5,
@@ -87,7 +110,8 @@ def attachMetadata(instance, seed=0, numRegions=5, regionAffinity=0.7, authoredF
       region diversity costs some quality.
     - seniority: uniform over 0..3.
     - authors: a fraction authoredFraction of papers get 1..maxAuthors authors, drawn from the
-      paper's authorPool most similar reviewers. Authors may not review their own paper.
+      paper's authorPool most similar reviewers. Authors may not review their own paper. Skipped when
+      the instance has real authorship (ICLR 2018), whose authors (= its real conflicts) are kept.
     - coauthorPairs: reviewers who wrote a paper together, plus a few random same-region pairs.
     """
     rng = np.random.default_rng(seed)
@@ -99,12 +123,14 @@ def attachMetadata(instance, seed=0, numRegions=5, regionAffinity=0.7, authoredF
                                rng.integers(numRegions, size=numReviewers))
     instance.seniority = rng.integers(0, 4, size=numReviewers)
 
-    instance.authors = [[] for _ in range(instance.numPapers)]
+    if not instance.realAuthorship:
+        instance.authors = [[] for _ in range(instance.numPapers)]
+        for paper in np.flatnonzero(rng.random(instance.numPapers) < authoredFraction):
+            pool = np.argsort(-s[paper])[:authorPool]
+            instance.authors[paper] = sorted(rng.choice(pool, size=rng.integers(1, maxAuthors + 1),
+                                                        replace=False).tolist())
     pairs = set()
-    for paper in np.flatnonzero(rng.random(instance.numPapers) < authoredFraction):
-        pool = np.argsort(-s[paper])[:authorPool]
-        writers = sorted(rng.choice(pool, size=rng.integers(1, maxAuthors + 1), replace=False).tolist())
-        instance.authors[paper] = writers
+    for writers in instance.authors:
         pairs.update((a, b) for i, a in enumerate(writers) for b in writers[i + 1:])
     for a in range(numReviewers):
         for b in range(a + 1, numReviewers):

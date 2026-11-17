@@ -50,6 +50,14 @@ is observed three ways. Quality is always judged on the latent similarity.
 - half the papers are written by 1–3 of their 15 most similar reviewers (conflicts of interest);
 - coauthors are those co-writers, plus a few random same-region pairs.
 
+**Exception: ICLR 2018 uses its real conflicts.** PLRA's `mask_matrix` (3,135 pairs on 886 of 911 papers,
+the same conflicts RQ1 and RQ3(c) use) replaces the synthetic authorship. We read each conflict as
+authorship: the pattern fits authorship closely, but the file doesn't label it. So ICLR's conflicts,
+2-cycles and authorship-based coauthor pairs (6,450) all come from the real data. Only regions,
+seniority and the few random coauthor pairs are synthetic. The real conflicts are much harsher: they
+hit 97% of papers, and for 696 papers they remove the single best-matching reviewer. **The ICLR results
+below predate this change** and used synthetic conflicts; rerun the benchmark to update them.
+
 ## Conversion decisions (read before interpreting results)
 
 - **Same feasible set for everyone** (`methods.feasibleSimilarity`). Every non-conflicted pair gets a

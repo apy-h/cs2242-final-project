@@ -59,7 +59,10 @@ For each dataset and each Stage-A objective:
   - seniority 0–3, with ≥ 2 counting as senior;
   - authorship and coauthors.
 
-  The rules need this metadata and the real datasets don't have it.
+  The rules need this metadata and the real datasets don't have it. The exception is ICLR 2018, which
+  uses its real conflicts as its authorship (see the RQ2 README): its conflict, 2-cycle and coauthor
+  rules come from the real data. **The ICLR results below predate this** and used synthetic
+  authorship; rerun to update them.
 
 - PrefLib 1–3 are 54 × 31, 52 × 24 and 176 × 146. Like AAMAS they are bid-only. Their results are in a
   separate table below.

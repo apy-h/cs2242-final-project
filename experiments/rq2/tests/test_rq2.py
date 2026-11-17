@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from benchInstance import BenchInstance, attachMetadata, loadPmDataset
+from benchInstance import BenchInstance, attachMetadata, loadIclrAuthors, loadPmDataset
 from benchMetrics import DrawMetrics
 from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq,
                      runRamp, writeRampDataset)
@@ -27,6 +27,28 @@ def testPreflibIsBidsWithPmLoads(name, shape, ellr):
     assert preflib.similarity.shape == shape
     assert preflib.similarityModel == "bids" and preflib.bids is not None
     assert (preflib.ellp, preflib.ellr) == (3, ellr)  # PM/python/classes.py: ellr = 6 + 1 for Preflib2
+
+
+def testIclrConflictsArePlrasMask():
+    authors = loadIclrAuthors()
+    assert len(authors) == 911  # papers, in PM's P x R order
+    assert sum(len(w) for w in authors) == 3135  # PLRA's mask_matrix, as in RQ1's README
+    assert max(max(w, default=0) for w in authors) < 2435
+
+
+def testAttachMetadataKeepsRealAuthorship():
+    similarity = np.random.default_rng(0).random((6, 8))
+    real = [[0, 1], [], [2], [3, 4, 5], [], [7]]
+    inst = BenchInstance("real", "text", similarity, similarity, ellp=2, ellr=3,
+                         authors=[list(w) for w in real], realAuthorship=True)
+    attachMetadata(inst, seed=0, numRegions=2, coauthorNoise=0.0)
+    assert inst.authors == real  # no synthetic authors drawn: conflicts are exactly the real ones
+    assert np.array_equal(np.argwhere(inst.conflicts()), [[p, r] for p, w in enumerate(real) for r in w])
+    assert inst.coauthorPairs == [(0, 1), (3, 4), (3, 5), (4, 5)]  # from the real authorship
+
+
+def testSyntheticInstancesStillGetSyntheticAuthors(instance):
+    assert not instance.realAuthorship and any(instance.authors)
 
 
 def testPreflib2StaysFeasibleWithSyntheticConflicts():
