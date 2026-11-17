@@ -224,6 +224,10 @@ __marimo__/
 
 # Experiment outputs (RAMP/<algo>/run.py)
 results/
+# ...except our experiments' results (small CSV/Markdown/figures), which are shared with the team.
+!experiments/*/results/
+# Leftover results of the reverted sampled-assignment experiment (8eb552c); no code behind them.
+experiments/sampling/
 
 # Separate Python 3.11 / pandas 1.5 env for MILP/ (see experiments/rq2/README.md)
 .venv-milp

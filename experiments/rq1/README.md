@@ -123,7 +123,10 @@ cd experiments/rq1 && ../../.venv/bin/python -m pytest -q                # tests
 ```
 
 `sweep.py --help` lists the knobs: instance size, rings, noise, the Q/β/α grids, samples and
-manipulation trials. Results go under `results/` (gitignored).
+manipulation trials. Results go under `results/` and are committed, so the whole team has the same numbers.
+
+`correlationMatrix.py` draws the raw Spearman correlation heatmap of the four correlates and the desiderata,
+synthetic and real side by side (`results/figures/rq1CorrelationMatrix.pdf`).
 
 ## Caveats
 

@@ -1,0 +1,42 @@
+{
+  "out": "experiments/rq3c/results/main",
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "syntheticSeeds": 5,
+  "seed": 0,
+  "papers": 100,
+  "reviewers": 60,
+  "betas": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "qs": [
+    0.3,
+    0.4,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "betaLow": 0.1,
+  "betaHigh": 1.0,
+  "perPairDraws": 5,
+  "singleAttacks": 8,
+  "groupAttacks": 4,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavySingle": 4,
+  "heavyGroup": 2,
+  "groupDraws": 100,
+  "ringDraws": 200,
+  "quick": false
+}

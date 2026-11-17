@@ -1,0 +1,31 @@
+{
+  "out": "experiments/quantization/results/main",
+  "datasets": [
+    "adversarial",
+    "synthetic-text",
+    "iclr2018"
+  ],
+  "levels": [
+    2,
+    3,
+    4,
+    8,
+    16,
+    32
+  ],
+  "schemes": [
+    "quantile",
+    "uniform"
+  ],
+  "maxprobs": [
+    0.5,
+    1.0
+  ],
+  "beta": 0.5,
+  "seeds": 5,
+  "papers": 100,
+  "reviewers": 60,
+  "samples": 200,
+  "trials": 5,
+  "quick": false
+}

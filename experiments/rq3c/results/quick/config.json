@@ -1,0 +1,37 @@
+{
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3c/results/quick",
+  "datasets": [
+    "preflib1"
+  ],
+  "syntheticSeeds": 1,
+  "seed": 0,
+  "papers": 40,
+  "reviewers": 24,
+  "betas": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "qs": [
+    0.3,
+    0.4,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "betaLow": 0.1,
+  "betaHigh": 1.0,
+  "perPairDraws": 2,
+  "singleAttacks": 3,
+  "groupAttacks": 2,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavySingle": 4,
+  "heavyGroup": 2,
+  "groupDraws": 30,
+  "ringDraws": 50,
+  "quick": true
+}

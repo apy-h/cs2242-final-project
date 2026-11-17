@@ -1,0 +1,27 @@
+{
+  "out": "experiments/candidateGraph/results/preflib",
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3"
+  ],
+  "syntheticModels": [],
+  "seeds": 1,
+  "seed": 0,
+  "papers": 400,
+  "reviewers": 440,
+  "regions": 8,
+  "objectives": [
+    "PLRA",
+    "PM",
+    "RAMP"
+  ],
+  "Q0": 0.5,
+  "c": 4,
+  "rho": 0.5,
+  "beta": 0.5,
+  "runs": 20,
+  "bvnDraws": 100,
+  "maxGraphs": 50,
+  "quick": false
+}

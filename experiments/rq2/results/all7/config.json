@@ -1,0 +1,38 @@
+{
+  "out": "experiments/rq2/results/all7",
+  "datasets": [
+    "aamas2015",
+    "iclr2018",
+    "preflib1",
+    "preflib2",
+    "preflib3"
+  ],
+  "syntheticModels": [
+    "text",
+    "bids",
+    "mixed"
+  ],
+  "seeds": 3,
+  "seed": 0,
+  "papers": 200,
+  "reviewers": 120,
+  "methods": [
+    "Default",
+    "PLRA",
+    "PM",
+    "PME",
+    "RAMP",
+    "MILP",
+    "HotCRP"
+  ],
+  "maxprobs": [
+    0.5,
+    0.9
+  ],
+  "beta": 0.5,
+  "alpha": 1.0,
+  "samples": 100,
+  "realSamples": 30,
+  "milpMaxIter": 10,
+  "quick": false
+}

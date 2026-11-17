@@ -1,0 +1,28 @@
+{
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq2/results/quick",
+  "datasets": [],
+  "syntheticModels": [
+    "text",
+    "bids",
+    "mixed"
+  ],
+  "seeds": 1,
+  "seed": 0,
+  "papers": 60,
+  "reviewers": 36,
+  "methods": [
+    "Default",
+    "PM",
+    "RAMP",
+    "MILP"
+  ],
+  "maxprobs": [
+    0.5,
+    0.9
+  ],
+  "beta": 0.5,
+  "samples": 20,
+  "realSamples": 30,
+  "milpMaxIter": 3,
+  "quick": true
+}
