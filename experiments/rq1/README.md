@@ -126,7 +126,10 @@ cd experiments/rq1 && ../../.venv/bin/python -m pytest -q                # tests
 manipulation trials. Results go under `results/` and are committed, so the whole team has the same numbers.
 
 `correlationMatrix.py` draws the raw Spearman correlation heatmap of the four correlates and the desiderata,
-synthetic and real side by side (`results/figures/rq1CorrelationMatrix.pdf`).
+synthetic and real side by side (`results/figures/rq1CorrelationMatrix.pdf`). `partialCorrelation.py` draws
+the paper's figure, the same matrix as partial correlations controlling for Q and quality
+(`rq1PartialCorrelationFull.pdf`). `goodhartTable.py` writes the Goodhart test as a LaTeX table of
+wins/losses against PM-Q(β = 0.5) (`rq1Goodhart.tex`).
 
 ## Caveats
 
