@@ -226,6 +226,8 @@ __marimo__/
 results/
 # ...except our experiments' results (small CSV/Markdown/figures), which are shared with the team.
 !experiments/*/results/
+# ...but not the --quick smoke-test outputs, which are regenerated in seconds.
+experiments/*/results/*quick*/
 # Leftover results of the reverted sampled-assignment experiment (8eb552c); no code behind them.
 experiments/sampling/
 

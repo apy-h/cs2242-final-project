@@ -21,8 +21,7 @@ All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). The four randomized 
 Q ∈ {0.5, 0.9} by default.
 - PLRA uses PM's copy of the PLRA LP (as in RQ1), not `PLRA/`'s CLI scripts. It is the same LP.
 - PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the real data (RQ1).
-- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...). The `--quick` smoke run in
-  `results/quick` predates PM-E and calls PM-Q `PM`; `report.py` reads both.
+- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...).
 
 ## Data
 

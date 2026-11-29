@@ -139,12 +139,13 @@ def testDrawMetricsCountCoauthorsAndTwoCycles():
     assert out["seniorCoverage"] == 0.5
 
 
-def testReportReadsLegacyMethodNames(tmp_path):
-    # Runs made before PM-E was added (results/quick) call PM-Q "PM".
+def testReportOrdersMethodsAndShowsSeedIntervals(tmp_path):
     header = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method",
               "maxprob", "seconds", "draws"] + list(METRICS)
-    rows = [["a", "real", "bids", 0, 2, 2, method, maxprob, 1, 1] + [1] * len(METRICS)
-            for method, maxprob in [("Default", 1.0), ("PM", 0.5)]]
+    rows = [["synthetic-text-" + str(seed), "synthetic", "text", seed, 2, 2, method, maxprob, 1, 1]
+            + [value] * len(METRICS)
+            for seed, value in [(0, 0.8), (1, 0.9)] for method, maxprob in [("PM-Q", 0.5), ("Default", 1.0)]]
     (tmp_path / "benchmark.csv").write_text("\n".join(",".join(map(str, r)) for r in [header] + rows) + "\n")
     report = buildReport(tmp_path)
-    assert "PM-Q (Q=0.5)" in report and report.index("Default") < report.index("PM-Q")
+    assert report.index("| Default |") < report.index("| PM-Q (Q=0.5) |")  # methods.METHODS order
+    assert "0.85 ± " in report  # two seeds: mean ± 95% CI

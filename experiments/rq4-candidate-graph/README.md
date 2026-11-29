@@ -135,7 +135,7 @@ The findings above carry over:
 
 ```bash
 .venv/bin/python experiments/rq4-candidate-graph/run.py --quick                                   # ~2 s
-.venv/bin/python experiments/rq4-candidate-graph/run.py --out experiments/rq4-candidate-graph/results/document
+.venv/bin/python experiments/rq4-candidate-graph/run.py       # every synthetic model + six real datasets -> results/main
 cd experiments/rq4-candidate-graph && ../../.venv/bin/python -m pytest -q
 ```
 

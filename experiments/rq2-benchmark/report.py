@@ -19,7 +19,6 @@ from methods import METHODS, RANDOMIZED
 from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
-LEGACY_NAMES = {"PM": "PM-Q"}  # runs made before PM-E was added (results/quick)
 
 
 def groupKey(row):
@@ -62,8 +61,6 @@ def qualityShiftTable(rows):
 
 def buildReport(runDir):
     rows = loadRows(runDir / "benchmark.csv", TEXT_FIELDS)
-    for row in rows:
-        row["method"] = LEGACY_NAMES.get(row["method"], row["method"])
     sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(METRICS)}.",
                 "Synthetic groups: mean ± 95% CI over seeds; real datasets (one run each): BvN-sampled metrics show "
                 "their Monte Carlo 95% interval over draws.",

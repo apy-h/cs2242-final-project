@@ -87,12 +87,13 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
   .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigureSynthetic.py
   ```
-- [ ] **RQ3(a) approximation study** (runtime unknown; the exact support MIP is capped at 600 s per solve).
-  Conflicts are now forbidden in every solve. Keep the existing three folders:
+- [ ] **RQ3(a) approximation study** (runtime unknown; the exact support MIP is capped at 600 s per solve;
+  ICLR's exact entropy is skipped as too slow). Conflicts are now forbidden in every solve. One run over
+  the synthetic instance and all six datasets, into `results/approximation`; then delete the three old
+  size-split folders:
   ```bash
-  .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets synthetic aamas2015 aamas2016 --out experiments/rq3a-explicit-correlates/results/approx-small
-  .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets preflib1 preflib2 preflib3 --out experiments/rq3a-explicit-correlates/results/approx-preflib
-  .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets iclr2018 --lambda-scales 0.1 --skip iclr2018:entropy:exact --out experiments/rq3a-explicit-correlates/results/approx-iclr
+  .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --skip iclr2018:entropy:exact
+  git rm -r experiments/rq3a-explicit-correlates/results/approx-{small,preflib,iclr}
   ```
 - [ ] **RQ3(c)** (a few hours; ICLR ~27 s per PM-Q solve). AAMAS/PrefLib now have conflicts.
   ```bash
@@ -103,19 +104,19 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   ```bash
   .venv/bin/python experiments/rq3d-quantization/quantization.py --out experiments/rq3d-quantization/results/main
   ```
-- [ ] **RQ4** (runtime unknown; previously the slowest part was ICLR). The default dataset list is now all
-  six, so `results/document` includes PrefLib and AAMAS 2016.
+- [ ] **RQ4** (runtime unknown; previously the slowest part was ICLR). One run: the defaults are every
+  synthetic model plus all six real datasets, into `results/main`. Then delete the two folders it
+  replaces:
   ```bash
-  .venv/bin/python experiments/rq4-candidate-graph/run.py --out experiments/rq4-candidate-graph/results/document
-  .venv/bin/python experiments/rq4-candidate-graph/run.py --synthetic-models text bids mixed --out experiments/rq4-candidate-graph/results/main
+  .venv/bin/python experiments/rq4-candidate-graph/run.py
+  git rm -r experiments/rq4-candidate-graph/results/{document,preflib}
   ```
-  After both finish, delete `results/preflib` (now covered by `results/document`):
-  `git rm -r experiments/rq4-candidate-graph/results/preflib`.
-- [ ] **Smoke runs** (seconds each; keeps the committed `results/quick*` folders current):
+- [ ] **Smoke runs, optional** (seconds each; a quick check that every entry point runs; the `*quick*`
+  outputs are gitignored):
   ```bash
-  for s in rq1-correlates/sweep rq1-correlates/sweepEmpirical rq2-benchmark/benchmark rq3a-explicit-correlates/frontier \
-           rq3a-explicit-correlates/frontierEmpirical rq3c-random-perturbation/randomPerturbation \
-           rq3d-quantization/quantization rq4-candidate-graph/run; do
+  for s in rq1-correlates/sweepSynthetic rq1-correlates/sweepEmpirical rq2-benchmark/benchmark \
+           rq3a-explicit-correlates/frontierSynthetic rq3a-explicit-correlates/frontierEmpirical \
+           rq3c-random-perturbation/randomPerturbation rq3d-quantization/quantization rq4-candidate-graph/run; do
       .venv/bin/python experiments/$s.py --quick || echo "FAILED: $s"
   done
   ```

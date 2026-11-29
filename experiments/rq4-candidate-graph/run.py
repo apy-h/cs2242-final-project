@@ -224,7 +224,8 @@ def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
     parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
-    parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*", default=["mixed"],
+    parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
+                        default=list(SIMILARITY_MODELS),
                         choices=SIMILARITY_MODELS,
                         help="mixed = bids + text")
     parser.add_argument("--seeds", type=int, default=1)
