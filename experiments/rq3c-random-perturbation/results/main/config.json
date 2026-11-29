@@ -1,5 +1,11 @@
 {
-  "out": "experiments/rq3c/results/main",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3c-random-perturbation/results/main",
+  "report": null,
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
   "datasets": [
     "preflib1",
     "preflib2",
@@ -8,10 +14,7 @@
     "aamas2015",
     "iclr2018"
   ],
-  "syntheticSeeds": 5,
   "seed": 0,
-  "papers": 100,
-  "reviewers": 60,
   "betas": [
     0.1,
     0.25,
