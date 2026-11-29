@@ -78,6 +78,7 @@ except on ICLR with uniform bins, so this summary uses Q = 1.
 ```bash
 .venv/bin/python experiments/rq3d-quantization/quantization.py --quick                 # ~2 s
 .venv/bin/python experiments/rq3d-quantization/quantization.py --out experiments/rq3d-quantization/results/main
+.venv/bin/python experiments/rq3d-quantization/qualityFigure.py                         # quality vs k -> results/main/rq3dQuality.png
 cd experiments/rq3d-quantization && ../../.venv/bin/python -m pytest -q
 ```
 

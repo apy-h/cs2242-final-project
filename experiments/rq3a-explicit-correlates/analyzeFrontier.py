@@ -24,6 +24,7 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from evaluation import ATTACK_DESIDERATA, CORRELATES, RING_DESIDERATA
+from figureStyle import orderData
 from reporting import directions, fmtCi, loadRows, meanCi, table
 
 TARGETS = (0.85, 0.90, 0.95)
@@ -74,7 +75,7 @@ def buildReport(runDir):
         return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", RING_DESIDERATA, "##")
     sections = [f"# RQ3(a) frontier report on empirical data: {runDir.name}",
                 "trueQuality = quality on the real scores, relative to Default."]
-    for dataset in dict.fromkeys(r["dataset"] for r in rows):
+    for dataset in orderData(r["dataset"] for r in rows):
         sections.append(reportSections([r for r in rows if r["dataset"] == dataset], f"## {dataset}",
                                        ATTACK_DESIDERATA, "###"))
     return "\n\n".join(sections) + "\n"

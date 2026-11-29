@@ -40,6 +40,7 @@ from evaluation import colluderMass
 from bvnSampler import BvnSampler
 from firm import runFirm
 from methods import runDefault, runPlra, runPmq, runRamp
+from figureStyle import dataRank
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 from rules import RULES, ruleViolations
 from marginals import OBJECTIVES, autoC, autoRho, solveMarginals
@@ -174,11 +175,17 @@ def datasetLabel(row):
                                                                                                   row["instance"])
 
 
+def inDataOrder(key):
+    """Sort key for (dataset, objective, ...) tuples: datasets in the shared order (figureStyle.DATA_ORDER)."""
+    return (dataRank(key[0]), *key[1:])
+
+
 def buildReport(runDir):
     with open(runDir / "summary.csv") as handle:
         rows = list(csv.DictReader(handle))
-    for row in rows:  # runs made before the algorithm was named FIRM
+    for row in rows:  # older runs: before the algorithm was named FIRM / Step 1 was called Stage A
         row["pipeline"] = {"candidateGraph": "FIRM"}.get(row["pipeline"], row["pipeline"])
+        row.setdefault("step1Seconds", row.get("stageASeconds", ""))
     groups = defaultdict(list)
     for row in rows:
         groups[datasetLabel(row), row["objective"], row["pipeline"]].append(row)
@@ -206,7 +213,7 @@ def buildReport(runDir):
                 "and instances."]
     quality = [["dataset", "objective", "FIRM quality (mean / min)", "BvN quality (mean / min)",
                 "FIRM violations", "BvN violations"]]
-    for key in sorted({(k[0], k[1]) for k in groups}):
+    for key in sorted({(k[0], k[1]) for k in groups}, key=inDataOrder):
         cg, bvn = groups.get((*key, "FIRM"), []), groups.get((*key, "BvN"), [])
         if not cg or not bvn:
             continue
@@ -216,7 +223,7 @@ def buildReport(runDir):
     sections += ["## 1. Quality and rule violations", table(quality[0], quality[1:])]
 
     violation = [["dataset", "objective", "pipeline"] + list(RULES)]
-    for key in sorted(groups):
+    for key in sorted(groups, key=inDataOrder):
         violation.append(list(key) + [fmt(mean(f"viol_{r}", groups[key])) for r in RULES])
     sections += ["## 2. Violations per assignment, by rule",
                  "region = papers with two reviewers from one region; seniority = papers with no senior; "
@@ -226,7 +233,7 @@ def buildReport(runDir):
     measured = [["dataset", "objective", "gamma (measured / Thm 2 bound)", "delta (measured)", "graphs per run",
                  "2-cycle constraints (mean / Lemma 4 bound)", "coauthor constraints (mean / bound)", "X2", "Xco",
                  "MILP variables", "Step 1 s", "MILP s", "run s"]]
-    for key in sorted(k for k in groups if k[2] == "FIRM"):
+    for key in sorted((k for k in groups if k[2] == "FIRM"), key=inDataOrder):
         subset = groups[key]
         measured.append([key[0], key[1], f"{fmt(mean('gammaHat', subset))} / {fmt(mean('gammaBound', subset))}",
                          fmt(mean("deltaHat", subset)), fmt(mean("meanGraphs", subset)),
@@ -239,7 +246,7 @@ def buildReport(runDir):
 
     ring = [["dataset", "objective", "FIRM colluderMass", "BvN colluderMass", "FIRM ringHitProb",
              "BvN ringHitProb"]]
-    for key in sorted({(k[0], k[1]) for k in groups}):
+    for key in sorted({(k[0], k[1]) for k in groups}, key=inDataOrder):
         cg, bvn = groups.get((*key, "FIRM"), []), groups.get((*key, "BvN"), [])
         if cg and bvn and cg[0].get("colluderMass") not in ("", None):
             ring.append([key[0], key[1]] + [fmtCi(*meanCi([float(r[m]) for r in subset]))

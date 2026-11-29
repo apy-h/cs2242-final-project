@@ -1,0 +1,76 @@
+"""
+RQ3(d) figure: what quantizing similarities to k levels costs PM-Q (Q = 1, β = 0.5). True quality (share of
+the best possible on the original similarity) against k, for ICLR 2018 and the synthetic text model, with
+equal-width (uniform, solid) and equal-mass (quantile, dashed) bins; the rightmost point is the continuous
+input. Synthetic text is the mean ± 95% CI over seeds.
+
+Usage (repo root, after quantization.py):
+    .venv/bin/python experiments/rq3d-quantization/qualityFigure.py [--run <run dir>]
+Writes rq3dQuality.png to the run directory.
+"""
+
+import argparse
+import csv
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+import experimentPaths  # noqa: E402,F401
+from figureStyle import DATASET_COLORS, datasetLabel, savePng  # noqa: E402
+from quantization import SCHEMES  # noqa: E402
+from reporting import meanCi  # noqa: E402
+
+DATASETS = [("iclr2018", datasetLabel("iclr2018"), DATASET_COLORS["iclr2018"]),
+            ("synthetic-text", "Synthetic (text)", "#555555")]
+LINESTYLES = {"uniform": "-", "quantile": "--"}
+CONTINUOUS = 0  # the levels key of the unquantized input
+
+
+def loadQuality(path, maxprob=1.0):
+    """{(dataset, scheme, levels): [trueQuality per seed]} for PM-Q at maxprob; the continuous input under
+    every scheme with levels CONTINUOUS."""
+    quality = defaultdict(list)
+    with open(path) as handle:
+        for row in csv.DictReader(handle):
+            if row["method"] == "PMQ" and float(row["maxprob"]) == maxprob:
+                schemes = SCHEMES if row["scheme"] == "continuous" else (row["scheme"],)
+                for scheme in schemes:
+                    quality[row["dataset"], scheme, int(row["levels"] or CONTINUOUS)].append(float(row["trueQuality"]))
+    return quality
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--run", type=Path, default=Path("experiments/rq3d-quantization/results/main"))
+    args = parser.parse_args(argv)
+    quality = loadQuality(args.run / "quantization.csv")
+    levels = sorted({k for (_, _, k) in quality if k != CONTINUOUS})
+    xs = np.log2(levels + [levels[-1] * 2])  # continuous sits one octave past the largest k
+
+    fig, ax = plt.subplots(figsize=(3.4, 2.6), layout="constrained")
+    for dataset, label, color in DATASETS:
+        for scheme in SCHEMES:
+            mean, half = np.array([meanCi(quality[dataset, scheme, k]) for k in levels + [CONTINUOUS]]).T
+            # The continuous point is drawn on its own: a line into it would suggest values between k = 32 and it.
+            ax.plot(xs[:-1], mean[:-1], LINESTYLES[scheme], color=color, marker="o", markersize=3,
+                    label=f"{label}, {scheme}")
+            ax.errorbar(xs[-1], mean[-1], np.nan_to_num(half[-1]), color=color, marker="s", markersize=4, capsize=2)
+            ax.fill_between(xs[:-1], (mean - np.nan_to_num(half))[:-1], (mean + np.nan_to_num(half))[:-1],
+                            color=color, alpha=0.15, linewidth=0)
+    ax.axvline((xs[-2] + xs[-1]) / 2, color="k", linewidth=0.5, linestyle=":")
+    ax.set_xticks(xs, [str(k) for k in levels] + ["cont."], fontsize=8)
+    ax.set_xlabel("Similarity levels k", fontsize=8)
+    ax.set_ylabel("True quality (PM-Q)", fontsize=8)
+    ax.tick_params(labelsize=8)
+    ax.grid(axis="y", linewidth=0.4, alpha=0.5)
+    fig.legend(fontsize=6.5, frameon=False, loc="outside lower center", ncols=2)
+    savePng(fig, args.run / "rq3dQuality.png")
+
+
+if __name__ == "__main__":
+    main()

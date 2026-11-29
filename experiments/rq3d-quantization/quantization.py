@@ -34,6 +34,7 @@ from assignmentMetrics import withMonteCarloSe
 from evaluation import CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
 from instances import generateBenchmark, generateAdversarial, manipulationTrials, empiricalInstance
+from figureStyle import orderData
 from reporting import fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
@@ -164,7 +165,7 @@ def buildReport(runDir):
     sections = ["# PM quantization report",
                 "Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality is measured on the original similarity: "
                 "trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input."]
-    for dataset in sorted({r["dataset"] for r in rows}):
+    for dataset in orderData(r["dataset"] for r in rows):
         columns = ["trueQuality", "observedQuality"] + list(CORRELATES) + (ROBUSTNESS if dataset == "adversarial" else [])
         keys = sorted({k for k in groups if k[0] == dataset},
                       key=lambda k: (k[3], float(k[4]), k[1] == "continuous", k[1], int(k[2] or 10**9)))

@@ -16,13 +16,14 @@ from pathlib import Path
 import experimentPaths  # noqa: F401
 from evaluation import BENCHMARK_METRICS
 from methods import METHODS, RANDOMIZED
+from figureStyle import orderData
 from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
 
 
 def groupKey(row):
-    return row["instance"] if row["source"] in ("empirical", "real") else f"synthetic {row['similarityModel']}"
+    return row["instance"] if row["source"] in ("empirical", "real") else f"benchmark {row['similarityModel']}"
 
 
 def methodKey(row):
@@ -42,14 +43,15 @@ def groupTable(rows):
     byMethod = defaultdict(list)
     for row in rows:
         byMethod[methodKey(row)].append(row)
-    columns = list(BENCHMARK_METRICS) + ["seconds"]
+    # colluderMass / ringHitProb exist only on adversarial instances (and older runs lack them).
+    columns = [c for c in [*BENCHMARK_METRICS, "seconds"] if all(r.get(c) not in ("", None) for r in rows)]
     body = [[methodLabel(k), str(len(byMethod[k]))] + [meanCiCell(byMethod[k], c) for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
 
 
 def qualityShiftTable(rows):
-    groups = sorted({groupKey(r) for r in rows})
+    groups = orderData(groupKey(r) for r in rows)
     cells = defaultdict(list)
     for row in rows:
         cells[methodKey(row), groupKey(row)].append(1 - row["trueQuality"])
@@ -67,7 +69,7 @@ def buildReport(runDir):
                 "## Quality loss (1 - trueQuality) by dataset group",
                 "How much true quality each method gives up relative to the best possible assignment.",
                 qualityShiftTable(rows)]
-    for group in sorted({groupKey(r) for r in rows}):
+    for group in orderData(groupKey(r) for r in rows):
         groupRows = [r for r in rows if groupKey(r) == group]
         shape = f"{int(groupRows[0]['numPapers'])} papers x {int(groupRows[0]['numReviewers'])} reviewers"
         sections += [f"## {group} ({shape})", groupTable(groupRows)]

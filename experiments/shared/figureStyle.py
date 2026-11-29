@@ -5,7 +5,11 @@ figure. Figures are PNG only (savePng).
 - METRIC_SLOTS: one display order for every metric, grouped as quality, PM's structural correlates,
   robustness, predictability, diversity and rules, then feasibility. A synthetic metric and its empirical-data
   counterpart (colluderMass / groupMass, ...) share a slot, so empirical-data panels line up with synthetic ones.
-- DATASETS and METHODS: one order, display label and color each.
+- DATA_ORDER: one order for every dataset row, panel and report section: the synthetic kinds first
+  (adversarial, then benchmark text / bids / mixed), then the empirical datasets smallest first
+  (pmDatasets.EMPIRICAL_DATASETS). orderData sorts any collection of dataset names into it and dataLabel
+  names each one.
+- METHODS: one order, display label and color each.
 - Color meanings: on ORIENTED_CMAP (red-white-blue), blue (GOOD) = in the expected direction (e.g. a better
   correlate goes with a better desideratum, or a program wins) and red (BAD) = against it. Raw, un-oriented
   values use RAW_CMAP (orange-white-purple), so a raw correlation is never read as good or bad. Blue and red
@@ -43,6 +47,11 @@ DATASET_LABELS = {"preflib1": "PrefLib 1", "preflib2": "PrefLib 2", "preflib3": 
                   "aamas2016": "AAMAS 2016", "aamas2015": "AAMAS 2015", "iclr2018": "ICLR 2018"}
 DATASET_KIND = {name: "text" if name == "iclr2018" else "bids" for name in EMPIRICAL_DATASETS}
 DATASET_COLORS = dict(zip(EMPIRICAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))
+SYNTHETIC_LABELS = {"adversarial": "Adversarial (synthetic)", "benchmark text": "Benchmark text (synthetic)",
+                    "benchmark bids": "Benchmark bids (synthetic)", "benchmark mixed": "Benchmark mixed (synthetic)"}
+DATA_ORDER = (*SYNTHETIC_LABELS, *EMPIRICAL_DATASETS)
+# Names used by runs made before the adversarial / benchmark split.
+DATA_ALIASES = {"synthetic": "adversarial", **{f"synthetic {o}": f"benchmark {o}" for o in ("text", "bids", "mixed")}}
 
 METHODS = ("Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP",
            "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support")
@@ -65,8 +74,32 @@ def orderMetrics(keys):
 
 
 def datasetLabel(name):
-    """'ICLR 2018 (text)', 'AAMAS 2015 (bids)', ..."""
+    """'ICLR 2018 (text)', 'AAMAS 2015 (bids)', ... (empirical datasets)."""
     return f"{DATASET_LABELS[name]} ({DATASET_KIND[name]})"
+
+
+def dataKey(name):
+    """The DATA_ORDER name of a dataset ('synthetic' in older runs = 'adversarial', ...)."""
+    return DATA_ALIASES.get(name, name)
+
+
+def dataLabel(name):
+    """Display label of any dataset: 'Adversarial (synthetic)', 'ICLR 2018 (text)', ..."""
+    key = dataKey(name)
+    if key in SYNTHETIC_LABELS:
+        return SYNTHETIC_LABELS[key]
+    return datasetLabel(key) if key in DATASET_LABELS else name
+
+
+def dataRank(name):
+    """Sort key in DATA_ORDER; unknown names go last (a stable sort keeps their order)."""
+    key = dataKey(name)
+    return DATA_ORDER.index(key) if key in DATA_ORDER else len(DATA_ORDER)
+
+
+def orderData(names):
+    """The distinct names, in DATA_ORDER."""
+    return sorted(dict.fromkeys(names), key=dataRank)
 
 
 def method(name):

@@ -21,11 +21,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from figureStyle import DATASET_COLORS, datasetLabel, savePng  # noqa: E402
+from figureStyle import DATASET_COLORS, dataLabel, orderData, savePng  # noqa: E402
 from methods import METHODS, RANDOMIZED  # noqa: E402
 from pmDatasets import EMPIRICAL_DATASETS  # noqa: E402
 
-DATASETS = [(name, datasetLabel(name)) for name in EMPIRICAL_DATASETS]
+DATASETS = [(name, dataLabel(name)) for name in orderData(EMPIRICAL_DATASETS)]
 # The desiderata only; PM's structural correlates (AvgMaxProb etc.) are not desiderata. Coverage and conflict
 # mass are left out because every method gets them exactly right.
 # Top row: the share-valued desiderata; bottom row: the rule-violation counts.

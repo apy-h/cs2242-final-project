@@ -20,11 +20,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from figureStyle import datasetLabel, methodColor, savePng  # noqa: E402
-from pmDatasets import EMPIRICAL_DATASETS  # noqa: E402
+from figureStyle import dataLabel, methodColor, orderData, savePng  # noqa: E402
 
 ARMS = [("random beta", "Random global β"), ("per-pair beta", "Per-pair random β")]
-DATASETS = [("synthetic", "Synthetic (adversarial)")] + [(name, datasetLabel(name)) for name in EMPIRICAL_DATASETS]
 
 
 def loadGains(path):
@@ -43,7 +41,8 @@ def main(argv=None):
     parser.add_argument("--run", type=Path, default=Path("experiments/rq3c-random-perturbation/results/main"))
     args = parser.parse_args(argv)
     gains = loadGains(args.run / "rq3c.csv")
-    datasets = [(d, label) for d, label in DATASETS if all((d, arm) in gains for arm, _ in ARMS)]
+    present = [d for d, _ in gains if all((d, arm) in gains for arm, _ in ARMS)]
+    datasets = [(d, dataLabel(d)) for d in orderData(present)]  # the shared dataset order, top to bottom
 
     color = methodColor("PM-Q")  # both arms are PM-Q with a random β
     fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, 2.6), sharey=True, sharex=True, layout="constrained")

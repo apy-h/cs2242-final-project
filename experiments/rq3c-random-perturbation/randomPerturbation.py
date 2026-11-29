@@ -49,6 +49,7 @@ from pmBridge import pmCorrelates, runPm
 from instances import generateAdversarial, manipulationTrials, empiricalInstance
 from pmDatasets import EMPIRICAL_DATASETS
 from attackTrials import drawTrials
+from figureStyle import orderData
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
@@ -223,7 +224,7 @@ def buildReport(runDir):
                 "average over seeds (mean ± 95% CI)."]
     compare = [["dataset", "random arm", "quality", "metric", "random arm", "fixed beta at same quality",
                 "PLRA at same quality", "A_mix"]]
-    for dataset in dict.fromkeys(r["dataset"] for r in rows):
+    for dataset in orderData(r["dataset"] for r in rows):
         subset = [r for r in rows if r["dataset"] == dataset]
         byArm = defaultdict(list)
         for r in subset:
