@@ -1,18 +1,35 @@
-# RQ3(a): optimizing PM's correlates explicitly
+# RQ3(a): does optimizing PM's correlates explicitly beat PM?
 
-**Question.** PM improves its structural correlates (AvgMaxProb, entropy, support size, L2 norm;
-`PM/python/metrics.py`) only implicitly, through its perturbation f(x) = x − βx². Does optimizing each
-correlate *directly* do better? Can it be done fast, using RAMP's piecewise linearization or PM's
-network-flow approximation?
+## Question
 
-## The new algorithms (`lib/explicitCorrelates.py`)
+Randomized reviewer assignment computes a **marginal matrix** x, where x[p, r] is the probability that
+reviewer r reviews paper p. PM (Perturbed Maximization; Xu et al., NeurIPS 2023) makes x "more random" and
+evaluates it by four **structural correlates** of x (`PM/python/metrics.py`):
+- average max probability (AvgMaxProb; lower = more random);
+- entropy (higher = more random);
+- support size, the number of pairs with nonzero probability (higher = more random);
+- L2 norm (lower = more random).
+
+PM improves these correlates only **implicitly**: it maximizes similarity passed through a perturbation
+f(x) = x − βx², and the correlates improve as a side effect. Optimizing a correlate **explicitly** means
+putting it in the objective directly. Two questions follow:
+1. Does optimizing each correlate directly do better than PM? (the frontier study)
+2. Can it be done fast, using RAMP's piecewise linearization or PM's network-flow approximation?
+   (the approximation study)
+
+## Method
+
+### The new algorithms (`lib/explicitCorrelates.py`)
 
 ```
 maximize  Σ s·x  +  λ·G(x)
 s.t.      Σ_r x[p,r] = ℓp,   Σ_p x[p,r] ≤ ℓr,   0 ≤ x ≤ Q,   x = 0 on conflicts
 ```
 
-G is one correlate, oriented so that bigger is better. Its definitions follow `PM/python/metrics.py`.
+- s is the similarity, ℓp the reviewers per paper, ℓr the papers per reviewer, Q the probability cap.
+- G is one correlate, oriented so that bigger is better. Its definitions follow `PM/python/metrics.py`.
+- **λ** is the weight on G: λ = 0 is the deterministic best-quality assignment, and a larger λ trades
+  quality for a better correlate.
 
 | Correlate | G(x) | Exact | RAMP linearization | PM network flow |
 |---|---|---|---|---|
@@ -21,21 +38,71 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
 | Entropy | Σ −x log x | fine piecewise grid (step 0.01) as reference | ✓ | ✓ |
 | Support size | Σ min(x, 0.1)/0.1 | MIP (count of pairs with x ≥ 0.1) | ✓ | ✓ |
 
-- **RAMP linearization** (`method="pwl"`): each variable's objective term goes into Gurobi `setPWLObj`
-  on RAMP's own grid (`RAMP/common/model.py _pwl_grid`, step 0.1), as `RAMP/ramp/algorithm.py` does.
-- **PM network flow** (`method="flow"`, `cpp/correlateFlow.cpp`): PM's successive-longest-path max-cost
-  flow (`PM/cpp/lib/PerturbedMaximization.hpp`, MIT), with x in units of 1/w (w = 10). PM's solver
-  only handles Σ s·f(x), with gain = factor × similarity. G here is unweighted, as PM's metrics are, so
-  the copy makes two changes:
+"Not separable" means G is not a sum of one term per pair, which both approximations need. AvgMaxProb
+therefore has only its exact LP.
+
+Three ways to solve each program (`method`):
+- **Exact** (`method="exact"`): an LP, a QP or a MIP, as in the table. Entropy has no exact LP/QP form, so
+  its reference is a piecewise-linear objective on a fine grid (step 0.01).
+- **RAMP linearization** (`method="pwl"`). A **piecewise-linear (PWL) approximation** replaces a curved
+  function by straight segments between grid points, which an LP solver can handle. Each variable's
+  objective term goes into Gurobi `setPWLObj` on RAMP's own grid (`RAMP/common/model.py _pwl_grid`,
+  step 0.1), as `RAMP/ramp/algorithm.py` does.
+- **PM network flow** (`method="flow"`, `cpp/correlateFlow.cpp`). A **network flow** formulation routes
+  probability in small units from papers to reviewers along edges, and picks the routing of maximum total
+  gain. It is PM's successive-longest-path max-cost flow (`PM/cpp/lib/PerturbedMaximization.hpp`, MIT),
+  with x in units of 1/w (w = 10). PM's solver only handles Σ s·f(x), with gain = factor × similarity.
+  G here is unweighted, as PM's metrics are, so the copy makes two changes:
   1. each unit's gain is additive: s/w + λ·ΔG;
-  2. each edge gets a unit capacity, for conflicts and the cap Q.
+  2. each edge gets its own capacity in units of 1/w: 0 on conflicts, ⌊Q·w⌋ otherwise.
 
   A similarity-weighted L2 would just be PM-Q again.
 - **Support size uses a surrogate.** Counting nonzeros would reward arbitrarily tiny probabilities. The
-  surrogate counts a pair once it reaches 0.1, which is one grid step. The exact MIP version of it is
-  solved too.
+  surrogate counts a pair once it reaches 0.1, which is one grid step (and fractionally below). The exact
+  MIP version of it is solved too.
 
-## Experiments
+### 1. The frontier study (`frontier.py --data <kind>` → `analyzeFrontier.py`, `frontierFigure.py`): does it beat PM?
+
+- **Sweeps** (`lib/families.py`). Each method family is swept over its knob:
+  - PLRA over the cap Q;
+  - PM-Q over β and PM-E over α (PM's code, unmodified);
+  - each explicit correlate over λ = λ̃ × (mean reported similarity of Default's assigned pairs). λ̃ is
+    the scale-free weight; Default is PLRA at Q = 1.
+
+  Each family traces a quality-vs-randomness frontier. The explicit programs use the exact solver for
+  AvgMaxProb and L2, and RAMP's linearization for entropy and support (the network flow reaches the same
+  optimum; see the approximation study).
+- **Desiderata**: the same on every kind, computed as in RQ1's `sweep.py` (`shared/evaluation.py`):
+  - true quality;
+  - an honest reviewer's manipulation gain;
+  - coordinated attacks by a 3-reviewer group on one target paper (groupMass, groupHitProb,
+    groupMajorityProb);
+  - reviewer-set collision, region diversity and senior coverage;
+  - on adversarial instances only, the ring desiderata (colluderMass, ringHitProb, ringMajorityProb).
+
+  Manipulation trials never use conflicted pairs or ring members. Sampled desiderata draw integral
+  assignments with **BvN sampling**: the RAMP authors' Birkhoff–von Neumann sampler, which rounds x to one
+  concrete assignment while keeping every pair's probability equal to x[p, r].
+- **Comparison**: families are compared **at matched true quality** (0.85, 0.90, 0.95). Each family
+  reaches a given quality at a different knob value, so each metric is linearly interpolated along each
+  frontier at those quality levels, and the families are compared there. `analyzeFrontier.py` reports
+  each dataset separately (adversarial, each benchmark observation model, each empirical dataset), in the
+  shared data order, with only the desiderata the run recorded.
+- **Figure**: `frontierFigure.py` draws one row of panels per kind whose run exists into
+  `results/figures/rq3Frontier.png`; `--data` restricts the kinds. The two panels are:
+  - manipulation gain;
+  - colluders per ring paper on adversarial instances, or group members on the target paper elsewhere.
+
+### 2. The approximation study (`approximation.py`): is it fast and accurate?
+
+- **Comparison**: for each correlate and λ̃ ∈ {0.1, 0.5}, exact vs RAMP linearization vs network flow
+  (AvgMaxProb: its exact LP only, for its runtime), on:
+  - runtime;
+  - objective gap to the best solution found;
+  - the largest entrywise difference from the exact solution.
+- Conflicts are forbidden in every solve.
+
+## Data
 
 Both studies take their instances from the canonical suite every experiment uses
 (`shared/instances.suite`):
@@ -46,37 +113,17 @@ Both studies take their instances from the canonical suite every experiment uses
 Every instance carries the same synthetic metadata (regions, seniority, authors); ICLR keeps its real
 conflicts as authorship.
 
-### 1. The frontier study (`frontier.py --data <kind>` → `analyzeFrontier.py`, `frontierFigure.py`): does it beat PM?
+### 1. The frontier study
 
-- **Data**: one kind per run, into `results/frontier-<kind>`: adversarial, benchmark or empirical
-  (`--datasets` narrows the empirical ones). ICLR 2018 (`--heavy-datasets`) runs 3 single and 3 group
-  manipulation trials instead of 5.
-- **Sweeps** (`lib/families.py`):
-  - PLRA over the cap Q;
-  - PM-Q over β and PM-E over α (PM's code, unmodified);
-  - each explicit correlate over λ = λ̃ × (mean similarity of Default's assigned pairs).
+- One kind per run, into `results/frontier-<kind>`: adversarial, benchmark or empirical (`--datasets`
+  narrows the empirical ones).
+- ICLR 2018 (`--heavy-datasets`) runs 3 single and 3 group manipulation trials instead of 5.
 
-  Each family traces a quality-vs-randomness frontier.
-- **Desiderata**: the same on every kind, computed as in RQ1's `sweep.py` (`shared/evaluation.py`): true
-  quality, an honest reviewer's manipulation gain, coordinated attacks by a 3-reviewer group on one target
-  paper (groupMass, groupHitProb, groupMajorityProb), reviewer-set collision, region diversity and senior
-  coverage; adversarial instances also get the ring desiderata (colluderMass, ringHitProb,
-  ringMajorityProb). Manipulation trials never use conflicted pairs or ring members.
-- **Comparison**: families are compared **at matched true quality** (0.85, 0.90, 0.95), by interpolating
-  along each frontier. `analyzeFrontier.py` reports each dataset separately (adversarial, each benchmark
-  observation model, each empirical dataset), in the shared data order, with only the desiderata the run
-  recorded.
-- **Figure**: `frontierFigure.py` draws one row of panels per kind whose run exists (manipulation gain,
-  and colluders per ring paper on adversarial or group members on the target paper elsewhere) into
-  `results/figures/rq3Frontier.png`; `--data` restricts the kinds.
+### 2. The approximation study
 
-### 2. The approximation study (`approximation.py`): is it fast and accurate?
-
-- **Data**: every kind by default (`--data` picks kinds, `--seeds N` keeps the first N seeds of each
-  synthetic kind, `--datasets` narrows the empirical ones), into `results/approximation`.
-- **Comparison**: for each correlate and λ̃ ∈ {0.1, 0.5}, exact vs RAMP linearization vs network flow on
-  runtime, objective gap to the best solution found, and the largest entrywise difference from the exact
-  solution.
+- Every kind by default, into `results/approximation`.
+- `--data` picks kinds, `--seeds N` keeps the first N seeds of each synthetic kind, and `--datasets`
+  narrows the empirical ones.
 
 ## Results
 
@@ -87,7 +134,9 @@ conflicts as authorship.
 > They will be updated after the rerun in `TODO.md`. The committed reports were regenerated with the
 > current analyzer; only their order and labels changed.
 
-### Frontier on adversarial instances (10 instances, 100 × 60, compared at equal true quality)
+### 1. The frontier study
+
+#### Frontier on adversarial instances (10 instances, 100 × 60, compared at equal true quality)
 
 Full tables: `results/frontier-adversarial/report.md`.
 
@@ -121,7 +170,7 @@ Full tables: `results/frontier-adversarial/report.md`.
 For entropy and support size it backfires, and for L2 it adds nothing. At high quality, a simple
 cap remains hard to beat on collusion.
 
-### Frontier on empirical data: PrefLib 1–3 (`results/frontier-empirical`)
+#### Frontier on empirical data: PrefLib 1–3 (`results/frontier-empirical`)
 
 The three PrefLib bid datasets have no planted rings, so every assignment was scored on:
 - single-reviewer manipulation gain;
@@ -157,7 +206,9 @@ Each dataset is reported separately.
 The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
 reviewer sets.
 
-### Approximation: speed and accuracy (`results/approx-small`, `results/approx-iclr`, `results/approx-preflib`)
+### 2. The approximation study
+
+#### Approximation: speed and accuracy (`results/approx-small`, `results/approx-iclr`, `results/approx-preflib`)
 
 - **RAMP's linearization and PM's network flow reach exactly the same objective in every case.**
   Both solve the same problem discretized at 0.1 (RAMP's grid step = PM's w = 10), so only their
@@ -182,24 +233,53 @@ reviewer sets.
   and off by up to 29% for entropy (PrefLib 3, λ̃ = 0.5). Every solve takes under 1 s, and the
   linearization is 2–3× faster than the flow.
 
-## Running
+## Reproduce
 
-From the repo root. Needs Gurobi, `make -C RAMP/common` (sampler) and `make -C experiments/rq3a-explicit-correlates` (flow solver).
+From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and the flow solver
+(`make -C experiments/rq3a-explicit-correlates`, which builds `build/correlateFlow`).
 
 ```bash
 make -C experiments/rq3a-explicit-correlates
+cd experiments/rq3a-explicit-correlates && ../../.venv/bin/python -m pytest -q   # tests
+```
 
-# The frontier study: one kind per run, into results/frontier-<kind>
+### 1. The frontier study
+
+One kind per run, into `results/frontier-<kind>`.
+
+```bash
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data adversarial --quick   # -> results/frontier-adversarial-quick
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data adversarial
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data benchmark
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data empirical             # --datasets to narrow
 .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-adversarial
 .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                          # results/figures/rq3Frontier.png
+```
 
-# The approximation study: every kind, into results/approximation
+- `frontier.py --help` lists the knobs: the Q/β/α grids, `--maxprob`, `--correlates`, samples, single
+  and coordinated manipulation trials, and the reduced settings for heavy datasets.
+- `analyzeFrontier.py` writes `report.md` into the run directory. It also reads runs made before
+  `frontier.py` had `--data`.
+
+### 2. The approximation study
+
+Every kind by default, into `results/approximation`.
+
+```bash
 .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --skip iclr2018:entropy:exact
 .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --data adversarial --seeds 1   # one instance
-
-cd experiments/rq3a-explicit-correlates && ../../.venv/bin/python -m pytest -q
 ```
+
+- `--skip` takes `instance:correlate:method` triples.
+- `--lambda-scales` sets λ̃ (default 0.1 and 0.5), and `--time-limit` the Gurobi limit per solve
+  (default 600 s; the support MIP may hit it).
+
+## Caveats
+
+- **Support size is a surrogate**, not the true count of nonzeros: a pair counts fully once it reaches
+  0.1. The true count would reward arbitrarily tiny probabilities.
+- **Entropy's "exact" solve is a fine piecewise grid** (step 0.01), a reference rather than a true exact
+  optimum.
+- **AvgMaxProb has no fast approximation**: it is not separable, so only its exact LP runs.
+- **The results predate the canonical suite** (see the note at the top of Results): the adversarial
+  frontier has no coordinated attacks, and the PrefLib frontier no region or seniority measures.
