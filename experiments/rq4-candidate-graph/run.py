@@ -11,7 +11,7 @@ For each dataset and each Stage-A objective (PLRA, PM, RAMP):
   RAMP from RAMP/ramp), then `bvnDraws` BvN draws (RAMP's own sampling mode for RAMP).
 
 Data: one synthetic instance (400 papers x 440 reviewers, l = 3, u = 6) whose similarity combines bids
-and text (RQ2's "mixed" model), plus the six real datasets (shared/benchInstance.realInstance). All
+and text (the benchmark "mixed" observation model), plus the six real datasets (shared/instances.realInstance). All
 carry synthetic metadata (8 regions, seniority 0..3 with >= 2 senior, authorship, coauthors; ICLR keeps its
 real conflicts as authorship), which the rules need. rho is raised per
 instance when needed to cover demand (stageA.autoRho), and c is lowered when a paper has too few
@@ -33,7 +33,7 @@ import numpy as np
 from scipy import stats
 
 import experimentPaths  # noqa: F401
-from benchInstance import NUM_REGIONS, realInstance
+from instances import BENCHMARK_OBSERVATIONS, NUM_REGIONS, generateBenchmark, realInstance
 from pmDatasets import REAL_DATASETS
 from assignmentMetrics import coauthorPairArray
 from bvnSampler import BvnSampler
@@ -41,7 +41,6 @@ from firm import runFirm
 from methods import runDefault, runPlra, runPmq, runRamp
 from reporting import fmt, fmtCi, table, writeConfig
 from rules import RULES, ruleViolations
-from similarityModelsSynthetic import SIMILARITY_MODELS, generateBenchInstance
 from stageA import OBJECTIVES, autoC, autoRho, solveStageA
 
 HERE = Path(__file__).resolve().parent
@@ -74,7 +73,7 @@ def pairMasses(instance, x):
 def instances(args):
     for model in args.syntheticModels:
         for seed in range(args.seed, args.seed + args.seeds):
-            yield generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers, seed=seed,
+            yield generateBenchmark(model, numPapers=args.papers, numReviewers=args.reviewers, seed=seed,
                                         numRegions=args.regions)
     for name in args.datasets:
         yield realInstance(name, seed=args.seed, numRegions=args.regions)
@@ -163,7 +162,7 @@ def buildReport(runDir):
         row["pipeline"] = {"candidateGraph": "FIRM"}.get(row["pipeline"], row["pipeline"])
     groups = defaultdict(list)
     for row in rows:
-        dataset = f"synthetic {row['similarityModel']}" if row["instance"].startswith("synthetic") else row["instance"]
+        dataset = f"synthetic {row['similarityModel']}" if row["instance"].startswith(("synthetic", "benchmark", "adversarial")) else row["instance"]
         groups[dataset, row["objective"], row["pipeline"]].append(row)
 
     def mean(key, subset):
@@ -225,8 +224,8 @@ def parseArgs(argv=None):
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
     parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
-                        default=list(SIMILARITY_MODELS),
-                        choices=SIMILARITY_MODELS,
+                        default=list(BENCHMARK_OBSERVATIONS),
+                        choices=BENCHMARK_OBSERVATIONS,
                         help="mixed = bids + text")
     parser.add_argument("--seeds", type=int, default=1)
     parser.add_argument("--seed", type=int, default=0)

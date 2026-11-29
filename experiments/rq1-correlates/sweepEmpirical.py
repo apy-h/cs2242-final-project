@@ -2,7 +2,7 @@
 RQ1 on real data: the same sweep as sweepSynthetic.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
 the Goodhart programs), run on the real datasets in PM/datasets, using only what those datasets contain.
 
-Each dataset is the canonical real instance (shared/benchInstance.realInstance), so its conflicts are
+Each dataset is the canonical real instance (shared/instances.realInstance), so its conflicts are
 the same as in every other experiment: ICLR 2018's real conflicts, synthetic authors' own papers on the
 others. PM cannot forbid pairs, so conflicted pairs get similarity 0 (the Goodhart programs forbid
 them) and any leftover mass is reported as conflictMass.
@@ -30,7 +30,7 @@ from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, review
 from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
-from benchInstance import realInstance
+from instances import realInstance
 from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
 from attackTrials import drawTrials

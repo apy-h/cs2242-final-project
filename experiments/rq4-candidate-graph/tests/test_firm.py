@@ -1,18 +1,17 @@
 import numpy as np
 import pytest
 
-from benchInstance import attachMetadata, loadRealInstance
+from instances import attachMetadata, generateBenchmark, loadRealInstance
 from assignmentMetrics import isSenior
 from firm import listAccepted, pivotalSample, runFirm, twoCyclePairs
 from rules import ruleViolations
 from run import pairMasses, rejectionBound
-from similarityModelsSynthetic import generateBenchInstance
 from stageA import autoC, solveStageA
 
 
 @pytest.fixture(scope="module")
 def instance():
-    return generateBenchInstance("text", numPapers=120, numReviewers=132, seed=4, numRegions=8)
+    return generateBenchmark("text", numPapers=120, numReviewers=132, seed=4, numRegions=8)
 
 
 def testAutoCKeepsCUnlessPapersLackReviewers(instance):

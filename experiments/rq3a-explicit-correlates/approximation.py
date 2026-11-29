@@ -1,7 +1,7 @@
 """
 RQ3(a) runtime / accuracy study: for each separable correlate (l2, entropy, support), compare the
 exact solve with RAMP's piecewise linearization ("pwl") and PM's network-flow approximation ("flow")
-on the six real datasets (shared/benchInstance.realInstance; conflicts forbidden) and a synthetic
+on the six real datasets (shared/instances.realInstance; conflicts forbidden) and a synthetic
 instance.
 avgMaxProb is included with its exact LP for its runtime.
 
@@ -19,12 +19,11 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import realInstance
+from instances import generateAdversarial, realInstance
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
 from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
-from instanceSynthetic import generateInstance
 
 FIELDS = ["dataset", "numPapers", "numReviewers", "correlate", "lambdaScale", "lam", "method", "status", "seconds",
           "objective", "gapToBest", "correlateValue", "quality", "maxDiffFromExact"]
@@ -34,8 +33,8 @@ def datasets(names, seed):
     """(name, similarity with conflicts zeroed, conflicts, ellp, ellr); every solve forbids conflicts."""
     for name in names:
         if name == "synthetic":
-            inst = generateInstance(seed=seed)
-            similarity, conflicts = inst.reportedSimilarity, inst.conflicts()
+            inst = generateAdversarial(seed=seed)
+            similarity, conflicts = inst.similarity, inst.conflicts()
         else:
             inst = realInstance(name)
             similarity, conflicts = inst.similarity, inst.conflicts()

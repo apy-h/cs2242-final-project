@@ -11,7 +11,7 @@ or on how x *responds* when someone games their input.
 
 ## Method
 
-1. **Synthetic adversarial instances** (`instanceSynthetic.py`): topic-model similarity, regions
+1. **Synthetic adversarial instances** (`shared/instances.py`, `generateAdversarial`): topic-model similarity, regions
    tied to topics, senior reviewers, and planted **collusion rings**. Each ring member authors a
    paper; the others inflate their reported similarity on it to 1. Algorithms see the reported
    similarity (true + noise + inflation); outcomes are judged on the true similarity.
@@ -82,7 +82,7 @@ Caveats: synthetic data, same-topic rings, single-pair manipulation.
 
 ## Real data (`sweepEmpirical.py`)
 
-The same sweep, run on the six real datasets, each built by `shared/benchInstance.realInstance` exactly
+The same sweep, run on the six real datasets, each built by `shared/instances.realInstance` exactly
 as in every other experiment:
 
 | Attribute | AAMAS 2015/2016, PrefLib 1–3 | ICLR 2018 |

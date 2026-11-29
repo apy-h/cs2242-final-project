@@ -16,7 +16,7 @@ def _midRange(values, allowed):
 def drawTrials(similarity, conflicts, numTrials, numGroupTrials, groupSize, rng):
     """
     Single trials: (paper, [reviewer]) with the paper mid-ranked in that reviewer's own row, as
-    syntheticInstance.manipulationTrials. Group trials: a target paper and groupSize reviewers whose
+    instances.manipulationTrials. Group trials: a target paper and groupSize reviewers whose
     scores on it are mid-ranked in the paper's column. Conflicted pairs are never chosen.
     """
     numPapers, numReviewers = similarity.shape

@@ -53,7 +53,7 @@ ICLR uses 4 and 2.
 Each random arm is compared with the fixed-β and PLRA frontiers, interpolated at **its own quality**.
 
 **Data:**
-- RQ1's synthetic adversarial instances (100 × 60, 5 seeds, planted rings);
+- adversarial instances (100 × 60, 5 seeds, planted rings);
 - every real dataset from RQ1's real-data run: PrefLib 1–3, AAMAS 2016, AAMAS 2015, and ICLR 2018 with
   PLRA's conflicts.
 

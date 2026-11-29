@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import realInstance
+from instances import realInstance
 from benchMetrics import DrawMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from methods import RANDOMIZED_RUNNERS

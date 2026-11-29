@@ -5,19 +5,19 @@ from desiderata import exactDesiderata, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
 from sweepSetup import goodhartFloor
-from instanceSynthetic import generateInstance, manipulationTrials
+from instances import generateAdversarial, manipulationTrials
 
 
 @pytest.fixture(scope="module")
 def instance():
-    return generateInstance(numPapers=30, numReviewers=18, numRings=3, seed=7)
+    return generateAdversarial(numPapers=30, numReviewers=18, numRings=3, seed=7)
 
 
-def testRingsInflateReportedSimilarityAndZeroOwnPaper(instance):
-    for paper, colluders in instance.ringPapers():
-        assert instance.reportedSimilarity[paper, instance.authorOf[paper]] == 0.0
-        assert instance.trueSimilarity[paper, instance.authorOf[paper]] == 0.0
-        assert np.all(instance.reportedSimilarity[paper, colluders] == 1.0)
+def testRingsInflateObservedSimilarityAndZeroOwnPaper(instance):
+    for (paper, author), (_, colluders) in zip(instance.ringPaperAuthors, instance.ringPapers()):
+        assert instance.similarity[paper, author] == 0.0 and instance.trueSimilarity[paper, author] == 0.0
+        assert np.all(instance.similarity[paper, colluders] == 1.0)
+        assert instance.authors[paper] == [author]  # ring papers keep their one ring author
     assert len(instance.ringPapers()) == 9
 
 
@@ -25,21 +25,21 @@ def testManipulationTargetsAreHonestNonAuthors(instance):
     trials = manipulationTrials(instance, 20, np.random.default_rng(0))
     ring = instance.ringReviewers()
     for paper, reviewer in trials:
-        assert reviewer not in ring and instance.authorOf[paper] != reviewer
+        assert reviewer not in ring and reviewer not in instance.authors[paper]
 
 
 def testExactDesiderataOnHandBuiltAssignment(instance):
     x = np.zeros((instance.numPapers, instance.numReviewers))
     paper, colluders = instance.ringPapers()[0]
     x[paper, colluders[0]] = 0.5
-    x[paper, instance.authorOf[paper]] = 0.25
+    x[paper, instance.ringPaperAuthors[0][1]] = 0.25
     out = exactDesiderata(instance, x, optimalTrueQuality=1.0)
     assert out["colluderMass"] == pytest.approx(0.5 / len(instance.ringPapers()))
     assert out["conflictMass"] == pytest.approx(0.25)
 
 
 def testDeterministicSamplesCollideAlways(instance):
-    x = runPm("PLRA", instance.reportedSimilarity, instance.ellp, instance.ellr, 1.0)
+    x = runPm("PLRA", instance.similarity, instance.ellp, instance.ellr, 1.0)
     samples = np.repeat((x > 0.5)[None], 5, axis=0)
     out = sampledDesiderata(instance, samples)
     assert out["reviewerSetCollision"] == pytest.approx(1.0)
@@ -49,7 +49,7 @@ def testDeterministicSamplesCollideAlways(instance):
 @pytest.mark.parametrize("algorithm, key, better", [
     ("minL2", "l2Norm", -1), ("minAvgMaxProb", "avgMaxProb", -1), ("maxEntropy", "entropy", +1)])
 def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
-    s, maxprob = instance.reportedSimilarity, 0.5
+    s, maxprob = instance.similarity, 0.5
     pm = runPm("PMQ", s, instance.ellp, instance.ellr, maxprob, 0.5)
     floor = goodhartFloor(1.0, (s * pm).sum())
     x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor, instance.conflicts())
@@ -61,8 +61,9 @@ def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
 
 def testConflictsAreEachAuthorsOwnPaper(instance):
     mask = instance.conflicts()
-    papers = np.flatnonzero(instance.authorOf >= 0)
-    assert mask.sum() == len(papers) and mask[papers, instance.authorOf[papers]].all()
+    assert mask.sum() == sum(len(w) for w in instance.authors)
+    assert all(mask[p, w].all() for p, w in enumerate(instance.authors))
+    assert sum(len(w) for w in instance.authors) > len(instance.ringPapers())  # plus synthetic authors
 
 
 def testSeniorityLevelsAreUniform(instance):

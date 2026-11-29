@@ -26,8 +26,8 @@ gain = expected number of attackers on the target after re-solving minus before.
 - ringHitProb, colluderMass (synthetic only): RQ1's planted collusion rings.
 Each random arm is compared with the fixed-beta and PLRA frontiers interpolated at its own quality.
 
-Data: RQ1's synthetic adversarial instances (experiments/shared/instanceSynthetic.py) and every real dataset
-(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/benchInstance.realInstance as everywhere.
+Data: adversarial instances (shared/instances.generateAdversarial) and every real dataset
+(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/instances.realInstance as everywhere.
 
 Usage (repo root): .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--out DIR]
 """
@@ -46,11 +46,10 @@ from bvnSampler import BvnSampler
 from desiderata import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
-from benchInstance import realInstance
+from instances import generateAdversarial, manipulationTrials, realInstance
 from pmDatasets import REAL_DATASETS
 from attackTrials import drawTrials
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
-from instanceSynthetic import generateInstance, manipulationTrials
 
 HERE = Path(__file__).resolve().parent
 BETAS = (0.1, 0.25, 0.5, 0.75, 1.0)
@@ -77,12 +76,13 @@ class Dataset:
 
 def datasets(args):
     for seed in range(args.seed, args.seed + args.syntheticSeeds):
-        inst = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
+        inst = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
         conflicts = inst.conflicts()
         rng = np.random.default_rng(seed + 10_000)
         single = [(p, [r]) for p, r in manipulationTrials(inst, args.singleAttacks, rng)]
-        _, group = drawTrials(inst.reportedSimilarity, conflicts, 0, args.groupAttacks, 3, rng)
-        yield Dataset("synthetic", seed, inst.reportedSimilarity, conflicts, inst.ellp, inst.ellr, single + group,
+        similarity = np.where(conflicts, 0.0, inst.similarity)
+        _, group = drawTrials(similarity, conflicts, 0, args.groupAttacks, 3, rng)
+        yield Dataset("synthetic", seed, similarity, conflicts, inst.ellp, inst.ellr, single + group,
                       inst.ringPapers())
     for name in args.datasets:
         inst = realInstance(name)

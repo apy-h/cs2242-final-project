@@ -1,7 +1,7 @@
 """
 RQ3(a) frontier sweep: does explicitly optimizing a PM correlate beat PM's implicit formulation?
 
-On RQ1's synthetic adversarial instances (experiments/shared/instanceSynthetic.py), each method family
+On adversarial instances (shared/instances.generateAdversarial), each method family
 is swept over its knob to trace a quality-vs-randomness frontier:
 - PLRA over the cap Q; PM-Q over beta; PM-E over alpha (PM/python/algorithms.py, unmodified)
 - explicit avgMaxProb / l2 / entropy / support over lambda (explicitCorrelates.py), with
@@ -27,7 +27,8 @@ from desiderata import CORRELATES as RQ1_CORRELATES
 from assignmentMetrics import withMonteCarloSe
 from desiderata import DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from families import addFamilyArguments, configs, solve
-from instanceSynthetic import generateInstance, manipulationTrials
+from instances import generateAdversarial, manipulationTrials
+from benchMetrics import optimalTrueQuality
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
 
@@ -38,11 +39,11 @@ FIELDS = (["instance", "seed", "family", "param", "maxprob", "reportedQuality"]
 
 def runInstance(args, index, writer):
     seed = args.seed + index
-    instance = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
+    instance = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
     trials = manipulationTrials(instance, args.trials, np.random.default_rng(seed + 10_000))
-    reported, conflicts = instance.reportedSimilarity, instance.conflicts()
-    optimalTrueQuality = float((instance.trueSimilarity
-                                * runPm("PLRA", instance.trueSimilarity, instance.ellp, instance.ellr, 1.0)).sum())
+    conflicts = instance.conflicts()
+    reported = np.where(conflicts, 0.0, instance.similarity)  # PM cannot forbid conflicted pairs
+    bestTrueQuality = optimalTrueQuality(instance)
     default = runPm("PLRA", reported, instance.ellp, instance.ellr, 1.0)
     defaultQuality = float((reported * default).sum())
     scale = defaultQuality / default.sum()  # mean reported similarity of Default's assigned pairs
@@ -62,7 +63,7 @@ def runInstance(args, index, writer):
         row = {"instance": index, "seed": seed, "family": family, "param": param, "maxprob": maxprob,
                "reportedQuality": float((reported * x).sum()) / defaultQuality,
                **pmCorrelates(x, instance.ellp, instance.ellr),
-               **exactDesiderata(instance, x, optimalTrueQuality), **withMonteCarloSe(samples, lambda s: sampledDesiderata(instance, s)),
+               **exactDesiderata(instance, x, bestTrueQuality), **withMonteCarloSe(samples, lambda s: sampledDesiderata(instance, s)),
                "manipulationGain": float(np.mean(gains)), "seconds": seconds}
         writer.writerow({k: row[k] for k in FIELDS})
     print(f"instance {index} (seed {seed}): {len(configs(args))} configs done", flush=True)

@@ -1,5 +1,5 @@
 """
-Run each RQ2 method on a BenchInstance through its authors' unmodified code, and return the (P x R)
+Run each RQ2 method on a Instance through its authors' unmodified code, and return the (P x R)
 marginal assignment matrix.
 
 - Default / PLRA / PM-Q / PM-E: PM/python/algorithms.py PLRA (maxprob 1 for Default, the cap Q for

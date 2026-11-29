@@ -1,6 +1,6 @@
 """
 Metrics of integral assignments that more than one experiment measures, defined once. Each takes plain
-arrays, so it works for RQ1's synthetic instances and for the real/benchmark instances alike.
+arrays, so it works for every kind of instance (adversarial, benchmark, empirical).
 
 Assignments are bool arrays: one assignment is (P x R); a stack of BvN draws is (numDraws x P x R).
 Functions that average do so over every draw and every paper.

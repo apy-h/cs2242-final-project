@@ -6,7 +6,7 @@ same way. The committed results listed below predate it and are stale until reru
 
 ## What changed in the code (no action needed, for context)
 
-1. **One canonical real instance.** `experiments/shared/benchInstance.realInstance(name)` is now the only
+1. **One canonical real instance.** `experiments/shared/instances.realInstance(name)` is now the only
    way any experiment builds a real dataset: the data plus synthetic metadata with a fixed seed (0) and
    8 regions. So every experiment sees the same conflicts on the same dataset:
    - ICLR 2018: its real conflicts (PLRA's `mask_matrix`, 3,135 pairs), read as authorship.

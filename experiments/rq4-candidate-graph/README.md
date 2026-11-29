@@ -51,9 +51,9 @@ For each dataset and each Stage-A objective:
 
 **Data:**
 - **One synthetic instance:** 400 papers × 440 reviewers, ℓ = 3, u = 6. Its similarity combines bids and
-  text (RQ2's "mixed" model).
+  text (the benchmark "mixed" observation model).
 - **The six real datasets** (PrefLib 1–3, AAMAS 2016, AAMAS 2015, ICLR 2018), built as in every experiment
-  (`shared/benchInstance.realInstance`).
+  (`shared/instances.realInstance`).
 - **All carry synthetic metadata:**
   - 8 regions;
   - seniority 0–3, with ≥ 2 counting as senior;

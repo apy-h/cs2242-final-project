@@ -8,7 +8,7 @@ from bvnSampler import BvnSampler, repairMarginals
 from pmBridge import pmCorrelates, runPm
 from assignmentMetrics import (groupHitProbabilities, isSenior, meanOfProportionsSe, regionDiversity,
                                reviewerSetCollision, seniorCoverage, withMonteCarloSe)
-from benchInstance import NUM_REGIONS, realInstance
+from instances import NUM_REGIONS, generateSynthetic, realInstance
 from pmDatasets import REAL_DATASETS, isBids, readSimilarity
 from reporting import directions, fmt, loadRows, table, writeConfig
 
@@ -123,3 +123,14 @@ def testMonteCarloStandardErrors():
     assert out["share"] == pytest.approx(draws.mean()) and 0.3 * exact < out["shareSe"] < 3 * exact
     assert np.isnan(withMonteCarloSe(draws[:3], lambda s: {"share": float(s.mean())})["shareSe"])
     assert meanOfProportionsSe([0.5, 0.5], 100) == pytest.approx(np.sqrt(2 * 0.25 / 100) / 2)
+
+
+def testSyntheticGeneratorsShareOneInstanceClass():
+    adversarial = generateSynthetic("adversarial", seed=3)
+    benchmark = generateSynthetic("benchmark", observation="mixed", numPapers=40, numReviewers=24, seed=3)
+    for inst, kind in ((adversarial, "adversarial"), (benchmark, "benchmark")):
+        assert inst.kind == kind and inst.numRegions == NUM_REGIONS
+        assert set(np.unique(inst.seniority)) <= {0, 1, 2, 3} and inst.conflicts().any() and inst.coauthorPairs
+    assert adversarial.ringPapers() and not benchmark.ringPapers()
+    # The metadata layer adds synthetic authors but keeps every ring paper's single ring author.
+    assert all(adversarial.authors[p] == [a] for p, a in adversarial.ringPaperAuthors)

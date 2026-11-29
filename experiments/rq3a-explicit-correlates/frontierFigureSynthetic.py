@@ -1,5 +1,5 @@
 """
-RQ3(a) figure: each family's frontier of true quality vs two robustness outcomes on RQ1's synthetic
+RQ3(a) figure: each family's frontier of true quality vs two robustness outcomes on the adversarial
 instances (manipulation gain and colluders per ring paper; lower = more robust).
 
 Within each instance, every family's points are sorted by true quality and each outcome is linearly

@@ -2,8 +2,7 @@
 
 **Question.** How do Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP compare across different similarity generation models
 (reviewer bidding vs text overlap)? We use synthetic stress tests and empirical data: AAMAS 2015 (bids)
-and ICLR 2018 (text), plus PrefLib 1–3 (bids). We have no HotCRP conference *data*, but we do run HotCRP's assignment *algorithm*
-(our port in `HOTCRP/`).
+and ICLR 2018 (text), plus PrefLib 1–3 (bids).
 
 ## Methods (original authors' code, unmodified, except HotCRP, which is our port)
 
@@ -27,15 +26,15 @@ Q ∈ {0.5, 0.9} by default.
 
 | Group | Source | Similarity model | Size |
 |---|---|---|---|
+| PrefLib 1–3 | `PM/datasets/preflib{1,2,3}.in` (PrefLib MD-00002) | bids {0, .25, .5, 1} | 54 × 31, 52 × 24, 176 × 146; ℓp = 3, ℓr = 6 (7 for PrefLib 2) |
+| AAMAS 2016 | `PM/datasets/aamas2016.in` | bids {0, .25, .5, 1} | 442 × 161, ℓp = 3, ℓr = 12 |
 | AAMAS 2015 | `PM/datasets/aamas2015.in` | bids {0, .25, .5, 1} | 613 papers × 201 reviewers, ℓp = 3, ℓr = 12 |
 | ICLR 2018 | `PM/datasets/iclr2018.in` | text, continuous | 911 × 2435, ℓp = 3, ℓr = 6 |
-| synthetic text / bids / mixed | `similarityModelsSynthetic.py` | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
+| synthetic text / bids / mixed | `shared/instances.py` (`generateBenchmark`) | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
 
-**PrefLib 1–3** (`PM/datasets/preflib{1,2,3}.in`, bids from PrefLib MD-00002) also load, but they
-aren't in the default run: pass `--datasets aamas2015 iclr2018 preflib1 preflib2 preflib3`. They are
-54 × 31, 52 × 24 and 176 × 146, with ℓp = 3 and ℓr = 6 (7 for PrefLib 2, as in PM's
-`classes.py`; otherwise it's infeasible). Like AAMAS they are bids only, so they replicate the bid
-results and don't add text data. "No" bids are 0.25 there too, and they make up 80–90% of pairs.
+All six real datasets are in the default run. The loads follow PM's `classes.py` (PrefLib 2 needs
+ℓr = 7, or it is infeasible). Like AAMAS, PrefLib is bids only; its "no" bids are 0.25 too, and they make
+up 80–90% of pairs.
 
 **Synthetic similarity models.** One latent topic model (paper and reviewer Dirichlet topic mixtures)
 is observed three ways. Quality is always judged on the latent similarity.
@@ -44,7 +43,7 @@ is observed three ways. Quality is always judged on the latent similarity.
   willing 0.5, in a pinch 0.25. Sparse and discrete, like AAMAS.
 - **mixed:** the average of the two.
 
-**Synthetic metadata** (`benchInstance.attachMetadata`), attached to every instance, real ones included:
+**Synthetic metadata** (`instances.attachMetadata`), attached to every instance, real ones included:
 - regions follow reviewer clusters (top singular vectors of the similarity matrix);
 - seniority is uniform over 0–3, with ≥ 2 counting as "senior";
 - half the papers are written by 1–3 of their 15 most similar reviewers (conflicts of interest);
@@ -203,7 +202,7 @@ uv venv --python 3.11 .venv-milp
 uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requirements-milp.txt
 
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --quick                                # ~10 s
-.venv/bin/python experiments/rq2-benchmark/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2-benchmark/results/all7   # full run, all 7 methods (~25 min)
+.venv/bin/python experiments/rq2-benchmark/benchmark.py                                      # full run (defaults): all 7 methods, six datasets -> results/all7
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7              # writes report.md
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000                      # randomized methods, real data, 95% CIs (~45 min)
 .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                                        # paper figure: results/figures/rq2Bars.png

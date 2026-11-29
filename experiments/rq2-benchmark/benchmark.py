@@ -21,13 +21,12 @@ import time
 from pathlib import Path
 
 import experimentPaths  # noqa: F401
-from benchInstance import realInstance
+from instances import BENCHMARK_OBSERVATIONS, generateBenchmark, realInstance
 from benchMetrics import DRAW_METRICS, METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from pmDatasets import REAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
-from similarityModelsSynthetic import SIMILARITY_MODELS, generateBenchInstance
 
 FIELDS = (["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
            "seconds", "draws"] + list(METRICS) + [f"{k}Se" for k in DRAW_METRICS])
@@ -37,7 +36,7 @@ def instances(args):
     """Synthetic instances first (small and fast), then the real datasets."""
     for model in args.syntheticModels:
         for seed in range(args.seed, args.seed + args.seeds):
-            instance = generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers,
+            instance = generateBenchmark(model, numPapers=args.papers, numReviewers=args.reviewers,
                                              seed=seed)
             yield "synthetic", instance, args.samples
     for name in args.datasets:
@@ -95,7 +94,7 @@ def parseArgs(argv=None):
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "all7")
     parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
-                        default=list(SIMILARITY_MODELS), choices=SIMILARITY_MODELS)
+                        default=list(BENCHMARK_OBSERVATIONS), choices=BENCHMARK_OBSERVATIONS)
     parser.add_argument("--seeds", type=int, default=3, help="synthetic instances per similarity model")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=200)

@@ -1,17 +1,16 @@
 import numpy as np
 import pytest
 
-from benchInstance import BenchInstance, attachMetadata, loadRealInstance
+from instances import Instance, attachMetadata, generateBenchmark, loadRealInstance
 from benchMetrics import METRICS, DrawMetrics
 from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp,
                      runPlra, runPme, runPmq, runRamp, writeRampDataset)
 from report import buildReport
-from similarityModelsSynthetic import generateBenchInstance
 
 
 @pytest.fixture(scope="module")
 def instance():
-    return generateBenchInstance("bids", numPapers=40, numReviewers=24, seed=3)
+    return generateBenchmark("bids", numPapers=40, numReviewers=24, seed=3)
 
 
 def testAamasIsBidsWithPmLoads():
@@ -40,7 +39,7 @@ def testIclrAuthorsArePlrasConflicts():
 def testAttachMetadataKeepsRealAuthorship():
     similarity = np.random.default_rng(0).random((6, 8))
     real = [[0, 1], [], [2], [3, 4, 5], [], [7]]
-    inst = BenchInstance("real", "text", similarity, similarity, ellp=2, ellr=3,
+    inst = Instance("real", "empirical", "text", similarity, similarity, ellp=2, ellr=3,
                          authors=[list(w) for w in real], realAuthorship=True)
     attachMetadata(inst, seed=0, numRegions=2, coauthorNoise=0.0)
     assert inst.authors == real  # no synthetic authors drawn: conflicts are exactly the real ones
@@ -63,10 +62,10 @@ def testPreflib2StaysFeasibleWithSyntheticConflicts():
 
 def testSimilarityModelsHaveTheRightShape(instance):
     assert set(np.unique(instance.similarity)) <= {0.0, 0.25, 0.5, 1.0}
-    text = generateBenchInstance("text", numPapers=40, numReviewers=24, seed=3)
+    text = generateBenchmark("text", numPapers=40, numReviewers=24, seed=3)
     assert text.bids is None and 0 <= text.similarity.min() and text.similarity.max() <= 1
     assert len(np.unique(text.similarity)) > 100
-    mixed = generateBenchInstance("mixed", numPapers=40, numReviewers=24, seed=3)
+    mixed = generateBenchmark("mixed", numPapers=40, numReviewers=24, seed=3)
     assert np.allclose(mixed.similarity, (text.similarity + instance.similarity) / 2)
 
 
@@ -125,7 +124,8 @@ def testMilpReturnsAValidMatching(instance):
 
 def testDrawMetricsCountCoauthorsAndTwoCycles():
     similarity = np.ones((2, 3))
-    inst = BenchInstance("hand", "text", similarity, similarity, ellp=2, ellr=2, region=np.array([0, 0, 1]),
+    inst = Instance("hand", "benchmark", "text", similarity, similarity, ellp=2, ellr=2,
+                    region=np.array([0, 0, 1]),
                          seniority=np.array([0, 3, 0]), authors=[[0], [1]], coauthorPairs=[(1, 2)])
     assignment = np.array([[False, True, True],   # paper 0 (by r0): r1 and r2, coauthors
                            [True, False, True]])  # paper 1 (by r1): r0 -> with r1 on paper 0, a 2-cycle

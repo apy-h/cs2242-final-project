@@ -10,7 +10,7 @@ similarities are quantized to k levels before running PM, and everything is scor
 - Datasets:
   - iclr2018: the canonical real instance (continuous text scores, real conflicts); quality on those
     scores.
-  - synthetic-text: experiments/rq2-benchmark text model (continuous); quality on the latent similarity.
+  - synthetic-text: benchmark text observation model, shared/instances.py (continuous); quality on the latent similarity.
   - adversarial: experiments/rq1-correlates instances with collusion rings; quality plus RQ1's robustness
     desiderata (BVN draws; manipulation trials re-quantize the manipulated input).
 - Methods: Default (PLRA, Q = 1) and PM-Q (PM/python/algorithms.py), all on the quantized input.
@@ -33,10 +33,8 @@ from bvnSampler import BvnSampler
 from assignmentMetrics import withMonteCarloSe
 from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
-from benchInstance import realInstance
+from instances import generateBenchmark, generateAdversarial, manipulationTrials, realInstance
 from reporting import fmtCi, meanCi, table, writeConfig
-from similarityModelsSynthetic import generateBenchInstance
-from instanceSynthetic import generateInstance, manipulationTrials
 
 HERE = Path(__file__).resolve().parent
 SCHEMES = ("quantile", "uniform")
@@ -78,14 +76,14 @@ def datasets(args):
         elif name == "synthetic-text":
             items = []
             for seed in range(args.seeds):
-                inst = generateBenchInstance("text", numPapers=args.papers, numReviewers=args.reviewers,
+                inst = generateBenchmark("text", numPapers=args.papers, numReviewers=args.reviewers,
                                              seed=seed)
                 items.append((seed, inst, inst.similarity, inst.trueSimilarity, None))
         elif name == "adversarial":
             items = []
             for seed in range(args.seeds):
-                inst = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
-                items.append((seed, inst, inst.reportedSimilarity, inst.trueSimilarity, inst))
+                inst = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
+                items.append((seed, inst, inst.similarity, inst.trueSimilarity, inst))
         else:
             raise ValueError(f"unknown dataset {name!r}")
         for seed, inst, observed, true, rq1Instance in items:
@@ -121,7 +119,7 @@ def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, args):
     trials = manipulationTrials(rq1Instance, args.trials, np.random.default_rng(rq1Instance.seed + 10_000))
     gains = []
     for paper, reviewer in trials:
-        manipulated = rq1Instance.reportedSimilarity.copy()
+        manipulated = rq1Instance.similarity.copy()
         manipulated[paper, reviewer] = 1.0
         gains.append(solveOn(manipulated)[paper, reviewer] - x[paper, reviewer])
     out["manipulationGain"] = float(np.mean(gains))

@@ -1,5 +1,5 @@
 """
-Ground-truth desiderata for RQ1, measured on a SyntheticInstance whose adversaries are known.
+Ground-truth desiderata for RQ1, measured on a Instance whose adversaries are known.
 
 Exact (from the marginals x):
 - trueQuality: sum(trueSimilarity * x) / the best achievable true quality.

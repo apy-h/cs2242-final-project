@@ -38,7 +38,7 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
 ## Experiments
 
 1. **Frontier (`frontierSynthetic.py` → `analyzeFrontier.py`)**: does it beat PM?
-   - Data: RQ1's synthetic adversarial instances (collusion rings, manipulation trials).
+   - Data: adversarial instances (collusion rings, manipulation trials).
    - Sweeps:
      - PLRA over the cap Q;
      - PM-Q over β and PM-E over α (PM's code, unmodified);

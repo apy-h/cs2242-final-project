@@ -1,6 +1,6 @@
 """
 The raw real datasets: the PM paper's copies in PM/datasets/<name>.in, plus ICLR 2018's conflicts from
-PLRA's copy of the same data. Experiments build them through benchInstance.realInstance.
+PLRA's copy of the same data. Experiments build them through instances.realInstance.
 
 - Format: first line "numPapers numReviewers", then one row of similarities per paper (P x R).
 - Loads follow PM/python/classes.py InputInstance: ellp = 3, ellr = 6, plus 6 for AAMAS, plus 1 for

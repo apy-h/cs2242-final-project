@@ -31,7 +31,7 @@ from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, review
 from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
 from families import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
-from benchInstance import realInstance
+from instances import realInstance
 from pmDatasets import REAL_DATASETS
 from attackTrials import drawTrials
 from reporting import writeConfig

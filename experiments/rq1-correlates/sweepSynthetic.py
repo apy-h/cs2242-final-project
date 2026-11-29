@@ -22,7 +22,8 @@ from bvnSampler import BvnSampler
 from assignmentMetrics import withMonteCarloSe
 from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS
-from instanceSynthetic import generateInstance, manipulationTrials
+from instances import generateAdversarial, manipulationTrials
+from benchMetrics import optimalTrueQuality
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
@@ -32,13 +33,12 @@ FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "report
           + [f"{k}Se" for k in SAMPLED])
 def runInstance(args, index, writer):
     seed = args.seed + index
-    instance = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, numRings=args.rings,
+    instance = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, numRings=args.rings,
                                 ringSize=args.ringSize, noise=args.noise, ellp=args.ellp, ellr=args.ellr,
                                 seed=seed)
     trials = manipulationTrials(instance, args.trials, np.random.default_rng(seed + 10_000))
-    reported = instance.reportedSimilarity
-    optimalTrueQuality = quality(instance.trueSimilarity,
-                                 runPm("PLRA", instance.trueSimilarity, instance.ellp, instance.ellr, 1.0))
+    reported = np.where(instance.conflicts(), 0.0, instance.similarity)  # PM cannot forbid conflicted pairs
+    bestTrueQuality = optimalTrueQuality(instance)
     defaultReportedQuality = quality(reported, runPm("PLRA", reported, instance.ellp, instance.ellr, 1.0))
 
     configs = sweepConfigs(args)
@@ -77,7 +77,7 @@ def runInstance(args, index, writer):
             row = {"instance": index, "seed": seed, "maxprob": maxprob, "algorithm": algorithm,
                    "param": "" if param is None else param, "label": label,
                    "reportedQuality": quality(reported, x) / defaultReportedQuality,
-                   **correlates, **exactDesiderata(instance, x, optimalTrueQuality),
+                   **correlates, **exactDesiderata(instance, x, bestTrueQuality),
                    **withMonteCarloSe(samples, lambda s: sampledDesiderata(instance, s)),
                    "manipulationGain": float(np.mean(gains)) if gains else float("nan"),
                    "solveSeconds": solveSeconds}
