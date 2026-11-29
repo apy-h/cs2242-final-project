@@ -107,8 +107,8 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   .venv/bin/python experiments/rq4-candidate-graph/run.py --out experiments/rq4-candidate-graph/results/document
   .venv/bin/python experiments/rq4-candidate-graph/run.py --synthetic-models text bids mixed --out experiments/rq4-candidate-graph/results/main
   ```
-  After both finish, delete `results/preflib` (now covered by `results/document`) and `results/partial`
-  (an old partial run no README cites): `git rm -r experiments/rq4-candidate-graph/results/{preflib,partial}`.
+  After both finish, delete `results/preflib` (now covered by `results/document`):
+  `git rm -r experiments/rq4-candidate-graph/results/preflib`.
 - [ ] **Smoke runs** (seconds each; keeps the committed `results/quick*` folders current):
   ```bash
   for s in rq1-correlates/sweep rq1-correlates/sweepEmpirical rq2-benchmark/benchmark rq3a-explicit-correlates/frontier \
