@@ -2,7 +2,7 @@
 
 Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality is measured on the original similarity: trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input.
 
-## adversarial
+## Adversarial (synthetic)
 
 | method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -46,51 +46,7 @@ Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality i
 | PMQ Q=1 | uniform k=32 | 32 | 0.899 ± 0.0039 | 0.897 ± 0.00341 | 0.408 ± 0.00843 | 1.43e+03 ± 64.4 | 405 ± 11.6 | 9.31 ± 0.165 | 0.971 ± 0.0262 | 0.77 ± 0.0143 | 0.206 ± 0.0297 | 0.431 ± 0.0407 | 0.666 ± 0.031 | 0.668 ± 0.129 | 0.0154 ± 0.0017 |
 | PMQ Q=1 | continuous | 5762 | 0.899 ± 0.00385 | 0.898 ± 0.00337 | 0.408 ± 0.0088 | 1.42e+03 ± 58.3 | 405 ± 11.7 | 9.31 ± 0.166 | 0.976 ± 0.0257 | 0.764 ± 0.012 | 0.202 ± 0.0215 | 0.434 ± 0.0396 | 0.666 ± 0.0294 | 0.668 ± 0.131 | 0.0151 ± 0.00184 |
 
-## iclr2018
-
-| method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm |
-|---|---|---|---|---|---|---|---|---|
-| Default | quantile k=2 | 2 | 0.135 | 0.135 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | quantile k=3 | 3 | 0.155 | 0.155 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | quantile k=4 | 4 | 0.17 | 0.17 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | quantile k=8 | 8 | 0.22 | 0.22 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | quantile k=16 | 16 | 0.277 | 0.277 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | quantile k=32 | 32 | 0.36 | 0.36 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=2 | 2 | 0.442 | 0.442 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=3 | 3 | 0.68 | 0.68 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=4 | 4 | 0.79 | 0.79 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=8 | 8 | 0.913 | 0.913 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=16 | 16 | 0.969 | 0.969 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | uniform k=32 | 32 | 0.99 | 0.99 | 1 | 2.73e+03 | 0 | 52.3 |
-| Default | continuous | 2152413 | 1 | 1 | 1 | 2.73e+03 | 0 | 52.3 |
-| PMQ Q=0.5 | quantile k=2 | 2 | 0.135 | 0.135 | 0.0039 | 1.11e+06 | 1.61e+04 | 3.27 |
-| PMQ Q=0.5 | quantile k=3 | 3 | 0.155 | 0.155 | 0.00784 | 7.4e+05 | 1.48e+04 | 4.55 |
-| PMQ Q=0.5 | quantile k=4 | 4 | 0.17 | 0.17 | 0.0124 | 5.55e+05 | 1.38e+04 | 5.71 |
-| PMQ Q=0.5 | quantile k=8 | 8 | 0.213 | 0.213 | 0.0303 | 2.78e+05 | 1.16e+04 | 8.7 |
-| PMQ Q=0.5 | quantile k=16 | 16 | 0.268 | 0.268 | 0.0645 | 1.4e+05 | 9.54e+03 | 12.6 |
-| PMQ Q=0.5 | quantile k=32 | 32 | 0.339 | 0.339 | 0.122 | 7.13e+04 | 7.64e+03 | 16.9 |
-| PMQ Q=0.5 | uniform k=2 | 2 | 0.285 | 0.285 | 0.143 | 2.21e+06 | 1.72e+04 | 10.3 |
-| PMQ Q=0.5 | uniform k=3 | 3 | 0.422 | 0.422 | 0.269 | 2.18e+06 | 1.57e+04 | 15.7 |
-| PMQ Q=0.5 | uniform k=4 | 4 | 0.49 | 0.49 | 0.327 | 2.15e+06 | 1.46e+04 | 18.6 |
-| PMQ Q=0.5 | uniform k=8 | 8 | 0.602 | 0.602 | 0.422 | 1.71e+06 | 1.08e+04 | 24.7 |
-| PMQ Q=0.5 | uniform k=16 | 16 | 0.677 | 0.677 | 0.459 | 2.51e+05 | 5.52e+03 | 27.7 |
-| PMQ Q=0.5 | uniform k=32 | 32 | 0.698 | 0.698 | 0.472 | 5.37e+04 | 4.29e+03 | 28.9 |
-| PMQ Q=0.5 | continuous | 2152413 | 0.705 | 0.705 | 0.475 | 1.69e+04 | 3.86e+03 | 28.8 |
-| PMQ Q=1 | quantile k=2 | 2 | 0.135 | 0.135 | 0.0039 | 1.11e+06 | 1.61e+04 | 3.27 |
-| PMQ Q=1 | quantile k=3 | 3 | 0.155 | 0.155 | 0.00784 | 7.4e+05 | 1.48e+04 | 4.55 |
-| PMQ Q=1 | quantile k=4 | 4 | 0.17 | 0.17 | 0.0124 | 5.55e+05 | 1.38e+04 | 5.71 |
-| PMQ Q=1 | quantile k=8 | 8 | 0.213 | 0.213 | 0.0304 | 2.78e+05 | 1.16e+04 | 8.71 |
-| PMQ Q=1 | quantile k=16 | 16 | 0.268 | 0.268 | 0.0647 | 1.4e+05 | 9.54e+03 | 12.6 |
-| PMQ Q=1 | quantile k=32 | 32 | 0.34 | 0.34 | 0.123 | 7.13e+04 | 7.63e+03 | 17 |
-| PMQ Q=1 | uniform k=2 | 2 | 0.433 | 0.433 | 0.27 | 2.18e+06 | 1.6e+04 | 18.8 |
-| PMQ Q=1 | uniform k=3 | 3 | 0.65 | 0.65 | 0.494 | 2.09e+06 | 1.31e+04 | 27.3 |
-| PMQ Q=1 | uniform k=4 | 4 | 0.747 | 0.747 | 0.589 | 1.98e+06 | 1.12e+04 | 31.4 |
-| PMQ Q=1 | uniform k=8 | 8 | 0.831 | 0.831 | 0.7 | 1.37e+06 | 7.47e+03 | 35.5 |
-| PMQ Q=1 | uniform k=16 | 16 | 0.85 | 0.85 | 0.674 | 2.01e+05 | 4.35e+03 | 34.1 |
-| PMQ Q=1 | uniform k=32 | 32 | 0.861 | 0.861 | 0.675 | 4.22e+04 | 3.45e+03 | 34.4 |
-| PMQ Q=1 | continuous | 2152413 | 0.865 | 0.865 | 0.674 | 1.45e+04 | 3.14e+03 | 34.2 |
-
-## synthetic-text
+## Benchmark text (synthetic)
 
 | method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm |
 |---|---|---|---|---|---|---|---|---|
@@ -133,3 +89,47 @@ Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality i
 | PMQ Q=1 | uniform k=16 | 16 | 0.858 ± 0.011 | 0.898 ± 0.00215 | 0.386 ± 0.0221 | 1.62e+03 ± 131 | 434 ± 22.5 | 8.92 ± 0.315 |
 | PMQ Q=1 | uniform k=32 | 32 | 0.859 ± 0.0108 | 0.899 ± 0.00201 | 0.387 ± 0.0216 | 1.61e+03 ± 121 | 434 ± 22.1 | 8.92 ± 0.315 |
 | PMQ Q=1 | continuous | 6000 | 0.859 ± 0.0108 | 0.899 ± 0.00205 | 0.388 ± 0.0221 | 1.6e+03 ± 121 | 434 ± 22.1 | 8.92 ± 0.317 |
+
+## ICLR 2018 (text)
+
+| method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm |
+|---|---|---|---|---|---|---|---|---|
+| Default | quantile k=2 | 2 | 0.135 | 0.135 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | quantile k=3 | 3 | 0.155 | 0.155 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | quantile k=4 | 4 | 0.17 | 0.17 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | quantile k=8 | 8 | 0.22 | 0.22 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | quantile k=16 | 16 | 0.277 | 0.277 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | quantile k=32 | 32 | 0.36 | 0.36 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=2 | 2 | 0.442 | 0.442 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=3 | 3 | 0.68 | 0.68 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=4 | 4 | 0.79 | 0.79 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=8 | 8 | 0.913 | 0.913 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=16 | 16 | 0.969 | 0.969 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | uniform k=32 | 32 | 0.99 | 0.99 | 1 | 2.73e+03 | 0 | 52.3 |
+| Default | continuous | 2152413 | 1 | 1 | 1 | 2.73e+03 | 0 | 52.3 |
+| PMQ Q=0.5 | quantile k=2 | 2 | 0.135 | 0.135 | 0.0039 | 1.11e+06 | 1.61e+04 | 3.27 |
+| PMQ Q=0.5 | quantile k=3 | 3 | 0.155 | 0.155 | 0.00784 | 7.4e+05 | 1.48e+04 | 4.55 |
+| PMQ Q=0.5 | quantile k=4 | 4 | 0.17 | 0.17 | 0.0124 | 5.55e+05 | 1.38e+04 | 5.71 |
+| PMQ Q=0.5 | quantile k=8 | 8 | 0.213 | 0.213 | 0.0303 | 2.78e+05 | 1.16e+04 | 8.7 |
+| PMQ Q=0.5 | quantile k=16 | 16 | 0.268 | 0.268 | 0.0645 | 1.4e+05 | 9.54e+03 | 12.6 |
+| PMQ Q=0.5 | quantile k=32 | 32 | 0.339 | 0.339 | 0.122 | 7.13e+04 | 7.64e+03 | 16.9 |
+| PMQ Q=0.5 | uniform k=2 | 2 | 0.285 | 0.285 | 0.143 | 2.21e+06 | 1.72e+04 | 10.3 |
+| PMQ Q=0.5 | uniform k=3 | 3 | 0.422 | 0.422 | 0.269 | 2.18e+06 | 1.57e+04 | 15.7 |
+| PMQ Q=0.5 | uniform k=4 | 4 | 0.49 | 0.49 | 0.327 | 2.15e+06 | 1.46e+04 | 18.6 |
+| PMQ Q=0.5 | uniform k=8 | 8 | 0.602 | 0.602 | 0.422 | 1.71e+06 | 1.08e+04 | 24.7 |
+| PMQ Q=0.5 | uniform k=16 | 16 | 0.677 | 0.677 | 0.459 | 2.51e+05 | 5.52e+03 | 27.7 |
+| PMQ Q=0.5 | uniform k=32 | 32 | 0.698 | 0.698 | 0.472 | 5.37e+04 | 4.29e+03 | 28.9 |
+| PMQ Q=0.5 | continuous | 2152413 | 0.705 | 0.705 | 0.475 | 1.69e+04 | 3.86e+03 | 28.8 |
+| PMQ Q=1 | quantile k=2 | 2 | 0.135 | 0.135 | 0.0039 | 1.11e+06 | 1.61e+04 | 3.27 |
+| PMQ Q=1 | quantile k=3 | 3 | 0.155 | 0.155 | 0.00784 | 7.4e+05 | 1.48e+04 | 4.55 |
+| PMQ Q=1 | quantile k=4 | 4 | 0.17 | 0.17 | 0.0124 | 5.55e+05 | 1.38e+04 | 5.71 |
+| PMQ Q=1 | quantile k=8 | 8 | 0.213 | 0.213 | 0.0304 | 2.78e+05 | 1.16e+04 | 8.71 |
+| PMQ Q=1 | quantile k=16 | 16 | 0.268 | 0.268 | 0.0647 | 1.4e+05 | 9.54e+03 | 12.6 |
+| PMQ Q=1 | quantile k=32 | 32 | 0.34 | 0.34 | 0.123 | 7.13e+04 | 7.63e+03 | 17 |
+| PMQ Q=1 | uniform k=2 | 2 | 0.433 | 0.433 | 0.27 | 2.18e+06 | 1.6e+04 | 18.8 |
+| PMQ Q=1 | uniform k=3 | 3 | 0.65 | 0.65 | 0.494 | 2.09e+06 | 1.31e+04 | 27.3 |
+| PMQ Q=1 | uniform k=4 | 4 | 0.747 | 0.747 | 0.589 | 1.98e+06 | 1.12e+04 | 31.4 |
+| PMQ Q=1 | uniform k=8 | 8 | 0.831 | 0.831 | 0.7 | 1.37e+06 | 7.47e+03 | 35.5 |
+| PMQ Q=1 | uniform k=16 | 16 | 0.85 | 0.85 | 0.674 | 2.01e+05 | 4.35e+03 | 34.1 |
+| PMQ Q=1 | uniform k=32 | 32 | 0.861 | 0.861 | 0.675 | 4.22e+04 | 3.45e+03 | 34.4 |
+| PMQ Q=1 | continuous | 2152413 | 0.865 | 0.865 | 0.674 | 1.45e+04 | 3.14e+03 | 34.2 |
