@@ -1,5 +1,5 @@
 """
-Sample integral assignments from a marginal matrix x with the RAMP authors' C++ BVN sampler
+Sample integral assignments from a marginal matrix x with the RAMP authors' C++ BvN sampler
 (RAMP/common/cpp/bvn.cpp, built with `make -C RAMP/common`). PM/python has no sampler of its own.
 
 The sampler needs probabilities quantized to 1e-7 units with integral paper sums and within the
@@ -64,6 +64,8 @@ def repairMarginals(x, ellr, maxprob):
 
 class BvnSampler:
     """
+    Draws integral assignments whose expectation is x (each pair is assigned with probability x[p, r]).
+
     region / coauthorPairs / optimizeSampling feed bvn.cpp's RAMP mode (--optimize-sampling), which
     steers rounding away from same-region and coauthor reviewer pairs on a paper. Without them it is
     plain marginal-preserving dependent rounding.
@@ -71,10 +73,12 @@ class BvnSampler:
 
     def __init__(self, x, ellr, maxprob, region=None, coauthorPairs=(), optimizeSampling=False):
         if not BVN_BINARY.is_file():
-            raise RuntimeError(f"BVN sampler not found at {BVN_BINARY}; build it with `make -C RAMP/common`")
+            raise RuntimeError(f"BvN sampler not found at {BVN_BINARY}; build it with "
+                               "`make -C RAMP/common`")
         x = repairMarginals(x, ellr, maxprob)
         self.numPapers, self.numReviewers = x.shape
-        probabilities = [defaultdict(float, ((int(r), float(x[p, r])) for r in np.flatnonzero(x[p] > rampSampling.EPSILON)))
+        probabilities = [defaultdict(float, ((int(r), float(x[p, r]))
+                                             for r in np.flatnonzero(x[p] > rampSampling.EPSILON)))
                          for p in range(self.numPapers)]
         view = _RampView(self.numPapers, self.numReviewers, ellr)
         papersForReviewer = rampSampling._round_paper_probabilities(view, probabilities, maxprob)
@@ -100,7 +104,7 @@ class BvnSampler:
         result = subprocess.run(self.command, input=self.samplerInput, text=True,
                                 capture_output=True, check=False)
         if result.returncode != 0:
-            raise RuntimeError(f"BVN sampler failed: {result.stderr.strip() or result.returncode}")
+            raise RuntimeError(f"BvN sampler failed: {result.stderr.strip() or result.returncode}")
         assignment = np.zeros((self.numPapers, self.numReviewers), dtype=bool)
         for line in result.stdout.split("\n"):
             if line.strip():

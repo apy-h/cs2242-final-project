@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from pmDatasets import iclrConflicts, isBids, readPmDataset
+from pmDatasets import iclrConflicts, isBids, readSimilarity
 
 
 @dataclass
@@ -63,7 +63,7 @@ class BenchInstance:
 
 def loadPmDataset(name):
     """A real dataset as a BenchInstance (bids where the data is bids; ICLR's real authorship)."""
-    similarity, ellp, ellr = readPmDataset(name)
+    similarity, ellp, ellr = readSimilarity(name)
     bids = isBids(similarity)
     instance = BenchInstance(name=name, similarityModel="bids" if bids else "text", similarity=similarity,
                              trueSimilarity=similarity.copy(), ellp=ellp, ellr=ellr,

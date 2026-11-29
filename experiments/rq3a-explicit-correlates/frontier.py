@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq3aPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES as RQ1_CORRELATES
 from desiderata import DESIDERATA, exactDesiderata, sampledDesiderata

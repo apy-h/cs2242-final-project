@@ -1,5 +1,5 @@
 """
-Repo locations, and the sys.path setup every experiment shares. Each experiment folder's <folder>Paths.py
+Repo locations, and the sys.path setup every experiment shares. Each experiment folder's experimentPaths.py
 puts this folder on sys.path and imports this module, so import that shim first.
 
 On sys.path afterwards: experiments/shared, experiments/rq1-correlates and experiments/rq2-benchmark (reused by later

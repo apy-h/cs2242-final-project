@@ -27,7 +27,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-import rq1Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
 from goodhart import GOODHART_ALGORITHMS

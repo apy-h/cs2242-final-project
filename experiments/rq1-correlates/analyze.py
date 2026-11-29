@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-import rq1Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from desiderata import ALL_DESIDERATA, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS

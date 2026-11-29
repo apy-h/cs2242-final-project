@@ -19,7 +19,7 @@ import csv
 import time
 from pathlib import Path
 
-import rq2Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchInstance import attachMetadata, loadPmDataset
 from benchMetrics import METRICS, DrawMetrics, exactMetrics
 from bvnSampler import BvnSampler

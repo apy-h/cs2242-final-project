@@ -17,11 +17,11 @@ from repoPaths import REPO_ROOT
 
 PM_DATASETS = REPO_ROOT / "PM" / "datasets"
 ICLR_NPZ = REPO_ROOT / "PLRA" / "experiments" / "data" / "iclr2018.npz"
-REAL_DATASETS = ("preflib1", "preflib2", "preflib3", "aamas2016", "aamas2015", "iclr2018")
+REAL_DATASETS = ("preflib1", "preflib2", "preflib3", "aamas2016", "aamas2015", "iclr2018")  # smallest first
 BID_LEVELS = {0.0, 0.25, 0.5, 1.0}
 
 
-def readPmDataset(name):
+def readSimilarity(name):
     """(similarity P x R, ellp, ellr) from PM/datasets/<name>.in, as PM/python/classes.py reads it."""
     name = name.lower()
     lines = (PM_DATASETS / f"{name}.in").read_text().split("\n")
@@ -34,6 +34,7 @@ def readPmDataset(name):
 
 
 def isBids(similarity):
+    """True if every score is a bid level (0, 1/4, 1/2, 1), as in AAMAS and PrefLib."""
     return set(np.unique(similarity)) <= BID_LEVELS
 
 
@@ -50,6 +51,6 @@ def iclrConflicts(similarity=None):
 
 def loadRealDataset(name):
     """(similarity, conflicts P x R bool or None, ellp, ellr). Only ICLR 2018 has conflicts."""
-    similarity, ellp, ellr = readPmDataset(name)
+    similarity, ellp, ellr = readSimilarity(name)
     conflicts = iclrConflicts(similarity) if name.lower() == "iclr2018" else None
     return similarity, conflicts, ellp, ellr

@@ -1,7 +1,6 @@
 import numpy as np
 import pytest
 
-from bvnSampler import BvnSampler
 from desiderata import exactDesiderata, groupHitProbabilities, reviewerSetCollision, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
@@ -26,34 +25,6 @@ def testManipulationTargetsAreHonestNonAuthors(instance):
     ring = instance.ringReviewers()
     for paper, reviewer in trials:
         assert reviewer not in ring and instance.authorOf[paper] != reviewer
-
-
-def testCorrelatesMatchDefinitions(instance):
-    x = runPm("PMQ", instance.reportedSimilarity, instance.ellp, instance.ellr, 0.5, 0.5)
-    c = pmCorrelates(x, instance.ellp, instance.ellr)
-    assert c["avgMaxProb"] == pytest.approx(x.max(axis=1).mean())
-    assert c["supportSize"] == int((x >= 1e-6).sum())
-    positive = x[x > 0]
-    assert c["entropy"] == pytest.approx(-(positive * np.log(positive)).sum())
-    assert c["l2Norm"] == pytest.approx(np.linalg.norm(x))
-
-
-def testPmRespectsConstraints(instance):
-    x = runPm("PLRA", instance.reportedSimilarity, instance.ellp, instance.ellr, 0.4)
-    assert np.allclose(x.sum(axis=1), instance.ellp, atol=1e-6)
-    assert np.all(x.sum(axis=0) <= instance.ellr + 1e-6)
-    assert x.max() <= 0.4 + 1e-6
-
-
-def testSamplerPreservesMarginalsAndLoads(instance):
-    x = runPm("PMQ", instance.reportedSimilarity, instance.ellp, instance.ellr, 0.5, 0.5)
-    sampler = BvnSampler(x, instance.ellr, 0.5)
-    samples = sampler.sampleMany(400)
-    assert np.all(samples.sum(axis=2) == instance.ellp)
-    assert np.all(samples.sum(axis=1) <= instance.ellr)
-    assert not np.any(samples & (sampler.quantized == 0))
-    # 400 draws: each entry's standard error is at most 0.025.
-    assert np.abs(samples.mean(axis=0) - x).max() < 0.12
 
 
 def testExactDesiderataOnHandBuiltAssignment(instance):

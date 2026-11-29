@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
 
-# The rq1 modules import each other by bare name, as when sweep.py runs as a script.
+# Tests import the folder's modules by bare name, as its scripts do.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import rq1Paths  # noqa: E402,F401
+import experimentPaths  # noqa: E402,F401

@@ -41,7 +41,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq3cPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES
 from perturbation import solvePmq

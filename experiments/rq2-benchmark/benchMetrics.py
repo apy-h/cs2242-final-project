@@ -19,7 +19,7 @@ Per draw, averaged over draws (the RAMP paper's desiderata, cf. RAMP/common/anal
 import numpy as np
 from scipy import sparse
 
-import rq2Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from pmBridge import pmCorrelates
 
 SENIOR = 2  # seniority >= SENIOR counts as senior (MILP's 0..3 scale)

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq4Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchInstance import attachMetadata, loadPmDataset
 from benchMetrics import coauthorPairArray
 from bvnSampler import BvnSampler

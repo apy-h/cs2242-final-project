@@ -18,7 +18,7 @@ import time
 import gurobipy as gp
 import numpy as np
 
-import rq4Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchMetrics import SENIOR
 from methods import feasibleSimilarity
 

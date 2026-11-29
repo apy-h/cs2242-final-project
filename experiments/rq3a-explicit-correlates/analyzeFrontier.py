@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq3aPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
 from reporting import directions, fmt, loadRows, table
 

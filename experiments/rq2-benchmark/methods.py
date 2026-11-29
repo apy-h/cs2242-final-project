@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-import rq2Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from pmBridge import runPm
 from repoPaths import REPO_ROOT
 

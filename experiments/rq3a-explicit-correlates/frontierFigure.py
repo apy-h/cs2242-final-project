@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-import rq3aPaths  # noqa: E402,F401
+import experimentPaths  # noqa: E402,F401
 from analyzeFrontier import TEXT_FIELDS, interpolate  # noqa: E402
 from reporting import loadRows  # noqa: E402
 

@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq1Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS, runGoodhart

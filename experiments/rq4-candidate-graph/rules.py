@@ -6,7 +6,7 @@ seniority. Used on both the candidate-graph outputs (which should never violate)
 
 import numpy as np
 
-import rq4Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchMetrics import SENIOR, coauthorCoReviews, coauthorPairArray, twoCycles
 
 RULES = ("demand", "capacity", "conflict", "region", "seniority", "coauthor", "twoCycle")

@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
-import rq1Paths  # noqa: E402,F401
+import experimentPaths  # noqa: E402,F401
 from pmBridge import PM_ALGORITHMS  # noqa: E402
 
 CORRELATES = [("avgMaxProb", "AvgMaxProb"), ("supportSize", "Support size"), ("entropy", "Entropy"),

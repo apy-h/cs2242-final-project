@@ -29,7 +29,7 @@ from pathlib import Path
 import gurobipy as gp
 import numpy as np
 
-import rq3aPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from common.model import _pwl_grid  # RAMP/common/model.py
 
 CORRELATES = ("avgMaxProb", "l2", "entropy", "support")

@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq3aPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchInstance import loadPmDataset
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm

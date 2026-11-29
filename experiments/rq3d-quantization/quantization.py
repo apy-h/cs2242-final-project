@@ -27,11 +27,11 @@ from pathlib import Path
 
 import numpy as np
 
-import rq3dPaths  # noqa: F401
+import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
-from pmDatasets import readPmDataset
+from pmDatasets import readSimilarity
 from reporting import fmt, table, writeConfig
 from similarityModels import generateBenchInstance
 from syntheticInstance import generateInstance, manipulationTrials
@@ -64,7 +64,7 @@ def datasets(args):
     """(name, seed, observed, true, ellp, ellr, rq1Instance or None)."""
     for name in args.datasets:
         if name == "iclr2018":
-            similarity, ellp, ellr = readPmDataset("iclr2018")
+            similarity, ellp, ellr = readSimilarity("iclr2018")
             yield name, 0, similarity, similarity, ellp, ellr, None
         elif name == "synthetic-text":
             for seed in range(args.seeds):

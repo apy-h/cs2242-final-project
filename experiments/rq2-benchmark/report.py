@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-import rq2Paths  # noqa: F401
+import experimentPaths  # noqa: F401
 from benchMetrics import METRICS
 from methods import METHODS, RANDOMIZED
 from reporting import directions, fmt, loadRows, table
