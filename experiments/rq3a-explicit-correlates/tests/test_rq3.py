@@ -59,3 +59,41 @@ def testInterpolateOnlyInsideTheFrontier():
     assert interpolate(points, 0.85) == pytest.approx(0.5)
     assert np.isnan(interpolate(points, 0.95))
 
+
+@pytest.mark.parametrize("kind", ["adversarial", "benchmark"])
+def testFrontierAndReportRunOnEveryKind(tmp_path, kind):
+    """frontier.runInstance writes one row per configuration with the kind's desiderata; the analyzer reads it."""
+    import csv
+
+    import analyzeFrontier
+    import frontier
+    from instances import generateAdversarial, generateBenchmark
+    from reporting import writeConfig
+
+    args = frontier.parseArgs(["--data", kind, "--quick", "--plra-maxprobs", "0.5", "1", "--betas", "0.5",
+                               "--alphas", "1", "--correlates", "avgMaxProb", "entropy", "--out", str(tmp_path)])
+    instance = (generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7) if kind == "adversarial"
+                else generateBenchmark("bids", numPapers=16, numReviewers=12, seed=7))
+    writeConfig(args)
+    with open(tmp_path / "frontier.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=frontier.FIELDS, restval="")
+        writer.writeheader()
+        frontier.runInstance(args, 0, instance, writer)
+    with open(tmp_path / "frontier.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == len(frontier.configs(args))
+    assert all(r["groupHitProb"] != "" and r["regionDiversity"] != "" for r in rows)
+    assert all((r["ringHitProb"] != "") == (kind == "adversarial") for r in rows)
+    report = analyzeFrontier.buildReport(tmp_path)
+    assert f"{kind} instances" in report and ("ringHitProb" in report) == (kind == "adversarial")
+
+
+def testApproximationReadsTheSuite():
+    """approximation.py builds its instances from instances.suite and names them in the shared data order."""
+    import approximation
+
+    args = approximation.parseArgs(["--data", "benchmark", "empirical", "--seeds", "1",
+                                    "--datasets", "preflib1"])
+    names = [approximation.datasetOf(i) for i in approximation.instances(args)]
+    assert names == ["benchmark text", "benchmark bids", "benchmark mixed", "preflib1"]
+

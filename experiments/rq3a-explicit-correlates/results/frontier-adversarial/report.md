@@ -1,8 +1,12 @@
-# RQ3(a) frontier report: frontier-synthetic
+# RQ3(a) frontier report: frontier-adversarial
+
+10 adversarial instances. trueQuality is relative to the best achievable true quality (on empirical data, the observed scores are the true ones).
+
+## adversarial
 
 10 instances. Every value is interpolated at the given true quality; mean ± 95% CI over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), colluderMass (lower = better), ringHitProb (lower = better), ringMajorityProb (lower = better), manipulationGain (lower = better), regionDiversity (higher = better), seniorCoverage (higher = better), reviewerSetCollision (lower = better).
 
-## At true quality 0.85
+### At true quality 0.85
 
 | family | avgMaxProb | supportSize | entropy | l2Norm | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -14,7 +18,7 @@
 | explicit-entropy | 0.437 ± 0.00446 | 1.89e+03 ± 31 | 496 ± 5.75 | 8.51 ± 0.0798 | 1.28 ± 0.0336 | 0.876 ± 0.014 | 0.414 ± 0.024 | 0.51 ± 0.0457 | 0.689 ± 0.014 | 0.628 ± 0.0817 | 0.0125 ± 0.00132 |
 | explicit-support | 0.776 ± 0.0125 | 1.99e+03 ± 28.3 | 444 ± 7.08 | 10.9 ± 0.125 | 1.88 ± 0.0484 | 0.987 ± 0.012 | 0.89 ± 0.0391 | 0.816 ± 0.0507 | 0.688 ± 0.015 | 0.629 ± 0.0758 | 0.036 ± 0.00292 |
 
-## At true quality 0.9
+### At true quality 0.9
 
 | family | avgMaxProb | supportSize | entropy | l2Norm | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -26,7 +30,7 @@
 | explicit-entropy | 0.59 ± 0.00554 | 1.53e+03 ± 20.2 | 411 ± 3.94 | 10 ± 0.052 | 1.58 ± 0.0492 | 0.947 ± 0.0156 | 0.632 ± 0.0353 | 0.733 ± 0.0469 | 0.658 ± 0.0175 | 0.628 ± 0.0831 | 0.0311 ± 0.00252 |
 | explicit-support | 0.907 ± 0.00831 | 1.64e+03 ± 15 | 356 ± 3.63 | 12.3 ± 0.0636 | 1.93 ± 0.0406 | 0.993 ± 0.00854 | 0.936 ± 0.0333 | 0.905 ± 0.0558 | 0.66 ± 0.0176 | 0.625 ± 0.0785 | 0.0718 ± 0.00383 |
 
-## At true quality 0.95
+### At true quality 0.95
 
 | family | avgMaxProb | supportSize | entropy | l2Norm | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -38,7 +42,7 @@
 | explicit-entropy | 0.83 ± 0.0101 | 1.09e+03 ± 11.8 | 284 ± 3.95 | 12.4 ± 0.0932 | 1.84 ± 0.0658 | 0.985 ± 0.0103 | 0.853 ± 0.0563 | 0.892 ± 0.0506 | 0.626 ± 0.0198 | 0.626 ± 0.0826 | 0.0973 ± 0.00778 |
 | explicit-support | 0.989 ± 0.00411 | 1.18e+03 ± 16.5 | 241 ± 4.19 | 14 ± 0.0602 | 1.95 ± 0.0362 | 0.996 ± 0.00654 | 0.952 ± 0.0312 | 0.932 ± 0.0504 | 0.627 ± 0.0194 | 0.622 ± 0.0825 | 0.168 ± 0.00743 |
 
-## Summary: best family per desideratum at matched quality
+### Summary: best family per desideratum at matched quality
 
 "explicit beats PM" compares the best explicit program with the better of PM-Q and PM-E.
 
@@ -65,3 +69,4 @@
 | 0.95 | regionDiversity | explicit-support | explicit-support | yes |
 | 0.95 | seniorCoverage | PLRA | explicit-avgMaxProb | no |
 | 0.95 | reviewerSetCollision | PME | explicit-l2 | no |
+
