@@ -21,7 +21,7 @@ def testPerPairBetaRespectsConstraints():
 
 def testBestResponseAndValueOfHidingF():
     class Data:
-        name, instance, ellp, ellr = "toy", 0, 1, 1
+        name, kind, instance, ellp, ellr = "toy", "benchmark", "toy-0", 1, 1
 
     x = np.full((2, 2), 0.5)
     # Two draws, two attacks: each draw has a different weak spot.
@@ -36,3 +36,41 @@ def testFrontierInterpolationStaysInRange():
     points = [(0.8, 2.0), (0.9, 1.0)]
     assert frontierAt(points, 0.85) == pytest.approx(1.5)
     assert np.isnan(frontierAt(points, 0.95))
+
+
+def testAttacksAvoidConflictsAndRingMembers():
+    import randomPerturbation
+    from instances import generateAdversarial
+
+    instance = generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7)
+    data = randomPerturbation.prepare(randomPerturbation.parseArgs(["--quick"]), instance)
+    ring = instance.ringReviewers()
+    assert data.name == "adversarial" and data.kind == "adversarial" and data.ringPapers
+    for paper, reviewers in data.attacks:
+        assert not data.conflicts[paper, reviewers].any() and not ring & set(reviewers)
+
+
+@pytest.mark.parametrize("kind", ["adversarial", "benchmark"])
+def testRunAndReportOnEveryKind(tmp_path, kind):
+    """runDataset writes one row per arm with the shared dataset key; buildReport reads it."""
+    import csv
+
+    import randomPerturbation
+    from instances import generateAdversarial, generateBenchmark
+
+    args = randomPerturbation.parseArgs(["--quick", "--betas", "0.25", "1", "--qs", "0.5", "1",
+                                         "--out", str(tmp_path)])
+    instance = (generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7) if kind == "adversarial"
+                else generateBenchmark("bids", numPapers=16, numReviewers=12, seed=7))
+    with open(tmp_path / "rq3c.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=randomPerturbation.FIELDS)
+        writer.writeheader()
+        randomPerturbation.runDataset(args, randomPerturbation.prepare(args, instance), writer)
+    with open(tmp_path / "rq3c.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == len(args.qs) + len(args.betas) + 3   # + random beta, A_mix, per-pair beta
+    key = "adversarial" if kind == "adversarial" else "benchmark bids"
+    assert all(r["dataset"] == key and r["kind"] == kind for r in rows)
+    assert all((r["ringHitProb"] not in ("", "nan")) == (kind == "adversarial") for r in rows)
+    report = randomPerturbation.buildReport(tmp_path)
+    assert "Random arms vs the deterministic frontiers" in report

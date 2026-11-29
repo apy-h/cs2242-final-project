@@ -1,8 +1,8 @@
 # RQ3(c): randomized perturbation functions
 
-Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows average over seeds (mean ± 95% CI).
+Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Adversarial and benchmark rows average over seeds (mean ± 95% CI).
 
-## synthetic
+## Adversarial (synthetic)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.902 ± 0.00147 | 1.47 ± 0.188 | 1.47 ± 0.188 | 0 ± 0 | 0.926 ± 0.0242 | 0.832 ± 0.0203 | 0.491 ± 0.00521 | – |
 | per-pair beta | U[0.1,1] | 0.907 ± 0.00331 | 1.42 ± 0.175 | 1.57 ± 0.184 | 0.154 ± 0.161 | 0.912 ± 0.0648 | 0.789 ± 0.0407 | 0.522 ± 0.012 | 0.0367 ± 0.00166 |
 
-## preflib1
+## PrefLib 1 (bids)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.883 | 1.62 | 1.62 | 0 | 0.98 | – | 0.608 | – |
 | per-pair beta | U[0.1,1] | 0.884 | 2 | 2.16 | 0.165 | 1 | – | 0.663 | 0.00989 |
 
-## preflib2
+## PrefLib 2 (bids)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.887 | 1.56 | 1.56 | 0 | 0.99 | – | 0.635 | – |
 | per-pair beta | U[0.1,1] | 0.894 | 1.82 | 1.89 | 0.0731 | 0.98 | – | 0.69 | 0.00759 |
 
-## preflib3
+## PrefLib 3 (bids)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.896 | 2.11 | 2.11 | 0 | 1 | – | 0.557 | – |
 | per-pair beta | U[0.1,1] | 0.905 | 2.23 | 2.23 | 0 | 0.998 | – | 0.637 | 0.187 |
 
-## aamas2016
+## AAMAS 2016 (bids)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -92,7 +92,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.862 | 2.11 | 2.11 | 0 | 1 | – | 0.623 | – |
 | per-pair beta | U[0.1,1] | 0.864 | 1.95 | 1.99 | 0.0373 | 0.994 | – | 0.657 | 0.528 |
 
-## aamas2015
+## AAMAS 2015 (bids)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -110,7 +110,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.867 | 2.13 | 2.13 | 0 | 0.98 | – | 0.613 | – |
 | per-pair beta | U[0.1,1] | 0.872 | 2.19 | 2.32 | 0.137 | 1 | – | 0.643 | 0.987 |
 
-## iclr2018
+## ICLR 2018 (text)
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -134,33 +134,33 @@ Lower is better for every metric here. '–' = the frontier does not reach that 
 
 | dataset | random arm | quality | metric | random arm | fixed beta at same quality | PLRA at same quality | A_mix |
 |---|---|---|---|---|---|---|---|
-| synthetic | random beta | 0.902 | worstGain | 1.47 ± 0.188 | 1.27 ± 0.157 | 1.11 ± 0.0184 | 1.47 ± 0.188 |
-| synthetic | random beta | 0.902 | groupHitProb | 0.85 ± 0.0303 | 0.879 ± 0.0381 | 0.877 ± 0.0604 | 0.926 ± 0.0242 |
-| synthetic | random beta | 0.902 | ringHitProb | 0.779 ± 0.00965 | 0.777 ± 0.0234 | 0.637 ± 0.00987 | 0.832 ± 0.0203 |
-| synthetic | per-pair beta | 0.907 | worstGain | 1.42 ± 0.175 | 1.33 ± 0.164 | 1.14 ± 0.0271 | – |
-| synthetic | per-pair beta | 0.907 | groupHitProb | 0.912 ± 0.0648 | 0.89 ± 0.0347 | 0.893 ± 0.0646 | – |
-| synthetic | per-pair beta | 0.907 | ringHitProb | 0.789 ± 0.0407 | 0.792 ± 0.0187 | 0.651 ± 0.0134 | – |
-| preflib1 | random beta | 0.883 | worstGain | 1.62 | 1.86 | 1.88 | 1.62 |
-| preflib1 | random beta | 0.883 | groupHitProb | 0.964 | 0.99 | 1 | 0.98 |
-| preflib1 | per-pair beta | 0.884 | worstGain | 2 | 1.87 | 1.89 | – |
-| preflib1 | per-pair beta | 0.884 | groupHitProb | 1 | 0.991 | 1 | – |
-| preflib2 | random beta | 0.887 | worstGain | 1.56 | 1.7 | 1.28 | 1.56 |
-| preflib2 | random beta | 0.887 | groupHitProb | 0.944 | 0.986 | 1 | 0.99 |
-| preflib2 | per-pair beta | 0.894 | worstGain | 1.82 | 1.75 | 1.33 | – |
-| preflib2 | per-pair beta | 0.894 | groupHitProb | 0.98 | 0.992 | 1 | – |
-| preflib3 | random beta | 0.896 | worstGain | 2.11 | 2.05 | 1.83 | 2.11 |
-| preflib3 | random beta | 0.896 | groupHitProb | 0.944 | 0.987 | 1 | 1 |
-| preflib3 | per-pair beta | 0.905 | worstGain | 2.23 | 2.13 | 1.9 | – |
-| preflib3 | per-pair beta | 0.905 | groupHitProb | 0.998 | 0.994 | 1 | – |
-| aamas2016 | random beta | 0.862 | worstGain | 2.11 | 2 | 1.8 | 2.11 |
-| aamas2016 | random beta | 0.862 | groupHitProb | 0.956 | 0.998 | 0.95 | 1 |
-| aamas2016 | per-pair beta | 0.864 | worstGain | 1.95 | 2.01 | 1.81 | – |
-| aamas2016 | per-pair beta | 0.864 | groupHitProb | 0.994 | 0.999 | 0.952 | – |
-| aamas2015 | random beta | 0.867 | worstGain | 2.13 | 2.19 | 1.74 | 2.13 |
-| aamas2015 | random beta | 0.867 | groupHitProb | 0.946 | 0.989 | 1 | 0.98 |
-| aamas2015 | per-pair beta | 0.872 | worstGain | 2.19 | 2.22 | 1.78 | – |
-| aamas2015 | per-pair beta | 0.872 | groupHitProb | 1 | 0.99 | 1 | – |
-| iclr2018 | random beta | 0.879 | worstGain | 2.39 | 2.75 | 1.2 | 2.39 |
-| iclr2018 | random beta | 0.879 | groupHitProb | 0.978 | 1 | 0.881 | 1 |
-| iclr2018 | per-pair beta | 0.879 | worstGain | 2.48 | 2.75 | 1.2 | – |
-| iclr2018 | per-pair beta | 0.879 | groupHitProb | 1 | 1 | 0.881 | – |
+| Adversarial (synthetic) | random beta | 0.902 | worstGain | 1.47 ± 0.188 | 1.27 ± 0.157 | 1.11 ± 0.0184 | 1.47 ± 0.188 |
+| Adversarial (synthetic) | random beta | 0.902 | groupHitProb | 0.85 ± 0.0303 | 0.879 ± 0.0381 | 0.877 ± 0.0604 | 0.926 ± 0.0242 |
+| Adversarial (synthetic) | random beta | 0.902 | ringHitProb | 0.779 ± 0.00965 | 0.777 ± 0.0234 | 0.637 ± 0.00987 | 0.832 ± 0.0203 |
+| Adversarial (synthetic) | per-pair beta | 0.907 | worstGain | 1.42 ± 0.175 | 1.33 ± 0.164 | 1.14 ± 0.0271 | – |
+| Adversarial (synthetic) | per-pair beta | 0.907 | groupHitProb | 0.912 ± 0.0648 | 0.89 ± 0.0347 | 0.893 ± 0.0646 | – |
+| Adversarial (synthetic) | per-pair beta | 0.907 | ringHitProb | 0.789 ± 0.0407 | 0.792 ± 0.0187 | 0.651 ± 0.0134 | – |
+| PrefLib 1 (bids) | random beta | 0.883 | worstGain | 1.62 | 1.86 | 1.88 | 1.62 |
+| PrefLib 1 (bids) | random beta | 0.883 | groupHitProb | 0.964 | 0.99 | 1 | 0.98 |
+| PrefLib 1 (bids) | per-pair beta | 0.884 | worstGain | 2 | 1.87 | 1.89 | – |
+| PrefLib 1 (bids) | per-pair beta | 0.884 | groupHitProb | 1 | 0.991 | 1 | – |
+| PrefLib 2 (bids) | random beta | 0.887 | worstGain | 1.56 | 1.7 | 1.28 | 1.56 |
+| PrefLib 2 (bids) | random beta | 0.887 | groupHitProb | 0.944 | 0.986 | 1 | 0.99 |
+| PrefLib 2 (bids) | per-pair beta | 0.894 | worstGain | 1.82 | 1.75 | 1.33 | – |
+| PrefLib 2 (bids) | per-pair beta | 0.894 | groupHitProb | 0.98 | 0.992 | 1 | – |
+| PrefLib 3 (bids) | random beta | 0.896 | worstGain | 2.11 | 2.05 | 1.83 | 2.11 |
+| PrefLib 3 (bids) | random beta | 0.896 | groupHitProb | 0.944 | 0.987 | 1 | 1 |
+| PrefLib 3 (bids) | per-pair beta | 0.905 | worstGain | 2.23 | 2.13 | 1.9 | – |
+| PrefLib 3 (bids) | per-pair beta | 0.905 | groupHitProb | 0.998 | 0.994 | 1 | – |
+| AAMAS 2016 (bids) | random beta | 0.862 | worstGain | 2.11 | 2 | 1.8 | 2.11 |
+| AAMAS 2016 (bids) | random beta | 0.862 | groupHitProb | 0.956 | 0.998 | 0.95 | 1 |
+| AAMAS 2016 (bids) | per-pair beta | 0.864 | worstGain | 1.95 | 2.01 | 1.81 | – |
+| AAMAS 2016 (bids) | per-pair beta | 0.864 | groupHitProb | 0.994 | 0.999 | 0.952 | – |
+| AAMAS 2015 (bids) | random beta | 0.867 | worstGain | 2.13 | 2.19 | 1.74 | 2.13 |
+| AAMAS 2015 (bids) | random beta | 0.867 | groupHitProb | 0.946 | 0.989 | 1 | 0.98 |
+| AAMAS 2015 (bids) | per-pair beta | 0.872 | worstGain | 2.19 | 2.22 | 1.78 | – |
+| AAMAS 2015 (bids) | per-pair beta | 0.872 | groupHitProb | 1 | 0.99 | 1 | – |
+| ICLR 2018 (text) | random beta | 0.879 | worstGain | 2.39 | 2.75 | 1.2 | 2.39 |
+| ICLR 2018 (text) | random beta | 0.879 | groupHitProb | 0.978 | 1 | 0.881 | 1 |
+| ICLR 2018 (text) | per-pair beta | 0.879 | worstGain | 2.48 | 2.75 | 1.2 | – |
+| ICLR 2018 (text) | per-pair beta | 0.879 | groupHitProb | 1 | 1 | 0.881 | – |

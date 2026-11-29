@@ -1,8 +1,8 @@
 """
 RQ3(c) figure: is hiding the random perturbation function worth anything? For random β and per-pair β, one
 row per dataset with the attacker's worst-case expected gain when they do not see the draw (worstGain, hollow)
-and when they do (awareWorstGain, filled); the gap is valueOfHidingF, the hashing benefit. Synthetic rows
-average the instances.
+and when they do (awareWorstGain, filled); the gap is valueOfHidingF, the hashing benefit. Adversarial rows
+average their seeds, and each benchmark observation model (benchmark text / bids / mixed) averages its seeds.
 
 Usage (repo root, after randomPerturbation.py):
     .venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py [--run <run dir>]
@@ -20,18 +20,18 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from figureStyle import dataLabel, methodColor, orderData, savePng  # noqa: E402
+from figureStyle import dataKey, dataLabel, methodColor, orderData, savePng  # noqa: E402
 
 ARMS = [("random beta", "Random global β"), ("per-pair beta", "Per-pair random β")]
 
 
 def loadGains(path):
-    """{(dataset, arm): (worstGain, awareWorstGain)}, averaged over instances."""
+    """{(dataset key, arm): (worstGain, awareWorstGain)}, averaged over instances ('synthetic' = adversarial)."""
     rows = {}
     with open(path) as handle:
         for row in csv.DictReader(handle):
             if row["arm"] in dict(ARMS):
-                rows.setdefault((row["dataset"], row["arm"]), []).append(
+                rows.setdefault((dataKey(row["dataset"]), row["arm"]), []).append(
                     (float(row["worstGain"]), float(row["awareWorstGain"])))
     return {key: tuple(np.mean(values, axis=0)) for key, values in rows.items()}
 
@@ -47,7 +47,7 @@ def main(argv=None):
     datasets = [(d, dataLabel(d)) for d in orderData(present)]  # the shared dataset order, top to bottom
 
     color = methodColor("PM-Q")  # both arms are PM-Q with a random β
-    fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, 2.6), sharey=True, sharex=True, layout="constrained")
+    fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, max(2.6, 0.25 * len(datasets) + 0.8)), sharey=True, sharex=True, layout="constrained")
     rows = np.arange(len(datasets))[::-1]  # first dataset on top
     for ax, (arm, title) in zip(axes, ARMS):
         hidden, seen = np.array([gains[d, arm] for d, _ in datasets]).T

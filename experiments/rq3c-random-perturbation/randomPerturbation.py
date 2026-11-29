@@ -16,20 +16,25 @@ Arms (all on the reported similarity, conflicts zeroed, cap Q = 1):
 - per-pair beta    every pair gets its own beta ~ U[BETA_LOW, BETA_HIGH]; M draws.
 
 Attacks (each a target paper and the reviewers who raise their score on it to 1): single-reviewer
-inflation (mid-ranked pairs, as RQ1) and 3-reviewer coordinated inflation. Per attack:
+inflation (mid-ranked pairs, as RQ1) and 3-reviewer coordinated inflation (shared/attackTrials.drawTrials).
+Attacks never use conflicted pairs or, where the instance has planted rings, ring members. Per attack:
 gain = expected number of attackers on the target after re-solving minus before. Per arm:
 - worstGain:      max over attacks of the expected gain over the draw. The attacker best-responds to the
                   family (for fixed arms, to the known function).
 - awareWorstGain: expected over draws of the max over attacks. The attacker sees the draw first, an
                   upper bound; awareWorstGain - worstGain = the value of hiding f.
 - groupHitProb:   max over coordinated attacks of P(>= 1 attacker on the target), from BvN draws.
-- ringHitProb, colluderMass (synthetic only): RQ1's planted collusion rings.
+- ringHitProb, colluderMass (instances with planted rings only): RQ1's collusion rings.
 Each random arm is compared with the fixed-beta and PLRA frontiers interpolated at its own quality.
 
-Data: adversarial instances (shared/instances.generateAdversarial) and every empirical dataset
-(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/instances.empiricalInstance as everywhere.
+Data: the canonical instances of every kind in --data (shared/instances.suite): adversarial (planted
+collusion rings), benchmark (text, bids, mixed) and the six empirical datasets. Quality is total reported
+similarity relative to Default. The CSV's dataset column is the shared dataset key ("adversarial",
+"benchmark <observation>", or the empirical dataset's name; figureStyle.DATA_ORDER).
 
-Usage (repo root): .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--out DIR]
+Usage (repo root):
+    .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--data KIND ...] [--out DIR]
+    .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py --report RUN_DIR   # rebuild report.md
 """
 
 import argparse
@@ -46,54 +51,64 @@ from bvnSampler import BvnSampler
 from evaluation import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
-from instances import generateAdversarial, manipulationTrials, empiricalInstance
+from instances import KINDS, suite
 from pmDatasets import EMPIRICAL_DATASETS
 from attackTrials import drawTrials
-from figureStyle import orderData
+from figureStyle import dataKey, dataLabel, orderData
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
 BETAS = (0.1, 0.25, 0.5, 0.75, 1.0)
 BETA_LOW, BETA_HIGH = 0.1, 1.0
 QS = (0.3, 0.4, 0.5, 0.7, 1.0)
+GROUP_SIZE = 3
 METRICS = {"worstGain": -1, "meanGain": -1, "groupHitProb": -1, "ringHitProb": -1, "colluderMass": -1,
            **CORRELATES}
-FIELDS = (["dataset", "instance", "arm", "param", "quality", "awareWorstGain", "valueOfHidingF", "solveSeconds"]
-          + list(METRICS))
+FIELDS = (["dataset", "kind", "instance", "arm", "param", "quality", "awareWorstGain", "valueOfHidingF",
+           "solveSeconds"] + list(METRICS))
 
 
 @dataclass
 class Dataset:
     """Reported similarity (conflicts zeroed), loads, attacks, and planted rings when there are any."""
-    name: str
-    instance: int                   # synthetic seed, or 0 for an empirical dataset
+    name: str                       # shared dataset key: "adversarial", "benchmark <observation>", or empirical name
+    kind: str                       # "adversarial", "benchmark" or "empirical"
+    instance: str                   # the instance's name (one per seed on synthetic data)
     similarity: np.ndarray
     conflicts: np.ndarray           # (P x R) bool
     ellp: int
     ellr: int
     attacks: list                   # (target paper, [attacking reviewers])
-    ringPapers: list                # (paper, colluders); empty on empirical data
+    ringPapers: list                # (paper, colluders); empty without planted rings
+
+
+def datasetKey(instance):
+    """The shared dataset key (figureStyle.DATA_ORDER) of an instance."""
+    return {"adversarial": "adversarial",
+            "benchmark": f"benchmark {instance.similarityModel}"}.get(instance.kind, instance.name)
+
+
+def prepare(args, instance):
+    """
+    The Dataset of one instance: reported similarity with conflicts zeroed, and its attacks. Attackers
+    never use conflicted pairs, and never are planted ring members (honest reviewers only).
+    """
+    conflicts = instance.conflicts()
+    similarity = np.where(conflicts, 0.0, instance.similarity)
+    excluded = conflicts.copy()
+    excluded[:, sorted(instance.ringReviewers())] = True
+    heavy = instance.name in args.heavyDatasets
+    single, group = drawTrials(similarity, excluded, args.heavySingle if heavy else args.singleAttacks,
+                               args.heavyGroup if heavy else args.groupAttacks, GROUP_SIZE,
+                               np.random.default_rng([args.seed, instance.seed or 0]))
+    return Dataset(datasetKey(instance), instance.kind, instance.name, similarity, conflicts, instance.ellp,
+                   instance.ellr, single + group, instance.ringPapers())
 
 
 def datasets(args):
-    for seed in range(args.seed, args.seed + args.syntheticSeeds):
-        inst = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
-        conflicts = inst.conflicts()
-        rng = np.random.default_rng(seed + 10_000)
-        single = [(p, [r]) for p, r in manipulationTrials(inst, args.singleAttacks, rng)]
-        similarity = np.where(conflicts, 0.0, inst.similarity)
-        _, group = drawTrials(similarity, conflicts, 0, args.groupAttacks, 3, rng)
-        yield Dataset("synthetic", seed, similarity, conflicts, inst.ellp, inst.ellr, single + group,
-                      inst.ringPapers())
-    for name in args.datasets:
-        inst = empiricalInstance(name)
-        conflicts, ellp, ellr = inst.conflicts(), inst.ellp, inst.ellr
-        similarity = np.where(conflicts, 0.0, inst.similarity)
-        heavy = name in args.heavyDatasets
-        single, group = drawTrials(similarity, conflicts, args.heavySingle if heavy else args.singleAttacks,
-                                   args.heavyGroup if heavy else args.groupAttacks, 3,
-                                   np.random.default_rng(args.seed))
-        yield Dataset(name, 0, similarity, conflicts, ellp, ellr, single + group, [])
+    for kind in args.data:
+        for instance in suite(kind, quick=args.quick, datasets=args.datasets):
+            yield prepare(args, instance)
 
 
 def attacked(data, attack):
@@ -142,7 +157,7 @@ def row(data, arm, param, x, quality, gainsByDraw, groupHitsByDraw, ringHitProb,
     expectedGains = gainsByDraw.mean(axis=0)
     groupHits = np.atleast_2d(groupHitsByDraw).mean(axis=0)
     correlates = pmCorrelates(x, data.ellp, data.ellr)
-    out = {"dataset": data.name, "instance": data.instance, "arm": arm, "param": param, "quality": quality,
+    out = {"dataset": data.name, "kind": data.kind, "instance": data.instance, "arm": arm, "param": param, "quality": quality,
            "worstGain": float(expectedGains.max()), "meanGain": float(expectedGains.mean()),
            "awareWorstGain": float(gainsByDraw.max(axis=1).mean()),
            "groupHitProb": float(np.nanmax(groupHits)) if np.isfinite(groupHits).any() else np.nan,
@@ -200,7 +215,7 @@ def runDataset(args, data, writer):
              float(np.mean([quality(a.x) for a in draws])), np.stack([a.gains for a in draws]),
              np.stack([a.groupHits for a in draws]), float(np.mean([a.ringHitProb for a in draws])),
              float(np.mean([a.colluderMass for a in draws])), float(np.mean([a.seconds for a in draws]))))
-    print(f"{data.name} {data.instance}: done", flush=True)
+    print(f"{data.instance}: done", flush=True)
 
 
 def frontierAt(points, quality):
@@ -215,13 +230,14 @@ def buildReport(runDir):
     with open(runDir / "rq3c.csv") as handle:
         rows = list(csv.DictReader(handle))
     for r in rows:
+        r["dataset"] = dataKey(r["dataset"])  # runs before the suite called adversarial data "synthetic"
         for k in ["quality", "awareWorstGain", "valueOfHidingF", "solveSeconds"] + list(METRICS):
             r[k] = float(r[k]) if r[k] not in ("", "nan") else np.nan
     sections = ["# RQ3(c): randomized perturbation functions",
                 "Gains = expected number of attackers on the target after the attack minus before (lower = more "
                 "robust). worstGain: the attacker best-responds to the family without seeing the draw. "
-                "valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows "
-                "average over seeds (mean ± 95% CI)."]
+                "valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Adversarial and "
+                "benchmark rows average over seeds (mean ± 95% CI)."]
     compare = [["dataset", "random arm", "quality", "metric", "random arm", "fixed beta at same quality",
                 "PLRA at same quality", "A_mix"]]
     for dataset in orderData(r["dataset"] for r in rows):
@@ -233,7 +249,7 @@ def buildReport(runDir):
                                 ["quality", "worstGain", "awareWorstGain", "valueOfHidingF", "groupHitProb",
                                  "ringHitProb", "avgMaxProb", "solveSeconds"]]
                 for (arm, param), group in byArm.items()]
-        sections += [f"## {dataset}", table(["arm", "param", "quality", "worstGain", "awareWorstGain",
+        sections += [f"## {dataLabel(dataset)}", table(["arm", "param", "quality", "worstGain", "awareWorstGain",
                                              "valueOfHidingF", "groupHitProb", "ringHitProb", "avgMaxProb",
                                              "solve s"], body)]
         for arm in ("random beta", "per-pair beta"):
@@ -250,7 +266,7 @@ def buildReport(runDir):
                     continue
                 q = np.mean([next(r for r in subset if r["arm"] == arm and r["instance"] == i)["quality"]
                              for i in dict.fromkeys(r["instance"] for r in subset)])
-                compare.append([dataset, arm, fmt(q), metric, fmtCi(*meanCi(values["arm"])),
+                compare.append([dataLabel(dataset), arm, fmt(q), metric, fmtCi(*meanCi(values["arm"])),
                                 fmtCi(*meanCi(values["fixed"])), fmtCi(*meanCi(values["plra"])),
                                 fmtCi(*meanCi(values["mix"])) if arm == "random beta" else "–"])
     sections += ["## Random arms vs the deterministic frontiers at the same quality",
@@ -264,11 +280,13 @@ def buildReport(runDir):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
-    parser.add_argument("--datasets", nargs="*", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
-    parser.add_argument("--synthetic-seeds", dest="syntheticSeeds", type=int, default=5)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--papers", type=int, default=100)
-    parser.add_argument("--reviewers", type=int, default=60)
+    parser.add_argument("--report", type=Path, metavar="RUN_DIR",
+                        help="only rebuild RUN_DIR/report.md from its rq3c.csv")
+    parser.add_argument("--data", nargs="+", default=list(KINDS), choices=KINDS,
+                        help="instance kinds (shared/instances.suite)")
+    parser.add_argument("--datasets", nargs="*", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS,
+                        help="which empirical datasets")
+    parser.add_argument("--seed", type=int, default=0, help="seed of the attacks and per-pair beta draws")
     parser.add_argument("--betas", type=float, nargs="+", default=list(BETAS))
     parser.add_argument("--qs", type=float, nargs="+", default=list(QS))
     parser.add_argument("--beta-low", dest="betaLow", type=float, default=BETA_LOW)
@@ -281,10 +299,9 @@ def parseArgs(argv=None):
     parser.add_argument("--heavy-group", dest="heavyGroup", type=int, default=2)
     parser.add_argument("--group-draws", dest="groupDraws", type=int, default=100)
     parser.add_argument("--ring-draws", dest="ringDraws", type=int, default=200)
-    parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--quick", action="store_true", help="the quick suite, few draws and attacks")
     args = parser.parse_args(argv)
     if args.quick:
-        args.datasets, args.syntheticSeeds, args.papers, args.reviewers = ["preflib1"], 1, 40, 24
         args.perPairDraws, args.singleAttacks, args.groupAttacks, args.groupDraws, args.ringDraws = 2, 3, 2, 30, 50
         if args.out == parser.get_default("out"):
             args.out = HERE / "results" / "quick"
@@ -293,6 +310,9 @@ def parseArgs(argv=None):
 
 def main(argv=None):
     args = parseArgs(argv)
+    if args.report:
+        print(buildReport(args.report))
+        return
     args.out.mkdir(parents=True, exist_ok=True)
     writeConfig(args)
     with open(args.out / "rq3c.csv", "w", newline="") as handle:
