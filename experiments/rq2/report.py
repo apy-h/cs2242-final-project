@@ -1,42 +1,26 @@
 """
 RQ2 report: read <run>/benchmark.csv from benchmark.py and write <run>/report.md.
 
-1. One table per dataset group (each real dataset; each synthetic similarity model, averaged over
+1. How each method's quality loss (1 - trueQuality) shifts across dataset groups.
+2. One table per dataset group (each real dataset; each synthetic similarity model, averaged over
    seeds): every metric for every method and cap Q.
-2. How each method's quality loss (1 - trueQuality) shifts across similarity models.
 
-Usage: .venv/bin/python experiments/rq2/report.py experiments/rq2/results/main
+Usage: .venv/bin/python experiments/rq2/report.py experiments/rq2/results/all7
 """
 
-import csv
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
+import rq2Paths  # noqa: F401
 from benchMetrics import METRICS
+from methods import METHODS, RANDOMIZED
+from reporting import directions, fmt, loadRows, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
-
-
-def loadRows(path):
-    with open(path) as handle:
-        rows = list(csv.DictReader(handle))
-    for row in rows:
-        for key, value in row.items():
-            if key not in TEXT_FIELDS:
-                row[key] = float(value)
-    return rows
-
-
-def fmt(value):
-    return "–" if not np.isfinite(value) else f"{value:.3g}"
-
-
-def table(header, body):
-    return "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-                     + ["| " + " | ".join(cells) + " |" for cells in body])
+LEGACY_NAMES = {"PM": "PM-Q"}  # runs before PM-E was added (results/main, preflib-hotcrp, quick)
 
 
 def groupKey(row):
@@ -47,22 +31,22 @@ def methodKey(row):
     return (row["method"], row["maxprob"])
 
 
+def methodOrder(key):
+    return (METHODS.index(key[0]), key[1])
+
+
 def methodLabel(key):
     method, maxprob = key
-    return method if method in ("Default", "MILP", "HotCRP") else f"{method} (Q={maxprob:g})"
-
-
-METHOD_ORDER = {"Default": 0, "MILP": 1, "HotCRP": 2, "PLRA": 3, "PM": 4, "PM-Q": 4, "PM-E": 5, "RAMP": 6}
+    return f"{method} (Q={maxprob:g})" if method in RANDOMIZED else method
 
 
 def groupTable(rows):
     byMethod = defaultdict(list)
     for row in rows:
         byMethod[methodKey(row)].append(row)
-    keys = sorted(byMethod, key=lambda k: (METHOD_ORDER[k[0]], k[1]))
     columns = list(METRICS) + ["seconds"]
     body = [[methodLabel(k), str(len(byMethod[k]))] + [fmt(np.mean([r[c] for r in byMethod[k]])) for c in columns]
-            for k in keys]
+            for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
 
 
@@ -71,15 +55,16 @@ def qualityShiftTable(rows):
     cells = defaultdict(list)
     for row in rows:
         cells[methodKey(row), groupKey(row)].append(1 - row["trueQuality"])
-    keys = sorted({methodKey(r) for r in rows}, key=lambda k: (METHOD_ORDER[k[0]], k[1]))
+    keys = sorted({methodKey(r) for r in rows}, key=methodOrder)
     body = [[methodLabel(k)] + [fmt(np.mean(cells[k, g])) if cells[k, g] else "–" for g in groups] for k in keys]
     return table(["method"] + groups, body)
 
 
 def buildReport(runDir):
-    rows = loadRows(runDir / "benchmark.csv")
-    directions = ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in METRICS.items())
-    sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions}.",
+    rows = loadRows(runDir / "benchmark.csv", TEXT_FIELDS)
+    for row in rows:
+        row["method"] = LEGACY_NAMES.get(row["method"], row["method"])
+    sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(METRICS)}.",
                 "## Quality loss (1 - trueQuality) by dataset group",
                 "How much true quality each method gives up relative to the best possible assignment.",
                 qualityShiftTable(rows)]
@@ -92,7 +77,7 @@ def buildReport(runDir):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "main"
+    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "all7"
     report = buildReport(runDir)
     (runDir / "report.md").write_text(report)
     print(report)

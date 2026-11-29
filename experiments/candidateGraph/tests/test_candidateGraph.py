@@ -1,17 +1,13 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import cgPaths  # noqa: E402,F401
-from candidateGraph import listAccepted, pivotalSample, runPipeline, solveInGraph, twoCyclePairs  # noqa: E402
-from rules import ruleViolations  # noqa: E402
-from run import pairMasses, rejectionBound  # noqa: E402
-from similarityModels import generateBenchInstance  # noqa: E402
-from benchInstance import attachMetadata, loadPmDataset  # noqa: E402
-from stageA import SENIOR, autoC, solveStageA  # noqa: E402
+from benchInstance import attachMetadata, loadPmDataset
+from benchMetrics import SENIOR
+from candidateGraph import listAccepted, pivotalSample, runPipeline, twoCyclePairs
+from rules import ruleViolations
+from run import pairMasses, rejectionBound
+from similarityModels import generateBenchInstance
+from stageA import autoC, solveStageA
 
 
 @pytest.fixture(scope="module")

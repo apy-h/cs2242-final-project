@@ -12,16 +12,17 @@ Run from the repo root (needs Gurobi and `make -C RAMP/common` for the sampler):
 
 import argparse
 import csv
-import json
 import time
 from pathlib import Path
 
 import numpy as np
 
+import rq1Paths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS, runGoodhart
 from pmBridge import PM_ALGORITHMS, pmCorrelates, runPm
+from reporting import writeConfig
 from syntheticInstance import generateInstance, manipulationTrials
 
 FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
@@ -137,8 +138,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
-    (args.out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "assignments.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

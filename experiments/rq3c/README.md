@@ -67,8 +67,7 @@ cd experiments/rq3c && ../../.venv/bin/python -m pytest -q
 
 ## Results
 
-Full run: 5 synthetic seeds plus all 6 real datasets. Full tables are in `results/main/report.md`
-(gitignored). Gains count expected attackers on the target paper; lower is more robust. "Same quality"
+Full run: 5 synthetic seeds plus all 6 real datasets. Full tables are in `results/main/report.md`. Gains count expected attackers on the target paper; lower is more robust. "Same quality"
 means the fixed-β or PLRA frontier interpolated at the random arm's own quality.
 
 ICLR's per-pair-β row was recomputed separately with the same seed, after a dropped connection to Gurobi's

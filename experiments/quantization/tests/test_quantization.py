@@ -1,11 +1,7 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from quantization import quantize  # noqa: E402
+from quantization import quantize
 
 
 @pytest.mark.parametrize("scheme", ["quantile", "uniform"])

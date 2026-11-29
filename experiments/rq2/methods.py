@@ -3,9 +3,10 @@ Run each RQ2 method on a BenchInstance through its authors' unmodified code, and
 marginal assignment matrix.
 
 - Default / PLRA / PM-Q / PM-E: PM/python/algorithms.py PLRA (maxprob 1 for Default, the cap Q for
-  PLRA), PMQ and PME, via experiments/rq1/pmBridge.py. PM has no conflict-of-interest constraint, so conflicted pairs get similarity 0, below every allowed
-  pair (see feasibleSimilarity); any leftover mass shows up in the conflictMass metric. (A negative
-  similarity would make PMQ's objective non-concave.)
+  PLRA), PMQ and PME, via experiments/shared/pmBridge.py. PM has no conflict-of-interest constraint,
+  so conflicted pairs get similarity 0, below every allowed pair (see feasibleSimilarity); any leftover
+  mass shows up in the conflictMass metric. (A negative similarity would make PMQ's objective
+  non-concave.)
 - RAMP: RAMP/ramp/algorithm.py ramp(), called in-process on a RAMP InputInstance loaded from the five
   CSVs that RAMP/common/buildinstance.py reads. Conflicts are passed as constraint -1. RAMP's coauthor
   and 2-cycle terms only range over bid pairs, so they are inactive on text-only data, as upstream.
@@ -31,10 +32,15 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from rq2Paths import HERE, REPO_ROOT
-from pmBridge import runPm  # noqa: E402  (experiments/rq1)
+import rq2Paths  # noqa: F401
+from pmBridge import runPm
+from repoPaths import REPO_ROOT
 
+# Every method, in report order. The randomized ones run at each cap Q; the others are deterministic.
+METHODS = ("Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP")
+RANDOMIZED = ("PLRA", "PM-Q", "PM-E", "RAMP")
 MILP_PYTHON = REPO_ROOT / ".venv-milp" / "bin" / "python"
+MILP_SCRIPT = Path(__file__).resolve().with_name("milpGurobi.py")
 
 # RAMP/ramp/config.yaml (the RAMP authors' sample settings), except maxprob, which is swept.
 RAMP_DEFAULTS = {"beta": 0.1, "reward_region": 0.05, "pen_coauthor": 0.2, "pen_2cycle": 0.1}
@@ -74,7 +80,6 @@ def feasibleSimilarity(instance):
     return s
 
 
-
 def runDefault(instance):
     start = time.time()
     x = runPm("PLRA", feasibleSimilarity(instance), instance.ellp, instance.ellr, 1.0)
@@ -82,7 +87,7 @@ def runDefault(instance):
 
 
 def runHotcrp(instance, seed=0):
-    from hotcrp import autoassign  # noqa: E402  (HOTCRP/, our port)
+    from hotcrp import autoassign  # HOTCRP/, our port
 
     start = time.time()
     out = autoassign(feasibleSimilarity(instance), count=instance.ellp, conflicts=instance.conflicts(),
@@ -148,9 +153,9 @@ def writeRampDataset(instance, directory):
 
 
 def runRamp(instance, maxprob, **params):
-    from common import buildinstance  # noqa: E402  (RAMP/common)
-    from common.runner import INPUT_FILENAMES  # noqa: E402
-    from ramp.algorithm import ramp  # noqa: E402  (RAMP/ramp, verbatim upstream)
+    from common import buildinstance  # RAMP/common
+    from common.runner import INPUT_FILENAMES
+    from ramp.algorithm import ramp  # RAMP/ramp, verbatim upstream
 
     settings = {**RAMP_DEFAULTS, **params}
     with tempfile.TemporaryDirectory() as directory:
@@ -206,7 +211,7 @@ def runMilp(instance, workDir=None, maxIter=10, **hyperParams):
         (directory / "results").mkdir(parents=True, exist_ok=True)
         writeMilpDataset(instance, directory, **hyperParams)
         start = time.time()
-        result = subprocess.run([str(MILP_PYTHON), str(HERE / "milpGurobi.py"), "--config_file", "config.yml",
+        result = subprocess.run([str(MILP_PYTHON), str(MILP_SCRIPT), "--config_file", "config.yml",
                                  "--add_soft_constraints", "--output_files_prefix", "./results/milp",
                                  "--max_iter", str(maxIter)],
                                 cwd=directory, capture_output=True, text=True, check=False)

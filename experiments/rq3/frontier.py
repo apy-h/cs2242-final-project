@@ -16,7 +16,6 @@ Run from the repo root (needs Gurobi, `make -C RAMP/common`, `make -C experiment
 
 import argparse
 import csv
-import json
 import time
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from desiderata import CORRELATES as RQ1_CORRELATES
 from desiderata import DESIDERATA, exactDesiderata, sampledDesiderata
 from explicitCorrelates import CORRELATES, solveExplicit
 from pmBridge import pmCorrelates, runPm
+from reporting import writeConfig
 from syntheticInstance import generateInstance, manipulationTrials
 
 LAMBDA_GRIDS = {
@@ -41,13 +41,6 @@ LAMBDA_GRIDS = {
 DEFAULT_METHOD = {"avgMaxProb": "exact", "l2": "exact", "entropy": "pwl", "support": "pwl"}
 FIELDS = (["instance", "seed", "family", "param", "maxprob", "reportedQuality"]
           + list(RQ1_CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "seconds"])
-
-
-def conflictMask(instance):
-    mask = np.zeros(instance.reportedSimilarity.shape, dtype=bool)
-    papers = np.flatnonzero(instance.authorOf >= 0)
-    mask[papers, instance.authorOf[papers]] = True
-    return mask
 
 
 def configs(args):
@@ -73,7 +66,7 @@ def runInstance(args, index, writer):
     seed = args.seed + index
     instance = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
     trials = manipulationTrials(instance, args.trials, np.random.default_rng(seed + 10_000))
-    reported, conflicts = instance.reportedSimilarity, conflictMask(instance)
+    reported, conflicts = instance.reportedSimilarity, instance.conflicts()
     optimalTrueQuality = float((instance.trueSimilarity
                                 * runPm("PLRA", instance.trueSimilarity, instance.ellp, instance.ellr, 1.0)).sum())
     default = runPm("PLRA", reported, instance.ellp, instance.ellr, 1.0)
@@ -101,13 +94,8 @@ def runInstance(args, index, writer):
     print(f"instance {index} (seed {seed}): {len(configs(args))} configs done", flush=True)
 
 
-def parseArgs(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier")
-    parser.add_argument("--instances", type=int, default=10)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--papers", type=int, default=100)
-    parser.add_argument("--reviewers", type=int, default=60)
+def addFamilyArguments(parser):
+    """The family grids `configs` sweeps (shared with realFrontier.py)."""
     parser.add_argument("--maxprob", type=float, default=1.0,
                         help="cap for PM and the explicit programs (PLRA sweeps its own caps)")
     parser.add_argument("--plra-maxprobs", dest="plraMaxprobs", type=float, nargs="+",
@@ -115,6 +103,16 @@ def parseArgs(argv=None):
     parser.add_argument("--betas", type=float, nargs="+", default=[0.1, 0.25, 0.5, 0.75, 1.0, 1.5])
     parser.add_argument("--alphas", type=float, nargs="+", default=[0.5, 1.0, 2.0, 3.0, 5.0])
     parser.add_argument("--correlates", nargs="+", default=list(CORRELATES), choices=CORRELATES)
+
+
+def parseArgs(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier")
+    parser.add_argument("--instances", type=int, default=10)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--papers", type=int, default=100)
+    parser.add_argument("--reviewers", type=int, default=60)
+    addFamilyArguments(parser)
     parser.add_argument("--samples", type=int, default=200)
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--quick", action="store_true")
@@ -129,8 +127,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "frontier.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

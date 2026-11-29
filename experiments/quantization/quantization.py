@@ -21,28 +21,23 @@ Usage (repo root):
 
 import argparse
 import csv
-import json
-import sys
 import time
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
+import quantizationPaths  # noqa: F401
+from bvnSampler import BvnSampler
+from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
+from pmBridge import pmCorrelates, runPm
+from pmDatasets import readPmDataset
+from reporting import fmt, table, writeConfig
+from similarityModels import generateBenchInstance
+from syntheticInstance import generateInstance, manipulationTrials
+
 HERE = Path(__file__).resolve().parent
-for path in (HERE.parent / "rq1", HERE.parent / "rq2", HERE.parents[1] / "RAMP"):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
-
-from benchInstance import loadPmDataset  # noqa: E402  (experiments/rq2)
-from bvnSampler import BvnSampler  # noqa: E402  (experiments/rq1)
-from desiderata import DESIDERATA, exactDesiderata, sampledDesiderata  # noqa: E402
-from pmBridge import pmCorrelates, runPm  # noqa: E402
-from similarityModels import generateBenchInstance  # noqa: E402
-from syntheticInstance import generateInstance, manipulationTrials  # noqa: E402
-
 SCHEMES = ("quantile", "uniform")
-CORRELATES = ("avgMaxProb", "supportSize", "entropy", "l2Norm")
 ROBUSTNESS = [k for k in DESIDERATA if k != "trueQuality"]
 FIELDS = (["dataset", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta", "trueQuality",
            "observedQuality", "seconds"] + list(CORRELATES) + ROBUSTNESS)
@@ -69,8 +64,8 @@ def datasets(args):
     """(name, seed, observed, true, ellp, ellr, rq1Instance or None)."""
     for name in args.datasets:
         if name == "iclr2018":
-            inst = loadPmDataset("iclr2018")
-            yield name, 0, inst.similarity, inst.similarity, inst.ellp, inst.ellr, None
+            similarity, ellp, ellr = readPmDataset("iclr2018")
+            yield name, 0, similarity, similarity, ellp, ellr, None
         elif name == "synthetic-text":
             for seed in range(args.seeds):
                 inst = generateBenchInstance("text", numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
@@ -136,10 +131,6 @@ def runDataset(args, item, writer):
             print(f"{name} seed {seed} {scheme if levels else 'continuous'} k={levels or 'cont'} done", flush=True)
 
 
-def fmt(value):
-    return "–" if value == "" or not np.isfinite(float(value)) else f"{float(value):.3g}"
-
-
 def buildReport(runDir):
     with open(runDir / "quantization.csv") as handle:
         rows = list(csv.DictReader(handle))
@@ -160,9 +151,7 @@ def buildReport(runDir):
             method = key[3] if key[3] == "Default" else f"PMQ Q={float(key[4]):g}"
             body.append([method, label, group[0]["distinctLevels"]]
                         + [fmt(np.mean([float(r[c]) for r in group])) for c in columns])
-        header = ["method", "input", "distinct levels"] + columns
-        sections += [f"## {dataset}", "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-                                                + ["| " + " | ".join(map(str, b)) + " |" for b in body])]
+        sections += [f"## {dataset}", table(["method", "input", "distinct levels"] + columns, body)]
     report = "\n\n".join(sections) + "\n"
     (runDir / "report.md").write_text(report)
     return report
@@ -194,8 +183,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "quantization.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

@@ -16,7 +16,6 @@ desiderata.CORRELATES and desiderata.DESIDERATA.
 Usage: .venv/bin/python experiments/rq1/analyze.py experiments/rq1/results/main
 """
 
-import csv
 import json
 import sys
 from collections import defaultdict
@@ -25,31 +24,13 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
+import rq1Paths  # noqa: F401
 from desiderata import ALL_DESIDERATA, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
+from pmBridge import PM_ALGORITHMS
+from reporting import directions, fmt, loadRows, table
 
-PM_FAMILY = ("PLRA", "PMQ", "PME")
-
-
-def loadRows(path):
-    rows = []
-    with open(path) as handle:
-        for row in csv.DictReader(handle):
-            for key, value in row.items():
-                if key not in ("algorithm", "label", "param", "dataset"):
-                    row[key] = float(value)
-            rows.append(row)
-    return rows
-
-
-def fmt(value):
-    return "–" if value is None or not np.isfinite(value) else f"{value:.3g}"
-
-
-def table(header, body):
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(cells) + " |" for cells in body]
-    return "\n".join(lines)
+TEXT_FIELDS = ("algorithm", "label", "param", "dataset")
 
 
 def _residualize(values, controls):
@@ -68,7 +49,7 @@ def correlationTable(rows, partial, desiderata):
     """Mean (sd) over instances of the oriented (partial) Spearman correlation."""
     byInstance = defaultdict(list)
     for row in rows:
-        if row["algorithm"] in PM_FAMILY:
+        if row["algorithm"] in PM_ALGORITHMS:
             byInstance[row["instance"]].append(row)
     perPair = defaultdict(list)
     for group in byInstance.values():
@@ -129,7 +110,7 @@ def pairedTable(rows, isBaseline, isCandidate, metrics):
 
 
 def buildReport(runDir):
-    rows = loadRows(runDir / "assignments.csv")
+    rows = loadRows(runDir / "assignments.csv", TEXT_FIELDS)
     config = json.loads((runDir / "config.json").read_text())
     goodhartBeta = config.get("goodhartBeta", 0.5)
     numInstances = len({r["instance"] for r in rows})
@@ -147,8 +128,7 @@ def buildReport(runDir):
     sections = [
         f"# RQ1 report: {runDir.name}",
         setting,
-        "Directions: correlates " + ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in CORRELATES.items())
-        + "; desiderata " + ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in desiderata.items()) + ".",
+        f"Directions: correlates {directions(CORRELATES)}; desiderata {directions(desiderata)}.",
         "## 1. Means per method and Q",
     ]
     if "dataset" in rows[0]:  # sizes differ across real datasets, so show each one separately

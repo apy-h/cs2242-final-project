@@ -34,48 +34,50 @@ Usage (repo root): .venv/bin/python experiments/rq3c/randomPerturbation.py [--qu
 
 import argparse
 import csv
-import json
-import sys
 import time
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
+import rq3cPaths  # noqa: F401
+from bvnSampler import BvnSampler
+from desiderata import CORRELATES
+from perturbation import solvePmq
+from pmBridge import pmCorrelates, runPm
+from pmDatasets import REAL_DATASETS, loadRealDataset
+from realSweep import drawTrials
+from reporting import fmt, table, writeConfig
+from syntheticInstance import generateInstance, manipulationTrials
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "rq1"))
-from bvnSampler import BvnSampler  # noqa: E402  (experiments/rq1)
-from pmBridge import pmCorrelates, runPm  # noqa: E402
-from realSweep import REAL_DATASETS, drawTrials, loadRealDataset  # noqa: E402
-from syntheticInstance import generateInstance, manipulationTrials  # noqa: E402
-
-sys.path.insert(0, str(HERE))
-from perturbation import solvePmq  # noqa: E402
-
 BETAS = (0.1, 0.25, 0.5, 0.75, 1.0)
 BETA_LOW, BETA_HIGH = 0.1, 1.0
 QS = (0.3, 0.4, 0.5, 0.7, 1.0)
 METRICS = {"worstGain": -1, "meanGain": -1, "groupHitProb": -1, "ringHitProb": -1, "colluderMass": -1,
-           "avgMaxProb": -1, "supportSize": +1, "entropy": +1, "l2Norm": -1}
+           **CORRELATES}
 FIELDS = (["dataset", "instance", "arm", "param", "quality", "awareWorstGain", "valueOfHidingF", "solveSeconds"]
           + list(METRICS))
 
 
+@dataclass
 class Dataset:
     """Reported similarity (conflicts zeroed), loads, attacks, and planted rings when there are any."""
-
-    def __init__(self, name, instance, similarity, conflicts, ellp, ellr, attacks, ringPapers):
-        self.name, self.instance = name, instance
-        self.similarity, self.conflicts, self.ellp, self.ellr = similarity, conflicts, ellp, ellr
-        self.attacks, self.ringPapers = attacks, ringPapers
+    name: str
+    instance: int                   # synthetic seed, or 0 for a real dataset
+    similarity: np.ndarray
+    conflicts: np.ndarray           # (P x R) bool
+    ellp: int
+    ellr: int
+    attacks: list                   # (target paper, [attacking reviewers])
+    ringPapers: list                # (paper, colluders); empty on real data
 
 
 def datasets(args):
     for seed in range(args.seed, args.seed + args.syntheticSeeds):
         inst = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
-        conflicts = np.zeros(inst.reportedSimilarity.shape, dtype=bool)
-        papers = np.flatnonzero(inst.authorOf >= 0)
-        conflicts[papers, inst.authorOf[papers]] = True
+        conflicts = inst.conflicts()
         rng = np.random.default_rng(seed + 10_000)
         single = [(p, [r]) for p, r in manipulationTrials(inst, args.singleAttacks, rng)]
         _, group = drawTrials(inst.reportedSimilarity, conflicts, 0, args.groupAttacks, 3, rng)
@@ -144,7 +146,7 @@ def row(data, arm, param, x, quality, gainsByDraw, groupHitsByDraw, ringHitProb,
            "awareWorstGain": float(gainsByDraw.max(axis=1).mean()),
            "groupHitProb": float(np.nanmax(groupHits)) if np.isfinite(groupHits).any() else np.nan,
            "ringHitProb": ringHitProb, "colluderMass": colluderMass, "solveSeconds": seconds,
-           **{k: correlates[k] for k in ("avgMaxProb", "supportSize", "entropy", "l2Norm")}}
+           **{k: correlates[k] for k in CORRELATES}}
     out["valueOfHidingF"] = out["awareWorstGain"] - out["worstGain"]
     return out
 
@@ -198,18 +200,6 @@ def runDataset(args, data, writer):
              np.stack([a.groupHits for a in draws]), float(np.mean([a.ringHitProb for a in draws])),
              float(np.mean([a.colluderMass for a in draws])), float(np.mean([a.seconds for a in draws]))))
     print(f"{data.name} {data.instance}: done", flush=True)
-
-
-def fmt(value):
-    if value in ("", None):
-        return "–"
-    value = float(value)
-    return "–" if not np.isfinite(value) else f"{value:.3g}"
-
-
-def table(header, body):
-    return "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-                     + ["| " + " | ".join(map(str, cells)) + " |" for cells in body])
 
 
 def frontierAt(points, quality):
@@ -304,8 +294,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "rq3c.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

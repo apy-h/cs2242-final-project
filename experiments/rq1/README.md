@@ -16,7 +16,7 @@ or on how x *responds* when someone games their input.
    paper; the others inflate their reported similarity on it to 1. Algorithms see the reported
    similarity (true + noise + inflation); outcomes are judged on the true similarity.
 2. **Assignments** from the PM paper's own code, `PM/python/algorithms.py` (unmodified, wrapped
-   by `pmBridge.py`):
+   by `experiments/shared/pmBridge.py`):
    - PLRA for each cap Q;
    - PM-Q over Q × β;
    - PM-E over Q × α.

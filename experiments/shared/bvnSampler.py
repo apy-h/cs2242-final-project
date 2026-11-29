@@ -12,20 +12,14 @@ estimated from them carry Monte Carlo error only.
 """
 
 import subprocess
-import sys
 from collections import defaultdict
 
 import numpy as np
 
-from pmBridge import REPO_ROOT
+from repoPaths import REPO_ROOT
+from common import sampling as rampSampling  # RAMP/common (on sys.path via repoPaths)
 
-RAMP_DIR = REPO_ROOT / "RAMP"
-if str(RAMP_DIR) not in sys.path:
-    sys.path.insert(0, str(RAMP_DIR))
-
-from common import sampling as rampSampling  # noqa: E402
-
-BVN_BINARY = RAMP_DIR / "common" / "build" / "bin" / "bvn"
+BVN_BINARY = REPO_ROOT / "RAMP" / "common" / "build" / "bin" / "bvn"
 
 
 class _RampView:

@@ -46,6 +46,13 @@ class SyntheticInstance:
     def numRegions(self):
         return int(self.region.max()) + 1
 
+    def conflicts(self):
+        """(P x R) bool: each author's own paper (PM/ cannot forbid it; see the module docstring)."""
+        mask = np.zeros(self.trueSimilarity.shape, dtype=bool)
+        papers = np.flatnonzero(self.authorOf >= 0)
+        mask[papers, self.authorOf[papers]] = True
+        return mask
+
     def ringPapers(self):
         """(paper, colluders) for every ring member's paper; colluders are the other ring members."""
         out = []

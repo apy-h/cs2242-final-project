@@ -27,9 +27,9 @@ import gurobipy as gp
 import numpy as np
 
 import cgPaths  # noqa: F401
-from methods import feasibleSimilarity, runRamp  # experiments/rq2
+from benchMetrics import SENIOR
+from methods import feasibleSimilarity, runRamp
 
-SENIOR = 2  # seniority >= 2 counts as senior (RQ2's metadata scale 0..3)
 OBJECTIVES = ("PLRA", "PM", "RAMP")
 
 

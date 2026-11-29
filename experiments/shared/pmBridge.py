@@ -8,11 +8,11 @@ and s. PmInstance supplies exactly those.
 """
 
 import sys
-from pathlib import Path
 
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from repoPaths import REPO_ROOT
+
 PM_PYTHON = REPO_ROOT / "PM" / "python"
 if str(PM_PYTHON) not in sys.path:
     sys.path.insert(0, str(PM_PYTHON))

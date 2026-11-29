@@ -21,7 +21,7 @@ Then update the ICLR columns and any ICLR-based claims in `experiments/rq2/READM
 
 ## Project
 
-CS2242 final project comparing reviewer–paper assignment algorithms around **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402). The plan is to collect each algorithm's original authors' code, **one folder per algorithm**, and later compare them. A cross-algorithm comparison harness is planned but does not exist yet.
+CS2242 final project comparing reviewer–paper assignment algorithms around **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402). The plan is to collect each algorithm's original authors' code, **one folder per algorithm**, and compare them from our own experiment code in `experiments/` (RQ2 runs all seven on the same instances and metrics).
 
 - `PM/`: an unmodified vendored copy of the PM paper's repo (github.com/YixuanEvenXu/perturbed-maximization @ 73c38bc, MIT). It has PLRA, PM-Q and PM-E in `PM/python/algorithms.py`, plus a C++ network-flow approximation. Don't edit it.
 - `PLRA/`: an unmodified vendored copy of the PLRA paper's repo (Jecmen et al. 2020, github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment @ f1f382b, no license file). Don't edit it.
@@ -42,17 +42,19 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
   - It is not vendored. It follows our conventions (camelCase, docstrings cite the HotCRP function each piece reproduces).
   - Tests: `cd HOTCRP && ../.venv/bin/python -m pytest -q`.
   - Keep it faithful to HotCRP. Record any deviation in `HOTCRP/README.md`.
+- `experiments/shared/`: **our own** code every experiment uses. `repoPaths.py` holds the repo paths and the `sys.path` setup. `pmBridge.py` wraps `PM/python` unmodified, and `bvnSampler.py` samples with `RAMP/common/build/bin/bvn` (`make -C RAMP/common`). `pmDatasets.py` is the one loader for `PM/datasets/*.in` plus ICLR 2018's real conflicts. `reporting.py` has `writeConfig`, `loadRows`, `fmt`, `table` and `directions`. Tests: `cd experiments/shared && ../../.venv/bin/python -m pytest -q`.
+  - Every experiment folder has a `<folder>Paths.py` shim (`rq1Paths`, `rq2Paths`, `rq3Paths`, `cgPaths`, `quantizationPaths`, `rq3cPaths`). It puts `experiments/shared` on `sys.path` and imports `repoPaths`, which adds `shared/`, `rq1/`, `rq2/`, `RAMP/` and `HOTCRP/`. Every entry script and every `tests/conftest.py` imports its shim first; library modules don't need to.
+  - Modules import each other by bare name, so module names must be unique across `shared/`, `rq1/`, `rq2/` and the running folder. `pmBridge` puts `PM/python` first on `sys.path`, so no module of ours may be called `algorithms`, `metrics`, `classes` or `utils`.
 - `experiments/rq1/`: **our own** RQ1 experiment: do PM's structural correlates (AvgMaxProb, entropy, support size, L2 norm) track ground-truth robustness and diversity on synthetic adversarial instances? Read `experiments/rq1/README.md` first.
-  - It wraps `PM/python` unmodified (`pmBridge.py`) and samples with `RAMP/common/build/bin/bvn` (`make -C RAMP/common`).
-  - Its modules import each other by bare name. Don't name a file `algorithms.py`, `metrics.py`, `classes.py` or `utils.py`: those would shadow PM's modules.
+  - `syntheticInstance.py` and `desiderata.py` are reused by rq3, rq3c and quantization; `realSweep.drawTrials` by rq3 and rq3c.
   - Run: `.venv/bin/python experiments/rq1/sweep.py --quick`, then `analyze.py <run dir>`. Tests: `cd experiments/rq1 && ../../.venv/bin/python -m pytest -q`.
 - `experiments/rq2/`: **our own** RQ2 benchmark of Default, MILP, HotCRP (our `HOTCRP/` port), PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text vs mixed) on synthetic data and AAMAS 2015 / ICLR 2018 / PrefLib 1–3 (`PM/datasets/`), with synthetic metadata attached. Read `experiments/rq2/README.md` first: it records the conversion decisions.
-  - It reuses `experiments/rq1/pmBridge.py` and `bvnSampler.py`; `rq2Paths.py` puts rq1 and `RAMP/` on `sys.path` and must be imported first.
+  - `methods.METHODS` holds the canonical method names (also the `--methods` choices and the report order). Older CSVs call PM-Q `PM`, and `report.py` maps that name.
   - MILP runs on **Gurobi instead of CPLEX** through `milpGurobi.py`, in a separate `.venv-milp` (Python 3.11, pandas 1.5; gitignored). Upstream MILP breaks under pandas 2+.
   - Run: `.venv/bin/python experiments/rq2/benchmark.py --quick`, then `report.py <run dir>`. Tests: `cd experiments/rq2 && ../../.venv/bin/python -m pytest -q`.
 - `experiments/rq3/`: **our own** RQ3(a): new algorithms that optimize each PM correlate (AvgMaxProb, L2, entropy, support) explicitly. Each is solved exactly, with RAMP's piecewise linearization, or with PM's network-flow approximation. Read `experiments/rq3/README.md` first.
   - `cpp/correlateFlow.cpp` is a modified copy of `PM/cpp/lib/PerturbedMaximization.hpp` (MIT; additive gains, per-edge caps). Build it with `make -C experiments/rq3`.
-  - It reuses rq1 (instances, desiderata, sampler, pmBridge), rq2 (dataset loader) and `RAMP/common/model.py` `_pwl_grid`; `rq3Paths.py` must be imported first.
+  - It reuses rq1 (instances, desiderata), rq2 (`benchInstance`) and `RAMP/common/model.py` `_pwl_grid`.
   - `realFrontier.py` runs the frontier on PrefLib 1–3 with RQ1's real-data desiderata; `analyzeFrontier.py` reports such runs per dataset.
   - Tests: `cd experiments/rq3 && ../../.venv/bin/python -m pytest -q`.
 - `experiments/quantization/`: **our own** test of PM's few-distinct-levels assumption (Theorem 3). It quantizes continuous similarities to k levels, runs PM on them, and scores on the original similarity. See its README. Tests: `cd experiments/quantization && ../../.venv/bin/python -m pytest -q`.
@@ -80,4 +82,4 @@ Solving requires Gurobi (`gurobipy`). The pip-bundled restricted license caps mo
 ## Conventions
 
 - Vendored and split code keeps its upstream style (snake_case in `RAMP/`, tabs in `PM/`). Split files copy upstream functions verbatim. Record any behavior change in `RAMP/README.md` under "Changes from upstream".
-- Code we write ourselves (e.g. the future comparison harness) uses camelCase for functions, variables and dataclass fields. Test names follow the same rule (`testFooBar`).
+- Code we write ourselves (`experiments/`, `HOTCRP/`) uses camelCase for functions, variables and dataclass fields. Test names follow the same rule (`testFooBar`).

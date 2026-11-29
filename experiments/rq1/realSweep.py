@@ -21,37 +21,23 @@ Run from the repo root (needs Gurobi and `make -C RAMP/common`):
 
 import argparse
 import csv
-import json
 import time
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 
+import rq1Paths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES, REAL_DESIDERATA
+from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
 from goodhart import GOODHART_ALGORITHMS
-from pmBridge import REPO_ROOT, pmCorrelates, runPm
+from pmBridge import pmCorrelates, runPm
+from pmDatasets import REAL_DATASETS, loadRealDataset
+from reporting import writeConfig
 from sweep import configLabel, quality, solveConfig
 
-REAL_DATASETS = ("preflib1", "preflib2", "preflib3", "aamas2016", "aamas2015", "iclr2018")
 FIELDS = (["dataset", "instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
           + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "solveSeconds"])
-
-
-def loadRealDataset(name):
-    """(similarity P x R, conflicts P x R bool or None, ellp, ellr), as PM/python/classes.py reads them."""
-    lines = (REPO_ROOT / "PM" / "datasets" / f"{name}.in").read_text().split("\n")
-    numPapers, numReviewers = map(int, lines[0].split())
-    similarity = np.array([list(map(float, line.split())) for line in lines[1:1 + numPapers]])
-    conflicts = None
-    if name == "iclr2018":
-        with np.load(REPO_ROOT / "PLRA" / "experiments" / "data" / "iclr2018.npz", allow_pickle=False) as data:
-            if not np.array_equal(data["similarity_matrix"].T, similarity):
-                raise ValueError("PLRA's and PM's ICLR 2018 similarity matrices differ")
-            conflicts = data["mask_matrix"].T.astype(bool)
-    ellr = 6 + 6 * name.startswith("aamas") + (name == "preflib2")
-    return similarity, conflicts, 3, ellr
 
 
 def _midRange(values, allowed):
@@ -94,7 +80,6 @@ def runDataset(args, index, name, writer):
     single, group = drawTrials(reported, conflicts, numTrials, numGroupTrials, args.groupSize,
                                np.random.default_rng(args.seed + index))
     defaultQuality = quality(reported, runPm("PLRA", reported, ellp, ellr, 1.0))
-    majority = ellp // 2 + 1
 
     def attacked(paper, reviewers):
         s = reported.copy()
@@ -130,15 +115,11 @@ def runDataset(args, index, name, writer):
 
             hits, majorities = [], []
             for (paper, reviewers), y in zip(group, afterGroup):
-                draws = BvnSampler(y, ellr, maxprob).sampleMany(args.groupSamples)[:, paper, reviewers].sum(axis=1)
-                hits.append(np.mean(draws >= 1))
-                majorities.append(np.mean(draws >= majority))
+                hit, majority = groupHitProbabilities(BvnSampler(y, ellr, maxprob).sampleMany(args.groupSamples),
+                                                      paper, reviewers, ellp)
+                hits.append(hit)
+                majorities.append(majority)
             samples = BvnSampler(x, ellr, maxprob).sampleMany(numSamples)
-            collisions = []
-            for paper in range(x.shape[0]):
-                _, counts = np.unique(np.packbits(samples[:, paper, :], axis=1), axis=0, return_counts=True)
-                collisions.append((counts * (counts - 1)).sum() / (numSamples * (numSamples - 1)))
-
             relativeQuality = quality(reported, x) / defaultQuality
             row = {"dataset": name, "instance": index, "seed": args.seed, "maxprob": maxprob, "algorithm": algorithm,
                    "param": "" if param is None else param, "label": configLabel(algorithm, param),
@@ -147,7 +128,7 @@ def runDataset(args, index, name, writer):
                    "manipulationGain": float(np.mean([y[p, rs[0]] - x[p, rs[0]] for (p, rs), y in zip(single, afterSingle)])),
                    "groupMass": float(np.mean([y[p, rs].sum() for (p, rs), y in zip(group, afterGroup)])),
                    "groupHitProb": float(np.mean(hits)), "groupMajorityProb": float(np.mean(majorities)),
-                   "reviewerSetCollision": float(np.mean(collisions)),
+                   "reviewerSetCollision": reviewerSetCollision(samples),
                    "conflictMass": 0.0 if conflicts is None else float(x[conflicts].sum()),
                    "solveSeconds": solveSeconds}
             writer.writerow({k: row[k] for k in FIELDS})
@@ -189,8 +170,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "assignments.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

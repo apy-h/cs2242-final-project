@@ -19,15 +19,35 @@ Per draw, averaged over draws (the RAMP paper's desiderata, cf. RAMP/common/anal
 import numpy as np
 
 import rq2Paths  # noqa: F401
-from pmBridge import pmCorrelates  # experiments/rq1
+from pmBridge import pmCorrelates
 
-SENIOR = 2
+SENIOR = 2  # seniority >= SENIOR counts as senior (MILP's 0..3 scale)
 # +1: higher is better, -1: lower is better.
 METRICS = {
     "trueQuality": +1, "reportedQuality": +1, "coverage": +1, "conflictMass": -1,
     "avgMaxProb": -1, "supportSize": +1, "entropy": +1, "l2Norm": -1,
     "regionDiversity": +1, "seniorCoverage": +1, "coauthorCoReviews": -1, "twoCycles": -1,
 }
+
+
+def coauthorPairArray(instance):
+    """instance.coauthorPairs as an (n x 2) int array (shape (0, 2) when there are none)."""
+    return np.array(instance.coauthorPairs, dtype=int).reshape(-1, 2)
+
+
+def coauthorCoReviews(assignment, pairs):
+    """Number of (paper, coauthor pair) where both coauthors review the paper. pairs: coauthorPairArray."""
+    return int((assignment[:, pairs[:, 0]] & assignment[:, pairs[:, 1]]).sum())
+
+
+def twoCycles(assignment, authorship):
+    """
+    Number of reviewer pairs (a, b) where a reviews a paper b wrote and b reviews a paper a wrote.
+    authorship: (P x R) int, authorship[p, r] = 1 if r wrote p (instance.conflicts()).
+    """
+    reviewsAuthorOf = assignment.T.astype(np.int32) @ authorship  # [a, b]: a reviews a paper b wrote
+    mutual = (reviewsAuthorOf > 0) & (reviewsAuthorOf.T > 0)
+    return int(np.triu(mutual, k=1).sum())
 
 
 def exactMetrics(instance, x, defaultReportedQuality, optimalTrueQuality):
@@ -48,21 +68,18 @@ class DrawMetrics:
         self.instance = instance
         self.regionMasks = [instance.region == g for g in range(instance.numRegions)]
         self.senior = instance.seniority >= SENIOR
-        pairs = np.array(instance.coauthorPairs, dtype=int).reshape(-1, 2)
-        self.pairA, self.pairB = pairs[:, 0], pairs[:, 1]
-        self.authorship = instance.conflicts().astype(np.int32)  # authorship[p, r]: r wrote p
+        self.pairs = coauthorPairArray(instance)
+        self.authorship = instance.conflicts().astype(np.int32)
         self.totals, self.count = {}, 0
 
     def add(self, assignment):
         inst = self.instance
         regions = sum(assignment[:, mask].any(axis=1).astype(int) for mask in self.regionMasks)
-        reviewsAuthorOf = assignment.T.astype(np.int32) @ self.authorship  # [a, b]: a reviews a paper b wrote
-        mutual = (reviewsAuthorOf > 0) & (reviewsAuthorOf.T > 0)
         values = {
             "regionDiversity": float(np.mean(regions / min(inst.ellp, inst.numRegions))),
             "seniorCoverage": float(np.mean(assignment[:, self.senior].any(axis=1))),
-            "coauthorCoReviews": float((assignment[:, self.pairA] & assignment[:, self.pairB]).sum()),
-            "twoCycles": float(np.triu(mutual, k=1).sum()),
+            "coauthorCoReviews": float(coauthorCoReviews(assignment, self.pairs)),
+            "twoCycles": float(twoCycles(assignment, self.authorship)),
         }
         for k, v in values.items():
             self.totals[k] = self.totals.get(k, 0.0) + v

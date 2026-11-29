@@ -1,10 +1,11 @@
 import numpy as np
 import pytest
 
-from benchInstance import BenchInstance, attachMetadata, loadIclrAuthors, loadPmDataset
-from benchMetrics import DrawMetrics
-from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq,
-                     runRamp, writeRampDataset)
+from benchInstance import BenchInstance, attachMetadata, loadPmDataset
+from benchMetrics import METRICS, DrawMetrics
+from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp, runPlra,
+                     runPme, runPmq, runRamp, writeRampDataset)
+from report import buildReport
 from similarityModels import generateBenchInstance
 
 
@@ -29,11 +30,11 @@ def testPreflibIsBidsWithPmLoads(name, shape, ellr):
     assert (preflib.ellp, preflib.ellr) == (3, ellr)  # PM/python/classes.py: ellr = 6 + 1 for Preflib2
 
 
-def testIclrConflictsArePlrasMask():
-    authors = loadIclrAuthors()
-    assert len(authors) == 911  # papers, in PM's P x R order
-    assert sum(len(w) for w in authors) == 3135  # PLRA's mask_matrix, as in RQ1's README
-    assert max(max(w, default=0) for w in authors) < 2435
+def testIclrAuthorsArePlrasConflicts():
+    iclr = loadPmDataset("iclr2018")
+    assert iclr.realAuthorship and iclr.similarityModel == "text" and iclr.bids is None
+    assert len(iclr.authors) == 911  # papers, in PM's P x R order
+    assert iclr.conflicts().sum() == 3135  # PLRA's mask_matrix
 
 
 def testAttachMetadataKeepsRealAuthorship():
@@ -135,3 +136,14 @@ def testDrawMetricsCountCoauthorsAndTwoCycles():
     assert out["twoCycles"] == 1
     assert out["regionDiversity"] == 1.0
     assert out["seniorCoverage"] == 0.5
+
+
+def testReportReadsLegacyMethodNames(tmp_path):
+    # Older runs (results/main, preflib-hotcrp) called PM-Q "PM".
+    header = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
+              "seconds", "draws"] + list(METRICS)
+    rows = [["a", "real", "bids", 0, 2, 2, method, maxprob, 1, 1] + [1] * len(METRICS)
+            for method, maxprob in [("Default", 1.0), ("PM", 0.5)]]
+    (tmp_path / "benchmark.csv").write_text("\n".join(",".join(map(str, r)) for r in [header] + rows) + "\n")
+    report = buildReport(tmp_path)
+    assert "PM-Q (Q=0.5)" in report and report.index("Default") < report.index("PM-Q")

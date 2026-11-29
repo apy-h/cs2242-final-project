@@ -19,8 +19,8 @@ import gurobipy as gp
 import numpy as np
 
 import cgPaths  # noqa: F401
-from methods import feasibleSimilarity  # experiments/rq2
-from stageA import SENIOR
+from benchMetrics import SENIOR
+from methods import feasibleSimilarity
 
 EPS = 1e-9
 

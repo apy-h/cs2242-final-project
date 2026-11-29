@@ -16,7 +16,6 @@ and reported per dataset, since datasets are not interchangeable instances.
 Usage: .venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier
 """
 
-import csv
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -25,34 +24,15 @@ import numpy as np
 
 import rq3Paths  # noqa: F401
 from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
+from reporting import directions, fmt, loadRows, table
 
 TARGETS = (0.85, 0.90, 0.95)
-
-def metricsFor(desiderata):
-    return {**CORRELATES, **{k: v for k, v in desiderata.items() if k != "trueQuality"}}
-
-
-METRICS = metricsFor(DESIDERATA)
 FAMILY_ORDER = ["PLRA", "PMQ", "PME", "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support"]
 
 
-def loadRows(path):
-    with open(path) as handle:
-        rows = list(csv.DictReader(handle))
-    for row in rows:
-        for key, value in row.items():
-            if key not in ("family", "dataset"):
-                row[key] = float(value)
-    return rows
-
-
-def fmt(value):
-    return "–" if value is None or not np.isfinite(value) else f"{value:.3g}"
-
-
-def table(header, body):
-    return "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-                     + ["| " + " | ".join(cells) + " |" for cells in body])
+def metricsFor(desiderata):
+    """PM's correlates plus the desiderata, without trueQuality (the axis everything is matched on)."""
+    return {**CORRELATES, **{k: v for k, v in desiderata.items() if k != "trueQuality"}}
 
 
 def interpolate(points, target):
@@ -64,7 +44,7 @@ def interpolate(points, target):
     return float(np.interp(target, qualities, [v for _, v in points]))
 
 
-def matchedValues(rows, metrics=METRICS):
+def matchedValues(rows, metrics):
     """{(family, target, metric): mean over instances of the interpolated value}."""
     perInstance = defaultdict(list)
     for row in rows:
@@ -84,7 +64,7 @@ def matchedValues(rows, metrics=METRICS):
 
 
 def buildReport(runDir):
-    rows = loadRows(runDir / "frontier.csv")
+    rows = loadRows(runDir / "frontier.csv", textFields=("family", "dataset"))
     if "dataset" not in rows[0]:
         return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", DESIDERATA, "##")
     sections = [f"# RQ3(a) frontier report on real data: {runDir.name}",
@@ -100,10 +80,9 @@ def reportSections(rows, title, desiderata, level):
     families = [f for f in FAMILY_ORDER if any(r["family"] == f for r in rows)]
     values = matchedValues(rows, metrics)
     numInstances = len({r["instance"] for r in rows})
-    directions = ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in metrics.items())
     sections = [title,
                 f"{numInstances} instances. Every value is interpolated at the given true quality and averaged "
-                f"over instances. Directions: {directions}."]
+                f"over instances. Directions: {directions(metrics)}."]
 
     winners = []
     for target in TARGETS:

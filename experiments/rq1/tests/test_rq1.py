@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from bvnSampler import BvnSampler
-from desiderata import exactDesiderata, sampledDesiderata
+from desiderata import exactDesiderata, groupHitProbabilities, reviewerSetCollision, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
 from syntheticInstance import generateInstance, manipulationTrials
@@ -86,14 +86,26 @@ def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
     assert better * (ours - theirs) >= -1e-3 * abs(theirs)  # entropy is piecewise-linear, so allow slack
 
 
-def testRealIclrConflictsComeFromPlraMask():
-    from realSweep import loadRealDataset
+def testConflictsAreEachAuthorsOwnPaper(instance):
+    mask = instance.conflicts()
+    papers = np.flatnonzero(instance.authorOf >= 0)
+    assert mask.sum() == len(papers) and mask[papers, instance.authorOf[papers]].all()
 
-    similarity, conflicts, ellp, ellr = loadRealDataset("iclr2018")
-    assert similarity.shape == conflicts.shape == (911, 2435)
-    assert conflicts.sum() == 3135 and (ellp, ellr) == (3, 6)
-    _, none, _, aamasEllr = loadRealDataset("aamas2015")
-    assert none is None and aamasEllr == 12
+
+def testReviewerSetCollision():
+    same = np.zeros((4, 2, 3), dtype=bool)
+    same[:, :, 0] = True
+    assert reviewerSetCollision(same) == pytest.approx(1.0)
+    different = np.zeros((2, 1, 3), dtype=bool)
+    different[0, 0, 0] = different[1, 0, 1] = True
+    assert reviewerSetCollision(different) == pytest.approx(0.0)
+
+
+def testGroupHitProbabilities():
+    samples = np.zeros((4, 1, 3), dtype=bool)
+    samples[:2, 0, 0] = True       # draws 0-1: one group member on the paper
+    samples[0, 0, 1] = True        # draw 0: two of them, a majority of ellp = 3
+    assert groupHitProbabilities(samples, 0, [0, 1], ellp=3) == (0.5, 0.25)
 
 
 def testRealTrialsAvoidConflictsAndUseDistinctReviewers():

@@ -1,11 +1,11 @@
 """
-RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the empirical datasets (AAMAS 2015 = bids,
-ICLR 2018 = text) and on synthetic instances under each similarity generation model (text, bids,
-mixed), with synthetic metadata attached, and score them all with benchMetrics.
+RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the real datasets (AAMAS 2015 and
+PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
+(text, bids, mixed), with synthetic metadata attached, and score them all with benchMetrics.
 
 Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BVN draws: PLRA and PM
-with plain dependent rounding (PM/python has no sampler), RAMP with its own sampler mode (bvn.cpp --optimize-sampling, as
-in RAMP/ramp/config.yaml). Default, MILP and HotCRP are deterministic.
+with plain dependent rounding (PM/python has no sampler), RAMP with its own sampler mode
+(bvn.cpp --optimize-sampling, as in RAMP/ramp/config.yaml). Default, MILP and HotCRP are deterministic.
 
 Writes one row per (instance, method, Q) to <out>/benchmark.csv; report.py summarizes it.
 
@@ -16,7 +16,6 @@ Run from the repo root (needs Gurobi, `make -C RAMP/common`, and .venv-milp for 
 
 import argparse
 import csv
-import json
 import time
 from pathlib import Path
 
@@ -24,13 +23,13 @@ import rq2Paths  # noqa: F401
 from benchInstance import attachMetadata, loadPmDataset
 from benchMetrics import METRICS, DrawMetrics, exactMetrics
 from bvnSampler import BvnSampler
-from methods import runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
+from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from pmBridge import runPm
+from reporting import writeConfig
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)
-METHODS = ("Default", "PLRA", "PM", "PME", "RAMP", "MILP", "HotCRP")  # PM = PM-Q, PME = PM-E
 
 
 def instances(args):
@@ -80,9 +79,9 @@ def runInstance(args, source, instance, numDraws, writer):
     for maxprob in args.maxprobs:
         if "PLRA" in args.methods:
             emit(runPlra(instance, maxprob))
-        if "PM" in args.methods:
+        if "PM-Q" in args.methods:
             emit(runPmq(instance, maxprob, beta=args.beta))
-        if "PME" in args.methods:
+        if "PM-E" in args.methods:
             emit(runPme(instance, maxprob, alpha=args.alpha))
         if "RAMP" in args.methods:
             emit(runRamp(instance, maxprob), optimizeSampling=True)
@@ -125,8 +124,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     start = time.time()
     with open(args.out / "benchmark.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)

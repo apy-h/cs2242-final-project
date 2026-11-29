@@ -30,7 +30,7 @@ import gurobipy as gp
 import numpy as np
 
 import rq3Paths  # noqa: F401
-from common.model import PWL_STEP, _pwl_grid  # RAMP/common/model.py
+from common.model import _pwl_grid  # RAMP/common/model.py
 
 CORRELATES = ("avgMaxProb", "l2", "entropy", "support")
 METHODS = {"avgMaxProb": ("exact",), "l2": ("exact", "pwl", "flow"), "entropy": ("exact", "pwl", "flow"),

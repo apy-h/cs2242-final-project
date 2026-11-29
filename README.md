@@ -5,13 +5,15 @@ a randomized method for assigning reviewers to conference papers. We compare it 
 its paper.
 
 **Approach:** instead of re-implementing everything ourselves, we collect **each algorithm's original
-authors' code, one folder per algorithm**. Later we'll write a harness that runs every algorithm on the same
-instances and scores them with the same metrics.
+authors' code, one folder per algorithm**, and run them unmodified from our own experiment code.
 
-**Status:** all code is collected and `RAMP/` runs end to end (see below). The research-question experiments
-live in `experiments/` and each has a README with its method and results:
+**Status:** all code is collected and runs end to end. The research-question experiments live in
+`experiments/` and each has a README with its method and results:
+- `shared/`: code every experiment uses (the PM bridge, the BvN sampler, the dataset loader, report
+  helpers);
 - `rq1/`: do PM's correlates track robustness?
-- `rq2/`: MILP vs PM vs RAMP across bids and text;
+- `rq2/`: all seven algorithms (Default, MILP, HotCRP, PLRA, PM-Q, PM-E, RAMP) on the same instances
+  and metrics, across bids and text;
 - `rq3/`: optimizing the correlates explicitly;
 - `quantization/`: PM's few-distinct-levels assumption;
 - `candidateGraph/`: the team's random candidate graph algorithm (hard rules + joint-probability
@@ -19,7 +21,8 @@ live in `experiments/` and each has a README with its method and results:
 - `rq3c/`: RQ3(c), whether randomizing PM's perturbation function helps the way a random hash
   function does.
 
-Raw outputs (`results/`) are gitignored. Rerun the commands in each README to regenerate them.
+Each experiment's `results/` (small CSVs, reports and figures) is committed so the whole team has the
+same numbers. Rerun the commands in each README to regenerate them.
 
 ## Background in one paragraph
 
@@ -47,8 +50,9 @@ How the randomized methods differ:
 | `PLRA/` | PLRA (plus fairness and institution variants) | Jecmen et al., NeurIPS 2020 | [theryanl/mitigating_manipulation_via_randomized_reviewer_assignment](https://github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment) @ `f1f382b` | Gurobi |
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), **our Python port** | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
+| `experiments/shared/` | Our code shared by every experiment: `pmBridge.py` (runs `PM/python` unmodified), `bvnSampler.py` (RAMP's C++ BvN sampler), `pmDatasets.py` (the real datasets), `reporting.py` | — | — | Gurobi |
 | `experiments/rq1/` | **RQ1 experiment** (our code): do PM's structural correlates track real robustness and diversity? Uses `PM/` unmodified. See [`experiments/rq1/README.md`](experiments/rq1/README.md) | — | — | Gurobi |
-| `experiments/rq2/` | **RQ2 benchmark** (our code): Default, MILP, PM and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015 and ICLR 2018. Runs MILP on Gurobi. See [`experiments/rq2/README.md`](experiments/rq2/README.md) | — | — | Gurobi |
+| `experiments/rq2/` | **RQ2 benchmark** (our code): Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015, ICLR 2018 and PrefLib 1–3. Runs MILP on Gurobi. See [`experiments/rq2/README.md`](experiments/rq2/README.md) | — | — | Gurobi |
 | `experiments/rq3/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3/README.md`](experiments/rq3/README.md) | — | — | Gurobi + C++ |
 | `experiments/quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/quantization/README.md`](experiments/quantization/README.md) | — | — | Gurobi |
 | `experiments/candidateGraph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/candidateGraph/README.md`](experiments/candidateGraph/README.md) | — | — | Gurobi |
@@ -125,26 +129,22 @@ The optimization model (objective and constraints) is the same in both.
 - **Solvers and licenses.** Everything except `MILP/` needs Gurobi. The pip-bundled license is limited to
   about 2000 variables; get a free academic license (steps in [`archive/ramp-reimplementation/README.md`](archive/ramp-reimplementation/README.md)).
   `MILP/` needs IBM CPLEX (free for academics). Never commit `*.lic` files.
-- **Data formats differ per repo.** Matching them up is the comparison harness's job:
+- **Data formats differ per repo.** `experiments/rq2/methods.py` converts one instance into each format:
   - `RAMP/` reads five CSVs.
   - `PM/` reads `.in` text files.
   - `PLRA/` reads `.npz` files, with matrices oriented **reviewers × papers**, transposed relative to the others.
   - `MILP/` reads its own CSVs with AAAI roles (PC, SPC, AC).
 - **`PLRA/experiments/data/iclr2018.npz` contains pickled Python objects.** Read only `similarity_matrix`
   and `mask_matrix` from it. Don't load the whole file with `allow_pickle=True`.
-- **Python versions.** `MILP/` was written for Python 3.7 / pandas 1.3.2. Our `.venv` is Python 3.13, so
-  expect some fixes there.
+- **Python versions.** Our `.venv` is Python 3.12. `MILP/` was written for Python 3.7 / pandas 1.3.2 and
+  breaks under pandas 2+, so RQ2 runs it in its own `.venv-milp` (Python 3.11, pandas 1.5; see
+  [`experiments/rq2/README.md`](experiments/rq2/README.md)).
 - **Upstream licenses.** `PM/` is MIT. We have the RAMP authors' permission for `RAMP/`. `PLRA/` and `MILP/`
   have no license file.
 
 ## Next steps
 
-1. Smoke-test `PM/`, `PLRA/` and `MILP/` on their bundled toy data.
-2. Write the comparison harness. It should:
-   - load one instance;
-   - convert it into each repo's input format;
-   - run every algorithm;
-   - score all of them with the same metrics: quality relative to Default, support size, entropy,
-     AvgMaxProb, L2 norm, region diversity, coauthor pairs, 2-cycles, seniority.
+1. Rerun the ICLR 2018 results of RQ2 and the candidate graph with ICLR's real conflicts (commands in the
+   TODO at the top of [`CLAUDE.md`](CLAUDE.md)); their committed ICLR numbers predate that change.
 
 [`CLAUDE.md`](CLAUDE.md) has the same layout notes, written for coding agents working in this repo.

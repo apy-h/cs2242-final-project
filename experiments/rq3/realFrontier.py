@@ -20,7 +20,6 @@ Run from the repo root (needs Gurobi, `make -C RAMP/common`, `make -C experiment
 
 import argparse
 import csv
-import json
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,25 +28,15 @@ import numpy as np
 
 import rq3Paths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES as RQ1_CORRELATES
-from desiderata import REAL_DESIDERATA
-from explicitCorrelates import CORRELATES
-from frontier import configs, solve
+from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
+from frontier import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
-from realSweep import REAL_DATASETS, drawTrials, loadRealDataset
+from pmDatasets import REAL_DATASETS, loadRealDataset
+from realSweep import drawTrials
+from reporting import writeConfig
 
 FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reportedQuality"]
-          + list(RQ1_CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "seconds"])
-
-
-def collision(samples):
-    """Mean over papers of P(two independent draws give the paper the same reviewer set)."""
-    numSamples = samples.shape[0]
-    values = []
-    for paper in range(samples.shape[1]):
-        _, counts = np.unique(np.packbits(samples[:, paper, :], axis=1), axis=0, return_counts=True)
-        values.append((counts * (counts - 1)).sum() / (numSamples * (numSamples - 1)))
-    return float(np.mean(values))
+          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "seconds"])
 
 
 def runDataset(args, index, name, writer):
@@ -60,7 +49,6 @@ def runDataset(args, index, name, writer):
     default = runPm("PLRA", reported, ellp, ellr, 1.0)
     defaultQuality = float((reported * default).sum())
     scale = defaultQuality / default.sum()  # mean reported similarity of Default's assigned pairs
-    majority = ellp // 2 + 1
 
     def attacked(paper, reviewers):
         s = reported.copy()
@@ -76,17 +64,18 @@ def runDataset(args, index, name, writer):
         masses, hits, majorities = [], [], []
         for paper, reviewers in group:
             y, _ = solve(family, param, attacked(paper, reviewers), instance, args, scale, conflicts)
-            counts = BvnSampler(y, ellr, maxprob).sampleMany(args.groupSamples)[:, paper, reviewers].sum(axis=1)
+            hit, majority = groupHitProbabilities(BvnSampler(y, ellr, maxprob).sampleMany(args.groupSamples),
+                                                  paper, reviewers, ellp)
             masses.append(y[paper, reviewers].sum())
-            hits.append(np.mean(counts >= 1))
-            majorities.append(np.mean(counts >= majority))
+            hits.append(hit)
+            majorities.append(majority)
         relativeQuality = float((reported * x).sum()) / defaultQuality
         row = {"dataset": name, "instance": index, "seed": args.seed, "family": family, "param": param,
                "maxprob": maxprob, "reportedQuality": relativeQuality, "trueQuality": relativeQuality,
                **pmCorrelates(x, ellp, ellr),
                "manipulationGain": float(np.mean(gains)), "groupMass": float(np.mean(masses)),
                "groupHitProb": float(np.mean(hits)), "groupMajorityProb": float(np.mean(majorities)),
-               "reviewerSetCollision": collision(BvnSampler(x, ellr, maxprob).sampleMany(args.samples)),
+               "reviewerSetCollision": reviewerSetCollision(BvnSampler(x, ellr, maxprob).sampleMany(args.samples)),
                "conflictMass": float(x[conflicts].sum()), "seconds": seconds}
         writer.writerow({k: row[k] for k in FIELDS})
     print(f"{name}: {len(configs(args))} configs done", flush=True)
@@ -97,13 +86,7 @@ def parseArgs(argv=None):
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-real")
     parser.add_argument("--datasets", nargs="+", default=["preflib1", "preflib2", "preflib3"], choices=REAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--maxprob", type=float, default=1.0,
-                        help="cap for PM and the explicit programs (PLRA sweeps its own caps)")
-    parser.add_argument("--plra-maxprobs", dest="plraMaxprobs", type=float, nargs="+",
-                        default=[0.3, 0.4, 0.5, 0.6, 0.7, 0.85, 1.0])
-    parser.add_argument("--betas", type=float, nargs="+", default=[0.1, 0.25, 0.5, 0.75, 1.0, 1.5])
-    parser.add_argument("--alphas", type=float, nargs="+", default=[0.5, 1.0, 2.0, 3.0, 5.0])
-    parser.add_argument("--correlates", nargs="+", default=list(CORRELATES), choices=CORRELATES)
+    addFamilyArguments(parser)
     parser.add_argument("--samples", type=int, default=200, help="BvN draws for reviewer-set predictability")
     parser.add_argument("--trials", type=int, default=5, help="single-reviewer manipulation trials")
     parser.add_argument("--group-trials", dest="groupTrials", type=int, default=5)
@@ -121,8 +104,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "frontier.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

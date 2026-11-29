@@ -1,14 +1,9 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from perturbation import solvePmq  # noqa: E402
-from randomPerturbation import frontierAt, row  # noqa: E402
-
-from pmBridge import runPm  # noqa: E402  (experiments/rq1, on sys.path via randomPerturbation)
+from perturbation import solvePmq
+from pmBridge import runPm
+from randomPerturbation import frontierAt, row
 
 
 @pytest.mark.parametrize("beta", [0.1, 0.5, 1.0])

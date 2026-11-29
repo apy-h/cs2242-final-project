@@ -59,12 +59,3 @@ def testInterpolateOnlyInsideTheFrontier():
     assert interpolate(points, 0.85) == pytest.approx(0.5)
     assert np.isnan(interpolate(points, 0.95))
 
-
-def testRealFrontierCollision():
-    from realFrontier import collision
-    same = np.zeros((4, 2, 3), dtype=bool)
-    same[:, :, 0] = True
-    assert collision(same) == pytest.approx(1.0)
-    different = np.zeros((2, 1, 3), dtype=bool)
-    different[0, 0, 0] = different[1, 0, 1] = True
-    assert collision(different) == pytest.approx(0.0)

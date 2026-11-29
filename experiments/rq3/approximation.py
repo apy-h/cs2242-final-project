@@ -13,7 +13,6 @@ Usage (repo root): .venv/bin/python experiments/rq3/approximation.py [--datasets
 
 import argparse
 import csv
-import json
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +21,7 @@ import rq3Paths  # noqa: F401
 from benchInstance import loadPmDataset
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
+from reporting import writeConfig
 from syntheticInstance import generateInstance
 
 FIELDS = ["dataset", "numPapers", "numReviewers", "correlate", "lambdaScale", "lam", "method", "status", "seconds",
@@ -55,8 +55,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "approximation.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()

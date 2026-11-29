@@ -23,7 +23,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
-PM_FAMILY = ("PLRA", "PMQ", "PME")
+import rq1Paths  # noqa: E402,F401
+from pmBridge import PM_ALGORITHMS  # noqa: E402
 
 CORRELATES = [("avgMaxProb", "AvgMaxProb"), ("supportSize", "Support size"), ("entropy", "Entropy"),
               ("l2Norm", "L2 norm")]
@@ -41,7 +42,7 @@ def loadGroups(runDir, groupKey):
     groups = {}
     with open(Path(runDir) / "assignments.csv") as handle:
         for row in csv.DictReader(handle):
-            if row["algorithm"] in PM_FAMILY:
+            if row["algorithm"] in PM_ALGORITHMS:
                 groups.setdefault(row[groupKey], []).append(row)
     return groups
 

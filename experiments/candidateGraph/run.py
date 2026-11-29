@@ -26,26 +26,25 @@ Usage (repo root):
 
 import argparse
 import csv
-import json
 import math
-import sys
 import time
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
+import cgPaths  # noqa: F401
+from benchInstance import attachMetadata, loadPmDataset
+from benchMetrics import coauthorPairArray
+from bvnSampler import BvnSampler
+from candidateGraph import runPipeline
+from methods import runDefault, runPlra, runPmq, runRamp
+from reporting import fmt, table, writeConfig
+from rules import RULES, ruleViolations
+from similarityModels import SIMILARITY_MODELS, generateBenchInstance
+from stageA import OBJECTIVES, autoC, autoRho, solveStageA
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import cgPaths  # noqa: E402,F401
-from benchInstance import attachMetadata, loadPmDataset  # noqa: E402
-from bvnSampler import BvnSampler  # noqa: E402
-from candidateGraph import runPipeline  # noqa: E402
-from methods import MethodResult, feasibleSimilarity, runDefault, runPmq, runRamp  # noqa: E402
-from pmBridge import runPm  # noqa: E402
-from rules import RULES, ruleViolations  # noqa: E402
-from similarityModels import SIMILARITY_MODELS, generateBenchInstance  # noqa: E402
-from stageA import OBJECTIVES, autoC, autoRho, solveStageA  # noqa: E402
 
 FIELDS = (["instance", "similarityModel", "objective", "pipeline", "Q0", "c", "q", "rho", "runs",
            "stageASeconds", "expectedQuality", "meanQuality", "minQuality", "X2", "Xco",
@@ -67,7 +66,7 @@ def pairMasses(instance, x):
     toAuthorsOf = x @ authorship.T                         # [p2, p1] = sum_{r1 wrote p1} x[p2, r1]
     np.fill_diagonal(toAuthorsOf, 0.0)
     x2 = 0.5 * float((toAuthorsOf * toAuthorsOf.T).sum())  # each unordered pattern counted twice
-    pairs = np.array(instance.coauthorPairs, dtype=int).reshape(-1, 2)
+    pairs = coauthorPairArray(instance)
     xco = float((x[:, pairs[:, 0]] * x[:, pairs[:, 1]]).sum())
     return x2, xco
 
@@ -81,14 +80,11 @@ def instances(args):
         yield attachMetadata(loadPmDataset(name), seed=args.seed, numRegions=args.regions)
 
 
-def statusQuo(instance, objective, q0):
-    if objective == "PLRA":
-        start = time.time()
-        x = runPm("PLRA", feasibleSimilarity(instance), instance.ellp, instance.ellr, q0)
-        return MethodResult("PLRA", q0, x, time.time() - start)
+def statusQuo(instance, objective, q0, beta):
+    """The unmodified method at cap Q0 (RQ2's runners; PM with the same beta as Stage A)."""
     if objective == "PM":
-        return runPmq(instance, q0)
-    return runRamp(instance, q0)
+        return runPmq(instance, q0, beta=beta)
+    return {"PLRA": runPlra, "RAMP": runRamp}[objective](instance, q0)
 
 
 def runInstance(args, instance, writer):
@@ -137,7 +133,7 @@ def runInstance(args, instance, writer):
               f"violations {sum(violations.values())}, graphs/run {graphs.mean():.2f}", flush=True)
 
         # Status quo: the unmodified method at cap Q0, then BvN draws.
-        result = statusQuo(instance, objective, args.Q0)
+        result = statusQuo(instance, objective, args.Q0, args.beta)
         sampler = BvnSampler(result.x, instance.ellr, args.Q0, region=instance.region,
                              coauthorPairs=instance.coauthorPairs, optimizeSampling=objective == "RAMP")
         qualities, violations = [], defaultdict(int)
@@ -158,25 +154,13 @@ def runInstance(args, instance, writer):
               f"violations/draw {sum(violations.values()) / args.bvnDraws:.1f}", flush=True)
 
 
-def fmt(value):
-    if value in ("", None):
-        return "–"
-    value = float(value)
-    return "–" if not np.isfinite(value) else f"{value:.3g}"
-
-
-def table(header, body):
-    return "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-                     + ["| " + " | ".join(map(str, cells)) + " |" for cells in body])
-
-
 def buildReport(runDir):
     with open(runDir / "summary.csv") as handle:
         rows = list(csv.DictReader(handle))
-    group = lambda r: r["instance"] if not r["instance"].startswith("synthetic") else f"synthetic {r['similarityModel']}"  # noqa: E731
     groups = defaultdict(list)
     for row in rows:
-        groups[group(row), row["objective"], row["pipeline"]].append(row)
+        dataset = f"synthetic {row['similarityModel']}" if row["instance"].startswith("synthetic") else row["instance"]
+        groups[dataset, row["objective"], row["pipeline"]].append(row)
 
     def mean(key, subset):
         values = [float(r[key]) for r in subset if r[key] not in ("", None)]
@@ -256,8 +240,7 @@ def parseArgs(argv=None):
 def main(argv=None):
     args = parseArgs(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     with open(args.out / "summary.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, restval="")
         writer.writeheader()

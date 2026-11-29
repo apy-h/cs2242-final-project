@@ -3,3 +3,4 @@ from pathlib import Path
 
 # The rq1 modules import each other by bare name, as when sweep.py runs as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import rq1Paths  # noqa: E402,F401

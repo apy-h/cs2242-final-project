@@ -21,7 +21,8 @@ All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). The four randomized 
 Q ∈ {0.5, 0.9} by default.
 - PLRA uses PM's copy of the PLRA LP (as in RQ1), not `PLRA/`'s CLI scripts. It is the same LP.
 - PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the real data (RQ1).
-- The CLI names are `PLRA`, `PM` (= PM-Q) and `PME` (= PM-E).
+- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...). Runs made before PM-E was added
+  (`results/main`, `results/preflib-hotcrp`) call PM-Q `PM`; `report.py` reads both.
 
 ## Data
 
@@ -177,7 +178,7 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2/requirements-mi
 
 .venv/bin/python experiments/rq2/benchmark.py --quick                                # ~10 s
 .venv/bin/python experiments/rq2/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2/results/all7   # full run, all 7 methods (~25 min)
-.venv/bin/python experiments/rq2/report.py experiments/rq2/results/main              # writes report.md
+.venv/bin/python experiments/rq2/report.py experiments/rq2/results/all7              # writes report.md
 cd experiments/rq2 && ../../.venv/bin/python -m pytest -q                            # tests
 ```
 
