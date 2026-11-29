@@ -1,5 +1,5 @@
 """
-The method families RQ3(a)'s synthetic and empirical frontiers sweep, and how each configuration is solved:
+The method families RQ3(a)'s frontier (frontier.py, every kind of data) sweeps, and how each configuration is solved:
 PLRA over the cap Q, PM-Q over beta, PM-E over alpha (PM/python), and the explicit-correlate programs over
 lambda (explicitCorrelates.py).
 """
@@ -38,7 +38,7 @@ def solve(family, param, similarity, instance, args, scale, conflicts):
 
 
 def addFamilyArguments(parser):
-    """The family grids `configs` sweeps (both frontiers)."""
+    """The family grids `configs` sweeps."""
     parser.add_argument("--maxprob", type=float, default=1.0,
                         help="cap for PM and the explicit programs (PLRA sweeps its own caps)")
     parser.add_argument("--plra-maxprobs", dest="plraMaxprobs", type=float, nargs="+",

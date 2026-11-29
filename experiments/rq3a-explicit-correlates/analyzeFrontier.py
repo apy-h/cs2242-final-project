@@ -1,35 +1,56 @@
 """
-RQ3(a) frontier analysis: read <run>/frontier.csv from frontierSynthetic.py and write <run>/report.md.
+RQ3(a) frontier analysis: read <run>/frontier.csv from frontier.py (one kind of data) and write <run>/report.md.
 
 Families trade quality for randomness differently, so they are compared at MATCHED TRUE QUALITY:
 within each instance, each family's points are sorted by trueQuality and every metric is linearly
 interpolated at target quality levels (only inside the family's own quality range). The values are
-then averaged over instances. A family that never reaches a target level gets "–".
+then averaged over the instances of a dataset (adversarial; each benchmark observation model; each
+empirical dataset, which is one instance). A family that never reaches a target level gets "–".
 
+Per dataset, in the shared order (figureStyle.orderData):
 1. Each metric at each target quality, per family.
 2. Per target and desideratum: which family is best, and whether the best explicit program beats
    the best PM variant (PM-Q / PM-E).
+Only the desiderata the run recorded are shown (the ring desiderata exist on adversarial instances only).
+Runs made before frontier.py had --data (frontierSynthetic.py, frontierEmpirical.py) are read too.
 
-Runs from frontierEmpirical.py (empirical datasets, with a "dataset" column) are scored on RQ1's ATTACK_DESIDERATA
-and reported per dataset, since datasets are not interchangeable instances.
-
-Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
+Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-<kind>
 """
 
-import sys
+import argparse
+import json
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from evaluation import ATTACK_DESIDERATA, CORRELATES, RING_DESIDERATA
+from evaluation import ALL_DESIDERATA, CORRELATES
 from figureStyle import orderData
 from reporting import directions, fmtCi, loadRows, meanCi, table
 
 TARGETS = (0.85, 0.90, 0.95)
-TEXT_FIELDS = ("family", "dataset")
+TEXT_FIELDS = ("instance", "kind", "similarityModel", "family", "dataset")
 FAMILY_ORDER = ["PLRA", "PMQ", "PME", "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support"]
+
+
+def runKind(config):
+    """The run's kind of data; runs made before frontier.py had --data were adversarial or empirical."""
+    return config.get("data") or ("empirical" if "datasets" in config else "adversarial")
+
+
+def datasetOf(row, kind):
+    """The dataset a row belongs to in the shared order: adversarial, benchmark <model>, or the dataset."""
+    if kind == "adversarial":
+        return "adversarial"
+    if kind == "benchmark":
+        return f"benchmark {row['similarityModel']}"
+    return row.get("dataset") or row["instance"]
+
+
+def recordedDesiderata(rows):
+    """The desiderata the run has a value for (ring desiderata: adversarial instances only)."""
+    return {k: v for k, v in ALL_DESIDERATA.items() if any(np.isfinite(r.get(k, np.nan)) for r in rows)}
 
 
 def metricsFor(desiderata):
@@ -70,14 +91,20 @@ def matchedValues(rows, metrics):
 
 
 def buildReport(runDir):
+    runDir = Path(runDir)
     rows = loadRows(runDir / "frontier.csv", TEXT_FIELDS)
-    if "dataset" not in rows[0]:
-        return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", RING_DESIDERATA, "##")
-    sections = [f"# RQ3(a) frontier report on empirical data: {runDir.name}",
-                "trueQuality = quality on the real scores, relative to Default."]
-    for dataset in orderData(r["dataset"] for r in rows):
-        sections.append(reportSections([r for r in rows if r["dataset"] == dataset], f"## {dataset}",
-                                       ATTACK_DESIDERATA, "###"))
+    config = json.loads((runDir / "config.json").read_text())
+    kind = runKind(config)
+    desiderata = recordedDesiderata(rows)
+    datasets = orderData(datasetOf(r, kind) for r in rows)  # a dataset whose run did not finish is absent
+    numInstances = len({r["instance"] for r in rows}) if kind != "empirical" else len(datasets)
+    names = "" if datasets == [kind] else f" ({', '.join(datasets)})"
+    sections = [f"# RQ3(a) frontier report: {runDir.name}",
+                f"{numInstances} {kind} instances{names}. trueQuality is relative to the best achievable "
+                "true quality (on empirical data, the observed scores are the true ones)."]
+    for dataset in datasets:
+        sections.append(reportSections([r for r in rows if datasetOf(r, kind) == dataset], f"## {dataset}",
+                                       desiderata, "###"))
     return "\n\n".join(sections) + "\n"
 
 
@@ -115,10 +142,11 @@ def reportSections(rows, title, desiderata, level):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "frontier-synthetic"
-    report = buildReport(runDir)
-    (runDir / "report.md").write_text(report)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("runDir", type=Path, help="a frontier.py output directory, e.g. results/frontier-adversarial")
+    args = parser.parse_args(argv)
+    report = buildReport(args.runDir)
+    (args.runDir / "report.md").write_text(report)
     print(report)
 
 

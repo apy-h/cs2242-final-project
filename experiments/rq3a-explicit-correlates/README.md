@@ -5,7 +5,7 @@
 correlate *directly* do better? Can it be done fast, using RAMP's piecewise linearization or PM's
 network-flow approximation?
 
-## The new algorithms (`explicitCorrelates.py`)
+## The new algorithms (`lib/explicitCorrelates.py`)
 
 ```
 maximize  Σ s·x  +  λ·G(x)
@@ -25,7 +25,7 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
   on RAMP's own grid (`RAMP/common/model.py _pwl_grid`, step 0.1), as `RAMP/ramp/algorithm.py` does.
 - **PM network flow** (`method="flow"`, `cpp/correlateFlow.cpp`): PM's successive-longest-path max-cost
   flow (`PM/cpp/lib/PerturbedMaximization.hpp`, MIT), with x in units of 1/w (w = 10). PM's solver
-  only handles Σ s·f(x), with gain = factor × similarity. Our G is unweighted, as PM's metrics are, so
+  only handles Σ s·f(x), with gain = factor × similarity. G here is unweighted, as PM's metrics are, so
   the copy makes two changes:
   1. each unit's gain is additive: s/w + λ·ΔG;
   2. each edge gets a unit capacity, for conflicts and the cap Q.
@@ -37,23 +37,59 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
 
 ## Experiments
 
-1. **Frontier (`frontierSynthetic.py` → `analyzeFrontier.py`)**: does it beat PM?
-   - Data: adversarial instances (collusion rings, manipulation trials).
-   - Sweeps:
-     - PLRA over the cap Q;
-     - PM-Q over β and PM-E over α (PM's code, unmodified);
-     - each explicit correlate over λ = λ̃ × (mean similarity of Default's assigned pairs).
-   - Each family traces a quality-vs-randomness frontier.
-   - Families are compared **at matched true quality** (0.85, 0.90, 0.95), by interpolating along each
-     frontier, on RQ1's ground-truth desiderata.
-2. **Approximation (`approximation.py`)**: is it fast and accurate? On synthetic, AAMAS 2015 and ICLR
-   2018, compare exact vs RAMP linearization vs network flow on runtime and objective gap.
+Both studies take their instances from the canonical suite every experiment uses
+(`shared/instances.suite`):
+- **adversarial**: seeds 0–9, 100 papers × 60 reviewers, with planted collusion rings;
+- **benchmark**: text, bids and mixed observation models × seeds 0–2, 200 × 120;
+- **empirical**: the six datasets (PrefLib 1–3, AAMAS 2016, AAMAS 2015, ICLR 2018).
+
+Every instance carries the same synthetic metadata (regions, seniority, authors); ICLR keeps its real
+conflicts as authorship.
+
+### 1. The frontier study (`frontier.py --data <kind>` → `analyzeFrontier.py`, `frontierFigure.py`): does it beat PM?
+
+- **Data**: one kind per run, into `results/frontier-<kind>`: adversarial, benchmark or empirical
+  (`--datasets` narrows the empirical ones). ICLR 2018 (`--heavy-datasets`) runs 3 single and 3 group
+  manipulation trials instead of 5.
+- **Sweeps** (`lib/families.py`):
+  - PLRA over the cap Q;
+  - PM-Q over β and PM-E over α (PM's code, unmodified);
+  - each explicit correlate over λ = λ̃ × (mean similarity of Default's assigned pairs).
+
+  Each family traces a quality-vs-randomness frontier.
+- **Desiderata**: the same on every kind, computed as in RQ1's `sweep.py` (`shared/evaluation.py`): true
+  quality, an honest reviewer's manipulation gain, coordinated attacks by a 3-reviewer group on one target
+  paper (groupMass, groupHitProb, groupMajorityProb), reviewer-set collision, region diversity and senior
+  coverage; adversarial instances also get the ring desiderata (colluderMass, ringHitProb,
+  ringMajorityProb). Manipulation trials never use conflicted pairs or ring members.
+- **Comparison**: families are compared **at matched true quality** (0.85, 0.90, 0.95), by interpolating
+  along each frontier. `analyzeFrontier.py` reports each dataset separately (adversarial, each benchmark
+  observation model, each empirical dataset), in the shared data order, with only the desiderata the run
+  recorded.
+- **Figure**: `frontierFigure.py` draws one row of panels per kind whose run exists (manipulation gain,
+  and colluders per ring paper on adversarial or group members on the target paper elsewhere) into
+  `results/figures/rq3Frontier.png`; `--data` restricts the kinds.
+
+### 2. The approximation study (`approximation.py`): is it fast and accurate?
+
+- **Data**: every kind by default (`--data` picks kinds, `--seeds N` keeps the first N seeds of each
+  synthetic kind, `--datasets` narrows the empirical ones), into `results/approximation`.
+- **Comparison**: for each correlate and λ̃ ∈ {0.1, 0.5}, exact vs RAMP linearization vs network flow on
+  runtime, objective gap to the best solution found, and the largest entrywise difference from the exact
+  solution.
 
 ## Results
 
-### Frontier (10 RQ1 instances, 100 × 60, compared at equal true quality)
+> These results predate the canonical suite. The frontier ran on the adversarial instances (single-reviewer
+> trials only, no coordinated attacks) and on PrefLib 1–3 (without region and seniority measures); the
+> approximation study ran on one adversarial instance (`dataset` = `synthetic` in its CSV), AAMAS 2015,
+> ICLR 2018 and PrefLib 1–3, in three folders (`results/approx-small`, `approx-iclr`, `approx-preflib`).
+> They will be updated after the rerun in `TODO.md`. The committed reports were regenerated with the
+> current analyzer; only their order and labels changed.
 
-Full tables: `results/frontier-synthetic/report.md`.
+### Frontier on adversarial instances (10 instances, 100 × 60, compared at equal true quality)
+
+Full tables: `results/frontier-adversarial/report.md`.
 
 | At true quality 0.90 | AvgMaxProb | colluders per ring paper | P(ring hits its paper) | manipulation gain |
 |---|---|---|---|---|
@@ -85,7 +121,43 @@ Full tables: `results/frontier-synthetic/report.md`.
 For entropy and support size it backfires, and for L2 it adds nothing. At high quality, a simple
 cap remains hard to beat on collusion.
 
-### Approximation: speed and accuracy (`results/approx-small`, `results/approx-iclr`)
+### Frontier on empirical data: PrefLib 1–3 (`results/frontier-empirical`)
+
+The three PrefLib bid datasets have no planted rings, so every assignment was scored on:
+- single-reviewer manipulation gain;
+- a 3-reviewer group raising its bids on one paper: P(≥ 1 of them lands on it), from 100 BvN draws;
+- reviewer-set predictability.
+
+Each dataset is reported separately.
+
+| At quality 0.90 | manipulation gain (P1 / P2 / P3) | P(group lands) (P1 / P2 / P3) | reviewer-set collision (P1 / P2 / P3) |
+|---|---|---|---|
+| PLRA (cap Q) | 0.66 / 0.47 / **0.49** | 0.99 / 0.97 / 0.89 | 0.15 / 0.12 / 0.12 |
+| PM-Q | 0.59 / 0.50 / 0.53 | 0.95 / 0.94 / 0.82 | **0.05** / **0.07** / **0.05** |
+| PM-E | 0.61 / 0.50 / 0.52 | **0.95** / 0.93 / 0.82 | 0.06 / 0.08 / 0.06 |
+| explicit AvgMaxProb | **0.59** / **0.41** / 0.59 | 0.99 / 0.96 / 0.84 | 0.26 / 0.15 / 0.17 |
+| explicit L2 | 0.62 / 0.51 / 0.55 | 0.95 / 0.95 / 0.84 | 0.05 / 0.07 / 0.06 |
+| explicit entropy | – / 0.53 / 0.54 | – / **0.91** / **0.80** | – / 0.09 / 0.08 |
+| explicit support | – / – / – | – / – / – | – / – / – |
+
+'–' means the family's sweep never reaches quality 0.90 on that dataset.
+
+1. **On empirical bids no family dominates, and the gaps are small.** At matched quality, the chance that
+   a 3-reviewer group lands its paper varies by 0.04–0.10 across families.
+2. **Explicit AvgMaxProb is the best against single-reviewer manipulation on PrefLib 1–2** (P2: 0.41 vs
+   PM-Q's 0.50), as on the adversarial instances. It pays for it by being the most predictable: the same
+   reviewer set repeats 2–5× more often than under PM. It does not help on PrefLib 3, where plain PLRA is
+   best.
+3. **Explicit entropy and support mostly cannot even reach 90% quality.** Where they can, they are no
+   better than PM, except at the edges (e.g. explicit support at 0.95 on PrefLib 3). Their adversarial
+   backfire is about collusion rings, which the empirical data does not have.
+4. **Explicit L2 ≈ PM-Q,** as on the adversarial instances.
+
+**On empirical data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
+The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
+reviewer sets.
+
+### Approximation: speed and accuracy (`results/approx-small`, `results/approx-iclr`, `results/approx-preflib`)
 
 - **RAMP's linearization and PM's network flow reach exactly the same objective in every case.**
   Both solve the same problem discretized at 0.1 (RAMP's grid step = PM's w = 10), so only their
@@ -105,48 +177,10 @@ cap remains hard to beat on collusion.
   On ICLR all three methods again reach the same objective (L2 gap to exact: 0.03%). RAMP's
   linearization is 10–20× faster than PM's network flow, and every correlate solves in under 75 s.
   Peak memory was 5.4 GB.
-
-### Frontier on empirical data: PrefLib 1–3 (`frontierEmpirical.py`, `results/frontier-empirical`)
-
-The same sweep runs on the three PrefLib bid datasets. They have no planted rings, so every assignment is
-scored on RQ1's empirical-data desiderata:
-- single-reviewer manipulation gain;
-- a 3-reviewer group raising its bids on one paper: P(≥ 1 of them lands on it), from 100 BvN draws;
-- reviewer-set predictability.
-
-Each dataset is reported separately.
-
-| At quality 0.90 | manipulation gain (P1 / P2 / P3) | P(group lands) (P1 / P2 / P3) | reviewer-set collision (P1 / P2 / P3) |
-|---|---|---|---|
-| PLRA (cap Q) | 0.66 / 0.47 / **0.49** | 0.99 / 0.97 / 0.89 | 0.15 / 0.12 / 0.12 |
-| PM-Q | 0.59 / 0.50 / 0.53 | 0.95 / 0.94 / 0.82 | **0.05** / **0.07** / **0.05** |
-| PM-E | 0.61 / 0.50 / 0.52 | **0.95** / 0.93 / 0.82 | 0.06 / 0.08 / 0.06 |
-| explicit AvgMaxProb | **0.59** / **0.41** / 0.59 | 0.99 / 0.96 / 0.84 | 0.26 / 0.15 / 0.17 |
-| explicit L2 | 0.62 / 0.51 / 0.55 | 0.95 / 0.95 / 0.84 | 0.05 / 0.07 / 0.06 |
-| explicit entropy | – / 0.53 / 0.54 | – / **0.91** / **0.80** | – / 0.09 / 0.08 |
-| explicit support | – / – / – | – / – / – | – / – / – |
-
-'–' means the family's sweep never reaches quality 0.90 on that dataset.
-
-1. **On real bids no family dominates, and the gaps are small.** At matched quality, the chance that a
-   3-reviewer group lands its paper varies by 0.04–0.10 across families.
-2. **Explicit AvgMaxProb is the best against single-reviewer manipulation on PrefLib 1–2** (P2: 0.41 vs
-   PM-Q's 0.50), as on synthetic data. It pays for it by being the most predictable: the same reviewer
-   set repeats 2–5× more often than under PM. It does not help on PrefLib 3, where plain PLRA is best.
-3. **Explicit entropy and support mostly cannot even reach 90% quality.** Where they can, they are no
-   better than PM, except at the edges (e.g. explicit support at 0.95 on PrefLib 3). Their synthetic
-   backfire is about collusion rings, which the empirical data does not have.
-4. **Explicit L2 ≈ PM-Q,** as on synthetic data.
-
-**On empirical data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
-The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
-reviewer sets.
-
-**Approximation on PrefLib (`results/approx-preflib`).** The conclusions match AAMAS and ICLR:
-- RAMP's linearization and PM's flow reach the same objective in every case.
-- The 0.1 grid is exact for support and within 1.3% for L2. It is off by up to 29% for entropy (PrefLib 3,
-  λ̃ = 0.5).
-- Every solve takes under 1 s. The linearization is 2–3× faster than the flow.
+- **PrefLib 1–3** (`results/approx-preflib`): the conclusions match AAMAS and ICLR. The linearization and
+  the flow reach the same objective in every case; the 0.1 grid is exact for support, within 1.3% for L2
+  and off by up to 29% for entropy (PrefLib 3, λ̃ = 0.5). Every solve takes under 1 s, and the
+  linearization is 2–3× faster than the flow.
 
 ## Running
 
@@ -154,13 +188,18 @@ From the repo root. Needs Gurobi, `make -C RAMP/common` (sampler) and `make -C e
 
 ```bash
 make -C experiments/rq3a-explicit-correlates
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --quick                               # ~10 s
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --out experiments/rq3a-explicit-correlates/results/frontier-synthetic
-.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigureSynthetic.py                                 # paper figure: results/figures/rq3Frontier.png
-.venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets synthetic aamas2015
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierEmpirical.py --out experiments/rq3a-explicit-correlates/results/frontier-empirical   # PrefLib 1-3
-.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-empirical
-.venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets preflib1 preflib2 preflib3 --out experiments/rq3a-explicit-correlates/results/approx-preflib
+
+# The frontier study: one kind per run, into results/frontier-<kind>
+.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data adversarial --quick   # -> results/frontier-adversarial-quick
+.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data adversarial
+.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data benchmark
+.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data empirical             # --datasets to narrow
+.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-adversarial
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                          # results/figures/rq3Frontier.png
+
+# The approximation study: every kind, into results/approximation
+.venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --skip iclr2018:entropy:exact
+.venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --data adversarial --seeds 1   # one instance
+
 cd experiments/rq3a-explicit-correlates && ../../.venv/bin/python -m pytest -q
 ```
