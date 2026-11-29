@@ -20,7 +20,7 @@ from methods import METHODS, RANDOMIZED
 from reporting import directions, fmt, loadRows, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
-LEGACY_NAMES = {"PM": "PM-Q"}  # runs before PM-E was added (results/main, preflib-hotcrp, quick)
+LEGACY_NAMES = {"PM": "PM-Q"}  # runs made before PM-E was added (results/quick)
 
 
 def groupKey(row):

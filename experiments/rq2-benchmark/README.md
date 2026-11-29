@@ -21,8 +21,8 @@ All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). The four randomized 
 Q ∈ {0.5, 0.9} by default.
 - PLRA uses PM's copy of the PLRA LP (as in RQ1), not `PLRA/`'s CLI scripts. It is the same LP.
 - PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the real data (RQ1).
-- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...). Runs made before PM-E was added
-  (`results/main`, `results/preflib-hotcrp`) call PM-Q `PM`; `report.py` reads both.
+- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...). The `--quick` smoke run in
+  `results/quick` predates PM-E and calls PM-Q `PM`; `report.py` reads both.
 
 ## Data
 
@@ -109,11 +109,10 @@ The full tables are in `results/all7/report.md`. That run covers:
 - AAMAS 2015, ICLR 2018 and PrefLib 1–3;
 - the three synthetic models.
 
-The command is under Running. The earlier `results/main` and `results/preflib-hotcrp` runs had fewer
-methods and datasets; their ICLR rows predate ICLR's real conflicts and are stale. Rerunning gives the same
-numbers on every other dataset, except that a few synthetic-bids rows move by about 1% of true quality:
-coarse bids leave ties between assignments of equal reported quality, and Gurobi can break them
-differently. Coverage is 1 and conflicts are ~0 for every method everywhere.
+The command is under Running. Rerunning it reproduces these numbers, except that a few synthetic-bids
+rows can move by about 1% of true quality: coarse bids leave ties between assignments of equal reported
+quality, and Gurobi can break them differently. Coverage is 1 and conflicts are ~0 for every method
+everywhere.
 
 | True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | synth bids | synth mixed | synth text |
 |---|---|---|---|---|---|---|---|---|

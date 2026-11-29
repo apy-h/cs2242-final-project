@@ -139,7 +139,7 @@ def testDrawMetricsCountCoauthorsAndTwoCycles():
 
 
 def testReportReadsLegacyMethodNames(tmp_path):
-    # Older runs (results/main, preflib-hotcrp) called PM-Q "PM".
+    # Runs made before PM-E was added (results/quick) call PM-Q "PM".
     header = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method",
               "maxprob", "seconds", "draws"] + list(METRICS)
     rows = [["a", "real", "bids", 0, 2, 2, method, maxprob, 1, 1] + [1] * len(METRICS)
