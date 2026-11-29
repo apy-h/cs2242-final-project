@@ -134,3 +134,12 @@ def testSyntheticGeneratorsShareOneInstanceClass():
     assert adversarial.ringPapers() and not benchmark.ringPapers()
     # The metadata layer adds synthetic authors but keeps every ring paper's single ring author.
     assert all(adversarial.authors[p] == [a] for p, a in adversarial.ringPaperAuthors)
+
+
+def testQuickSuiteNeverLoadsLargeEmpiricalDatasets():
+    """A quick run uses at most PrefLib 1-2, even when only ICLR is requested."""
+    from instances import QUICK_DATASETS, suite
+
+    assert [i.name for i in suite("empirical", quick=True)] == list(QUICK_DATASETS)
+    assert list(suite("empirical", quick=True, datasets=("iclr2018",))) == []
+    assert [i.name for i in suite("empirical", quick=True, datasets=("preflib2", "iclr2018"))] == ["preflib2"]

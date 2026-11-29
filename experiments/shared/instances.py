@@ -33,6 +33,7 @@ BENCHMARK_OBSERVATIONS = ("text", "bids", "mixed")
 SUITE_SIZE = {"adversarial": (100, 60), "benchmark": (200, 120)}   # (papers, reviewers)
 SUITE_SEEDS = {"adversarial": 10, "benchmark": 3}
 QUICK_SIZE, QUICK_SEEDS = (40, 24), 1
+QUICK_DATASETS = ("preflib1", "preflib2")  # the small empirical datasets a quick run may use
 
 
 @dataclass
@@ -298,12 +299,13 @@ def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, da
     - adversarial: seeds 0..9, 100 papers x 60 reviewers;
     - benchmark: every observation (text, bids, mixed) x seeds 0..2, 200 x 120;
     - empirical: the six datasets, smallest first.
-    quick: one small (40 x 24) seed per synthetic setting, or PrefLib 1-2. seeds / observations /
+    quick: one small (40 x 24) seed per synthetic setting; of the empirical datasets only PrefLib 1-2
+    (QUICK_DATASETS), so a quick run never loads a large dataset such as ICLR. seeds / observations /
     datasets narrow the set (an experiment that needs, e.g., continuous scores passes observations).
     """
     if kind == "empirical":
         names = [d for d in EMPIRICAL_DATASETS if d in datasets]
-        for name in names[:2] if quick else names:
+        for name in (n for n in names if n in QUICK_DATASETS) if quick else names:
             yield empiricalInstance(name)
         return
     if kind not in SUITE_SIZE:

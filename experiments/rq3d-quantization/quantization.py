@@ -187,9 +187,9 @@ def buildReport(runDir):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
-    parser.add_argument("--data", nargs="+", choices=KINDS,
-                        help="instance kinds (continuous-score instances only); default: all, or adversarial and "
-                             "benchmark with --quick")
+    parser.add_argument("--data", nargs="+", default=list(KINDS), choices=KINDS,
+                        help="instance kinds (continuous-score instances only); a quick run has no empirical "
+                             "instance, since ICLR is the only continuous one")
     parser.add_argument("--levels", type=int, nargs="+", default=[2, 3, 4, 8, 16, 32])
     parser.add_argument("--schemes", nargs="+", default=list(SCHEMES), choices=SCHEMES)
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.5, 1.0])
@@ -200,8 +200,6 @@ def parseArgs(argv=None):
     parser.add_argument("--report", type=Path, metavar="RUN_DIR",
                         help="only rebuild <RUN_DIR>/report.md from its quantization.csv")
     args = parser.parse_args(argv)
-    if args.data is None:
-        args.data = ["adversarial", "benchmark"] if args.quick else list(KINDS)
     if args.quick:
         args.levels, args.samples, args.trials = [2, 4, 16], 30, 2
         if args.out == parser.get_default("out"):
