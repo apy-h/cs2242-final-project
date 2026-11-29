@@ -7,7 +7,7 @@ seniority. Used on both the candidate-graph outputs (which should never violate)
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchMetrics import SENIOR, coauthorCoReviews, coauthorPairArray, twoCycles
+from assignmentMetrics import coauthorCoReviews, coauthorPairArray, isSenior, twoCycles
 
 RULES = ("demand", "capacity", "conflict", "region", "seniority", "coauthor", "twoCycle")
 
@@ -22,7 +22,7 @@ def ruleViolations(instance, assignment):
         "capacity": int((assignment.sum(axis=0) > instance.ellr).sum()),
         "conflict": int((assignment & conflicts).sum()),
         "region": int((regionCounts > 1).any(axis=0).sum()),        # papers with 2+ reviewers from one region
-        "seniority": int((~assignment[:, instance.seniority >= SENIOR].any(axis=1)).sum()),  # papers with no senior
-        "coauthor": coauthorCoReviews(assignment, coauthorPairArray(instance)),  # coauthor pairs on a paper
+        "seniority": int((~assignment[:, isSenior(instance.seniority)].any(axis=1)).sum()),  # papers with no senior
+        "coauthor": coauthorCoReviews(assignment, coauthorPairArray(instance.coauthorPairs)),  # coauthor pairs on a paper
         "twoCycle": twoCycles(assignment, conflicts.astype(np.int32)),            # authors reviewing each other
     }

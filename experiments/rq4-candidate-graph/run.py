@@ -36,7 +36,7 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from benchInstance import NUM_REGIONS, realInstance
 from pmDatasets import REAL_DATASETS
-from benchMetrics import coauthorPairArray
+from assignmentMetrics import coauthorPairArray
 from bvnSampler import BvnSampler
 from candidateGraph import runPipeline
 from methods import runDefault, runPlra, runPmq, runRamp
@@ -67,7 +67,7 @@ def pairMasses(instance, x):
     toAuthorsOf = x @ authorship.T                         # [p2, p1] = sum_{r1 wrote p1} x[p2, r1]
     np.fill_diagonal(toAuthorsOf, 0.0)
     x2 = 0.5 * float((toAuthorsOf * toAuthorsOf.T).sum())  # each unordered pattern counted twice
-    pairs = coauthorPairArray(instance)
+    pairs = coauthorPairArray(instance.coauthorPairs)
     xco = float((x[:, pairs[:, 0]] * x[:, pairs[:, 1]]).sum())
     return x2, xco
 

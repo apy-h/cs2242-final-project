@@ -14,12 +14,14 @@ Monte Carlo (from BvN samples, because they depend on the joint distribution, no
 - reviewerSetCollision: P(two independent draws give a paper the same reviewer set); lower means
   the assignment is harder to predict.
 
-manipulationGain is computed in sweep.py, since it re-solves on manipulated input. The helpers
-reviewerSetCollision and groupHitProbabilities are reused on real data (realSweep.py, RQ3's
-realFrontier.py), where coordinated reviewer groups stand in for rings.
+manipulationGain is computed in sweep.py, since it re-solves on manipulated input. The per-assignment
+metrics shared with other experiments (region diversity, senior coverage, reviewer-set collision, group
+hit probabilities) are defined once in experiments/shared/assignmentMetrics.py.
 """
 
 import numpy as np
+
+from assignmentMetrics import groupHitProbabilities, regionDiversity, reviewerSetCollision, seniorCoverage
 
 # +1: higher is better, -1: lower is better.
 DESIDERATA = {
@@ -55,25 +57,6 @@ CORRELATES = {
 DIRECTIONS = {**CORRELATES, **ALL_DESIDERATA}  # every metric's direction, for orienting comparisons
 
 
-def reviewerSetCollision(samples):
-    """
-    Mean over papers of P(two independent draws give the paper the same reviewer set), estimated without
-    replacement from samples: (numSamples x P x R) bool, numSamples >= 2.
-    """
-    numSamples = samples.shape[0]
-    collisions = []
-    for paper in range(samples.shape[1]):
-        _, counts = np.unique(np.packbits(samples[:, paper, :], axis=1), axis=0, return_counts=True)
-        collisions.append((counts * (counts - 1)).sum() / (numSamples * (numSamples - 1)))
-    return float(np.mean(collisions))
-
-
-def groupHitProbabilities(samples, paper, reviewers, ellp):
-    """P(>= 1) and P(a majority of the paper's ellp reviewers) of `reviewers` on `paper`, over samples."""
-    onPaper = samples[:, paper, reviewers].sum(axis=1)
-    return float(np.mean(onPaper >= 1)), float(np.mean(onPaper >= ellp // 2 + 1))
-
-
 def exactDesiderata(instance, x, optimalTrueQuality):
     return {
         "trueQuality": float((instance.trueSimilarity * x).sum() / optimalTrueQuality),
@@ -86,14 +69,10 @@ def sampledDesiderata(instance, samples):
     """samples: (numSamples x P x R) bool array of integral assignments."""
     ringProbabilities = [groupHitProbabilities(samples, paper, colluders, instance.ellp)
                          for paper, colluders in instance.ringPapers()]
-    regionsPresent = np.stack([samples[:, :, instance.region == g].any(axis=2)
-                               for g in range(instance.numRegions)], axis=-1)
-    regionDiversity = regionsPresent.sum(axis=-1) / min(instance.ellp, instance.numRegions)
-    seniorCoverage = samples[:, :, instance.senior].any(axis=2)
     return {
         "ringHitProb": float(np.mean([hit for hit, _ in ringProbabilities])),
         "ringMajorityProb": float(np.mean([majority for _, majority in ringProbabilities])),
-        "regionDiversity": float(regionDiversity.mean()),
-        "seniorCoverage": float(seniorCoverage.mean()),
+        "regionDiversity": regionDiversity(samples, instance.region, instance.ellp),
+        "seniorCoverage": seniorCoverage(samples, instance.seniority),
         "reviewerSetCollision": reviewerSetCollision(samples),
     }

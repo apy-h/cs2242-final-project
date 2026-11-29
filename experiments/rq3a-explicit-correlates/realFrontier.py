@@ -27,7 +27,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
+from assignmentMetrics import groupHitProbabilities, reviewerSetCollision
+from desiderata import CORRELATES, REAL_DESIDERATA
 from frontier import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance

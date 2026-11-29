@@ -26,7 +26,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
+from assignmentMetrics import groupHitProbabilities, reviewerSetCollision
+from desiderata import CORRELATES, REAL_DESIDERATA
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance

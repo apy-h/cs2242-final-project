@@ -27,7 +27,7 @@ class SyntheticInstance:
     trueSimilarity: np.ndarray      # (P x R) similarity outcomes are judged on
     reportedSimilarity: np.ndarray  # (P x R) what the algorithms see
     region: np.ndarray              # (R,) region of each reviewer
-    senior: np.ndarray              # (R,) bool
+    seniority: np.ndarray           # (R,) int level 0..3; senior = level >= assignmentMetrics.SENIOR
     authorOf: np.ndarray            # (P,) reviewer who wrote each paper, -1 if not a reviewer
     rings: list                     # each ring is a list of reviewer indices
     ellp: int                       # reviewers per paper
@@ -67,7 +67,7 @@ class SyntheticInstance:
 
 
 def generateInstance(numPapers=100, numReviewers=60, numTopics=8, numRegions=4, regionAffinity=0.7,
-                     topicConcentration=0.3, seniorFraction=0.3, numRings=5, ringSize=3, inflateTo=1.0,
+                     topicConcentration=0.3, numRings=5, ringSize=3, inflateTo=1.0,
                      noise=0.05, ellp=3, ellr=6, seed=0):
     """Draw one instance. Ring k is built in topic k mod numTopics, from its strongest unused experts."""
     if numPapers * ellp > numReviewers * ellr:
@@ -85,7 +85,8 @@ def generateInstance(numPapers=100, numReviewers=60, numTopics=8, numRegions=4, 
     mainTopic = reviewerTopics.argmax(axis=1)
     region = np.where(rng.random(numReviewers) < regionAffinity, mainTopic % numRegions,
                       rng.integers(numRegions, size=numReviewers))
-    senior = rng.random(numReviewers) < seniorFraction
+    # Uniform over 0..3, as on the benchmark instances (so half the reviewers are senior).
+    seniority = np.floor(4 * rng.random(numReviewers)).astype(int)
 
     reportedSimilarity = np.clip(trueSimilarity + noise * rng.standard_normal(trueSimilarity.shape), 0, 1)
 
@@ -111,7 +112,7 @@ def generateInstance(numPapers=100, numReviewers=60, numTopics=8, numRegions=4, 
             if colluder != author:
                 reportedSimilarity[paper, colluder] = max(reportedSimilarity[paper, colluder], inflateTo)
 
-    return SyntheticInstance(trueSimilarity, reportedSimilarity, region, senior, authorOf, rings,
+    return SyntheticInstance(trueSimilarity, reportedSimilarity, region, seniority, authorOf, rings,
                              ellp, ellr, seed)
 
 

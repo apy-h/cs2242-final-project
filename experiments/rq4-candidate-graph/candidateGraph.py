@@ -19,7 +19,7 @@ import gurobipy as gp
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchMetrics import SENIOR
+from assignmentMetrics import isSenior
 from methods import feasibleSimilarity
 
 EPS = 1e-9
@@ -53,7 +53,7 @@ def pivotalSample(pi, rng):
 
 
 def listAccepted(instance, reviewers):
-    return bool((instance.seniority[reviewers] >= SENIOR).any()
+    return bool(isSenior(instance.seniority[reviewers]).any()
                 and len(np.unique(instance.region[reviewers])) >= instance.ellp)
 
 
@@ -113,7 +113,7 @@ def solveInGraph(instance, lists, timeLimit=120):
             inRegion = [a[p, int(r)] for r in reviewers if instance.region[r] == g]
             if len(inRegion) > 1:
                 model.addConstr(gp.quicksum(inRegion) <= 1)
-        model.addConstr(gp.quicksum(a[p, int(r)] for r in reviewers if instance.seniority[r] >= SENIOR) >= 1)
+        model.addConstr(gp.quicksum(a[p, int(r)] for r in reviewers if isSenior(instance.seniority[r])) >= 1)
         for r in reviewers:
             byReviewer.setdefault(int(r), []).append(a[p, int(r)])
     for r, vars_ in byReviewer.items():

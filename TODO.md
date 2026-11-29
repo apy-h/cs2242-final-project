@@ -18,6 +18,10 @@ same way. The committed results listed below predate it and are stale until reru
 3. **Same datasets everywhere:** all six real datasets in every experiment, except RQ3(d) (quantization),
    which needs continuous scores and so uses ICLR only.
 4. **8 synthetic regions everywhere** (RQ2 used 5; RQ4's guarantee is stated for 8).
+6. **One seniority definition:** integer levels 0–3, senior = level ≥ 2, everywhere
+   (`shared/assignmentMetrics.py`). RQ1's synthetic instances used a yes/no flag (30% senior); they now
+   draw levels from the same random numbers (50% senior). Every other part of those instances is
+   unchanged, but RQ1, RQ3(a) and RQ3(d) report senior coverage on them.
 5. **Gap fixes:** RQ1's real-data run never finished ICLR; RQ3(d) and RQ3(a)'s approximation study ignored
    ICLR's conflicts; RQ3(d) gave conflicted pairs a nonzero score after quantizing.
 
@@ -73,7 +77,13 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   .venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --out experiments/rq3a-explicit-correlates/results/frontier-real
   .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-real
   ```
-  The synthetic frontier (`results/frontier`) does not need a rerun: its conflicts were already handled.
+- [ ] **RQ3(a) synthetic frontier** (runtime unknown; 10 instances). Only its senior coverage changes
+  (seniority levels), but rerun it so the committed CSV matches the code.
+  ```bash
+  .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --out experiments/rq3a-explicit-correlates/results/frontier
+  .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier
+  .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py
+  ```
 - [ ] **RQ3(a) approximation study** (runtime unknown; the exact support MIP is capped at 600 s per solve).
   Conflicts are now forbidden in every solve. Keep the existing three folders:
   ```bash

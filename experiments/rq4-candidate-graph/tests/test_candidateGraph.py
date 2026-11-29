@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from benchInstance import attachMetadata, loadRealInstance
-from benchMetrics import SENIOR
+from assignmentMetrics import isSenior
 from candidateGraph import listAccepted, pivotalSample, runPipeline, twoCyclePairs
 from rules import ruleViolations
 from run import pairMasses, rejectionBound
@@ -46,7 +46,7 @@ def testStageAHasTheDocumentsRows(instance, objective):
     assert x.max() <= 0.125 + 1e-6
     assert np.allclose(x.sum(axis=1), instance.ellp, atol=1e-5)
     assert np.all(x.sum(axis=0) <= 0.5 * instance.ellr + 1e-5)
-    assert np.all(x[:, instance.seniority >= SENIOR].sum(axis=1) >= 1 - 1e-5)
+    assert np.all(x[:, isSenior(instance.seniority)].sum(axis=1) >= 1 - 1e-5)
     for g in range(instance.numRegions):
         assert np.all(x[:, instance.region == g].sum(axis=1) <= 1 + 1e-5)
     assert x[instance.conflicts()].sum() < 1e-6

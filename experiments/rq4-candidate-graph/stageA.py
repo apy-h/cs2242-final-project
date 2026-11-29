@@ -27,7 +27,7 @@ import gurobipy as gp
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchMetrics import SENIOR
+from assignmentMetrics import isSenior
 from methods import feasibleSimilarity, runRamp
 
 OBJECTIVES = ("PLRA", "PM", "RAMP")
@@ -72,7 +72,7 @@ def _gurobiStageA(instance, objective, q, rho, beta, allowed):
     model.addConstr(x.sum(axis=0) <= rho * instance.ellr)
     for g in range(instance.numRegions):
         model.addConstr(x[:, instance.region == g].sum(axis=1) <= 1)
-    model.addConstr(x[:, instance.seniority >= SENIOR].sum(axis=1) >= 1)
+    model.addConstr(x[:, isSenior(instance.seniority)].sum(axis=1) >= 1)
     linear = (s * x).sum()
     model.setObjective(linear if objective == "PLRA" else linear - beta * (s * x * x).sum(), gp.GRB.MAXIMIZE)
     model.optimize()
@@ -94,7 +94,7 @@ def _rampStageA(instance, q, rho):
             seniors = []
             for r, value in assignment[p].items():
                 byRegion.setdefault(rampInstance.region[r], []).append(value)
-                if rampInstance.seniority[r] >= SENIOR:
+                if isSenior(rampInstance.seniority[r]):
                     seniors.append(value)
                 papersOf[r].append(value)
             for values in byRegion.values():

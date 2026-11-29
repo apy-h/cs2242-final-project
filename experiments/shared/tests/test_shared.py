@@ -6,6 +6,7 @@ import pytest
 
 from bvnSampler import BvnSampler, repairMarginals
 from pmBridge import pmCorrelates, runPm
+from assignmentMetrics import groupHitProbabilities, isSenior, regionDiversity, reviewerSetCollision, seniorCoverage
 from benchInstance import NUM_REGIONS, realInstance
 from pmDatasets import REAL_DATASETS, isBids, readSimilarity
 from reporting import directions, fmt, loadRows, table, writeConfig
@@ -85,3 +86,29 @@ def testSamplerPreservesMarginalsAndLoads(similarity):
     assert not np.any(samples & (sampler.quantized == 0))
     # 400 draws: each entry's standard error is at most 0.025.
     assert np.abs(samples.mean(axis=0) - x).max() < 0.12
+
+
+def testRegionAndSeniorMetricsAgreeForOneDrawAndAStack():
+    rng = np.random.default_rng(0)
+    draws = rng.random((5, 6, 9)) < 0.3
+    region, seniority = rng.integers(0, 4, 9), rng.integers(0, 4, 9)
+    perDraw = [regionDiversity(d, region, ellp=3) for d in draws]
+    assert regionDiversity(draws, region, ellp=3) == pytest.approx(np.mean(perDraw))
+    assert seniorCoverage(draws, seniority) == pytest.approx(np.mean([seniorCoverage(d, seniority) for d in draws]))
+    assert list(isSenior([0, 1, 2, 3])) == [False, False, True, True]
+
+
+def testReviewerSetCollision():
+    same = np.zeros((4, 2, 3), dtype=bool)
+    same[:, :, 0] = True
+    assert reviewerSetCollision(same) == pytest.approx(1.0)
+    different = np.zeros((2, 1, 3), dtype=bool)
+    different[0, 0, 0] = different[1, 0, 1] = True
+    assert reviewerSetCollision(different) == pytest.approx(0.0)
+
+
+def testGroupHitProbabilities():
+    samples = np.zeros((4, 1, 3), dtype=bool)
+    samples[:2, 0, 0] = True       # draws 0-1: one group member on the paper
+    samples[0, 0, 1] = True        # draw 0: two of them, a majority of ellp = 3
+    assert groupHitProbabilities(samples, 0, [0, 1], ellp=3) == (0.5, 0.25)

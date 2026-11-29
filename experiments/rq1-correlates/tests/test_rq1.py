@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from desiderata import exactDesiderata, groupHitProbabilities, reviewerSetCollision, sampledDesiderata
+from desiderata import exactDesiderata, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
 from sweep import goodhartFloor
@@ -65,20 +65,8 @@ def testConflictsAreEachAuthorsOwnPaper(instance):
     assert mask.sum() == len(papers) and mask[papers, instance.authorOf[papers]].all()
 
 
-def testReviewerSetCollision():
-    same = np.zeros((4, 2, 3), dtype=bool)
-    same[:, :, 0] = True
-    assert reviewerSetCollision(same) == pytest.approx(1.0)
-    different = np.zeros((2, 1, 3), dtype=bool)
-    different[0, 0, 0] = different[1, 0, 1] = True
-    assert reviewerSetCollision(different) == pytest.approx(0.0)
-
-
-def testGroupHitProbabilities():
-    samples = np.zeros((4, 1, 3), dtype=bool)
-    samples[:2, 0, 0] = True       # draws 0-1: one group member on the paper
-    samples[0, 0, 1] = True        # draw 0: two of them, a majority of ellp = 3
-    assert groupHitProbabilities(samples, 0, [0, 1], ellp=3) == (0.5, 0.25)
+def testSeniorityLevelsAreUniform(instance):
+    assert set(np.unique(instance.seniority)) <= {0, 1, 2, 3}
 
 
 def testRealTrialsAvoidConflictsAndUseDistinctReviewers():
