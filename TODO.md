@@ -98,7 +98,16 @@ Rules for the whole run:
    - **If a session dies early** (no `COMPLETE` line, no session alive): report it with the log tail.
      Restart only the unfinished steps, by running their command from `rerun/lane<N>.sh` in a new
      `tmux` session.
-5. **When every lane prints `COMPLETE`:**
+   - **Lane 4 (FIRM in RQ2)** was added after `start.sh` planned lanes 1–3, so `start.sh` does not start
+     it. Start it by hand as soon as any lane prints `COMPLETE` (lane 2 is the shortest), so it uses that
+     lane's memory:
+     ```bash
+     tmux new-session -d -s rerun-4 "caffeinate -i bash -c 'bash rerun/lane4.sh >> logs/lane4.log 2>&1'"
+     ```
+     `status.sh` shows it with the others. If the reruns started before lane 4 existed, the human must
+     not `git pull` until lanes 1–3 are complete (a running lane script is read from disk as it goes);
+     pull, then start lane 4.
+5. **When every lane (1–4) prints `COMPLETE`:**
    - run the "Reports and figures" block below and commit;
    - do the two removals in the checklist;
    - run all tests ("After the runs");
@@ -121,6 +130,7 @@ Rules for the whole run:
 | `rq3a-frontier-adversarial` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~30 min |
 | `rq2` | 3 | `experiments/rq2-benchmark/results/all7` | ~1 h |
 | `rq2-intervals` | 3 | `experiments/rq2-benchmark/results/draws-empirical` | ~1 h |
+| `rq2-firm` | 4 | `experiments/rq2-benchmark/results/firm` | 2–4 h (new; least certain) |
 | `rq1-benchmark` | 3 | `experiments/rq1-correlates/results/benchmark` | 2–3 h |
 | `rq3a-frontier-benchmark` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~2 h |
 
@@ -136,6 +146,7 @@ Runs (tick each when its folder is committed):
 - [ ] rq1-empirical
 - [ ] rq2
 - [ ] rq2-intervals
+- [ ] rq2-firm
 - [ ] rq3a-frontier-adversarial
 - [ ] rq3a-frontier-benchmark
 - [ ] rq3a-frontier-empirical
@@ -154,7 +165,7 @@ P=.venv/bin/python; E=experiments
 for k in adversarial benchmark empirical; do $P $E/rq1-correlates/analyze.py $E/rq1-correlates/results/$k > /dev/null; done
 $P $E/rq1-correlates/correlationFigures.py
 $P $E/rq1-correlates/goodhartTable.py
-$P $E/rq2-benchmark/report.py $E/rq2-benchmark/results/all7 > /dev/null
+$P $E/rq2-benchmark/report.py $E/rq2-benchmark/results/all7 $E/rq2-benchmark/results/firm > /dev/null
 $P $E/rq2-benchmark/barFigureEmpirical.py
 for k in adversarial benchmark empirical; do $P $E/rq3a-explicit-correlates/analyzeFrontier.py $E/rq3a-explicit-correlates/results/frontier-$k > /dev/null; done
 $P $E/rq3a-explicit-correlates/frontierFigure.py
@@ -203,4 +214,7 @@ $P $E/rq4-candidate-graph/firmFigure.py --runs $E/rq4-candidate-graph/results/ma
 7. **Renames:**
    - RQ1: `sweep.py --data <kind>` (was `sweepSynthetic.py` / `sweepEmpirical.py`).
    - RQ3(a): `frontier.py --data <kind>` and `frontierFigure.py`.
-   - RQ4: Step 1 (`lib/marginals.py`).
+   - RQ4: Step 1 (`shared/marginals.py`; FIRM's modules moved from RQ4's `lib/` to `shared/` so RQ2 can
+     run FIRM too).
+8. **FIRM in RQ2:** `benchmark.py --methods FIRM-PLRA FIRM-PM-Q FIRM-RAMP` (lane 4) scores FIRM on RQ2's
+   metrics next to the seven methods; `report.py results/all7 results/firm` merges the two runs.

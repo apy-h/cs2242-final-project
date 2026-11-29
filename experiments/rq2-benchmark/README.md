@@ -22,6 +22,9 @@ How do seven assignment methods compare across these similarity models (reviewer
 - **RAMP** (Cui et al. 2026): a randomized assignment with a cap Q that also rewards region diversity and
   penalizes coauthors co-reviewing a paper and 2-cycles.
 
+FIRM, the algorithm RQ4 introduces, runs on the same instances and metrics as an eighth method (with
+PLRA's, PM-Q's or RAMP's objective as its Step 1), in its own run (`results/firm`) merged into the report.
+
 A randomized method first computes **marginals**: a matrix x where x[p, r] is the probability that
 reviewer r reviews paper p. It then draws one concrete assignment with those probabilities by **BvN
 sampling** (Birkhoff–von Neumann decomposition: dependent rounding that keeps every pair's probability
@@ -48,6 +51,7 @@ Every method runs from its original authors' code, unmodified, except HotCRP, wh
 | PM-Q | `PM/python/algorithms.py` PMQ, β = 0.5 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
 | PM-E | `PM/python/algorithms.py` PME, α = 1 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
 | RAMP | `RAMP/ramp/algorithm.py` (Cui et al. 2026), sample-config settings | randomized, cap Q | BVN `--optimize-sampling` (RAMP's own mode) |
+| FIRM-PLRA / FIRM-PM-Q / FIRM-RAMP | `shared/marginals.py` Step 1 with that objective at q = Q/c, then `shared/firm.py` (RQ4) | randomized, final cap Q | FIRM's own candidate lists + MILP, not BvN |
 
 - All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS).
 - The four randomized methods run at Q ∈ {0.5, 0.9} by default.
@@ -55,7 +59,16 @@ Every method runs from its original authors' code, unmodified, except HotCRP, wh
 - PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the empirical data (RQ1).
 - RAMP's sample-config settings (`RAMP/ramp/config.yaml`) are β = 0.1, region reward 0.05, coauthor
   penalty 0.2 and 2-cycle penalty 0.1.
-- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...).
+- `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...). The default is the seven methods
+  above FIRM; the FIRM methods run only when named, so a default run is unchanged by them.
+- FIRM uses RQ4's settings: c = 4, ρ = ½ (`--firm-c`, `--firm-rho`, adapted per instance as in RQ4) and
+  PM-Q's β for its PM objective. Q is its final pair cap Q₀, so it runs at the same Q grid.
+  - Its sampled metrics come from as many independent FIRM runs as the other methods get BvN draws (100
+    synthetic, 30 empirical). Its runs are keyed per instance (`instances.instanceRng`, `--seed`).
+  - Its exact metrics (trueQuality, reportedQuality, coverage, conflictMass, colluderMass) use the mean
+    of those runs, an unbiased estimate of its marginals.
+  - PM's four correlates are left blank for FIRM: its marginals have no closed form, and an empirical
+    mean over 30–100 runs understates support size and entropy and overstates avgMaxProb.
 
 ### Conversion decisions (read before interpreting results)
 
@@ -216,6 +229,8 @@ the file.
 > plus five empirical datasets; no adversarial instances, no AAMAS 2016). Its CSV tags rows with
 > `source` ("synthetic" = benchmark, "real" = empirical) instead of `kind`; `report.py` reads both.
 
+> FIRM has no RQ2 results yet: `results/firm` comes from the rerun (`TODO.md`, lane 4).
+
 The full tables are in `results/all7/report.md`. That run covers:
 - all seven methods;
 - AAMAS 2015, ICLR 2018 and PrefLib 1–3;
@@ -299,7 +314,8 @@ From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --quick              # quick suite of every kind -> results/quick
 .venv/bin/python experiments/rq2-benchmark/benchmark.py                      # full run: all 7 methods, every kind -> results/all7
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --data empirical --datasets preflib1 iclr2018 --out <dir>   # one kind, some datasets
-.venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7   # writes report.md
+.venv/bin/python experiments/rq2-benchmark/benchmark.py --methods FIRM-PLRA FIRM-PM-Q FIRM-RAMP --out experiments/rq2-benchmark/results/firm   # FIRM
+.venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7 experiments/rq2-benchmark/results/firm   # one merged report.md (in all7)
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs (~45 min)
 .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                             # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                 # tests
@@ -309,7 +325,8 @@ cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q             
 - `--data` (kinds, default `adversarial benchmark empirical`) and `--datasets` (empirical datasets);
 - `--methods`, `--maxprobs` (Q grid), `--beta` (PM-Q), `--alpha` (PM-E);
 - `--samples` / `--empirical-samples` (BvN draws), `--milp-max-iter` (MILP rounds);
-- `--seed` (HotCRP's tie-breaking shuffle), `--out` (default `results/all7`) and `--quick`.
+- `--firm-c`, `--firm-rho`, `--firm-max-graphs` (FIRM);
+- `--seed` (HotCRP's tie-breaking shuffle and FIRM's draws), `--out` (default `results/all7`) and `--quick`.
 
 `--quick` also cuts the BvN draws to 20 (synthetic) and 10 (empirical) and MILP to 3 rounds, and writes to
 `results/quick` unless `--out` is given.
@@ -321,7 +338,8 @@ Outputs:
 - `benchmark.py` writes one row per (instance, method, Q) to `<out>/benchmark.csv`, plus the run's
   `config.json`.
 - `report.py` writes `<run>/report.md`: the quality loss of each method by dataset, then one table per
-  dataset with every metric.
+  dataset with every metric. Given several run directories, it merges their rows and writes to the first
+  (or `--out`).
 - `drawIntervalsEmpirical.py` solves each randomized method once at one cap Q (`--maxprob`, default 0.9)
   and records every draw's desiderata. It writes `results/draws-empirical/draws.npz` (per-draw values) and
   `intervals.csv` (mean, standard deviation and the 95% confidence interval of the mean). `--jobs`

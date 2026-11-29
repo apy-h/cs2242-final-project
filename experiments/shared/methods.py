@@ -19,6 +19,9 @@ marginal assignment matrix.
   conflicts as HotCRP conflicts, count = ellp and max_load = ellr. It ignores regions, seniority and
   coauthors, as HotCRP's default does. Ties are broken with a fixed seed, as HotCRP shuffles its flow
   network; the result is one deterministic 0/1 matching.
+- FIRM-PLRA / FIRM-PM-Q / FIRM-RAMP: FIRM (marginals.py Step 1 with that objective at cap q = Q / c, then
+  firm.py Steps 2-4), the algorithm RQ4 introduces. FIRM samples its own assignments, so runFirmMethod
+  returns them (MethodResult.assignments) and x is their mean, an unbiased estimate of FIRM's marginals.
 """
 
 import csv
@@ -39,6 +42,10 @@ from repoPaths import REPO_ROOT
 # Every method, in report order. The randomized ones run at each cap Q; the others are deterministic.
 METHODS = ("Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP")
 RANDOMIZED = ("PLRA", "PM-Q", "PM-E", "RAMP")
+# FIRM with each Step-1 objective (marginals.OBJECTIVES). Kept out of METHODS so runs that predate FIRM
+# (and their defaults) are unchanged; benchmark.py runs them with --methods.
+FIRM_METHODS = {"FIRM-PLRA": "PLRA", "FIRM-PM-Q": "PM", "FIRM-RAMP": "RAMP"}
+ALL_METHODS = METHODS + tuple(FIRM_METHODS)
 MILP_PYTHON = REPO_ROOT / ".venv-milp" / "bin" / "python"
 MILP_SCRIPT = Path(__file__).resolve().with_name("milpGurobi.py")
 
@@ -66,6 +73,7 @@ class MethodResult:
     x: np.ndarray
     seconds: float
     info: dict = field(default_factory=dict)
+    assignments: list = None  # the method's own integral draws (FIRM), instead of BvN draws from x
 
 
 def feasibleSimilarity(instance):
@@ -240,3 +248,22 @@ def runMilp(instance, workDir=None, maxIter=10, **hyperParams):
         statusFile = matchings[-1].with_name(matchings[-1].name.replace("_matching.csv", "_status.json"))
         status = json.loads(statusFile.read_text())
     return MethodResult("MILP", 1.0, x, seconds, {"iterations": len(matchings), "status": status["status"]})
+
+
+def runFirmMethod(instance, method, maxprob, draws, rng, c=4, rho=0.5, beta=0.5, maxGraphs=50):
+    """
+    FIRM with Step-1 objective FIRM_METHODS[method] and final pair cap Q0 = maxprob: Step 1 once at
+    q = Q0 / c (c lowered and rho raised per instance as in RQ4: marginals.autoC / autoRho), then `draws`
+    independent runs of Steps 2-4. x is the mean of the runs' assignments.
+    """
+    from firm import runFirm
+    from marginals import autoC, autoRho, solveMarginals
+
+    c, rho = autoC(instance, c, maxprob), autoRho(instance, rho)
+    start = time.time()
+    step1, step1Seconds = solveMarginals(instance, FIRM_METHODS[method], maxprob / c, rho, beta=beta)
+    runs = [runFirm(instance, step1, c, rng, maxGraphs=maxGraphs) for _ in range(draws)]
+    assignments = [assignment for assignment, _ in runs]
+    info = {"c": c, "rho": rho, "step1Seconds": step1Seconds,
+            "meanGraphs": float(np.mean([i["graphs"] for _, i in runs]))}
+    return MethodResult(method, maxprob, np.mean(assignments, axis=0), time.time() - start, info, assignments)

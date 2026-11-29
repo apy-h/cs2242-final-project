@@ -32,7 +32,7 @@ Does FIRM deliver both guarantees in practice, at what cost in quality, and are 
 - **Pivotal sampling** (Deville–Tillé): a way to pick a fixed number of items so that each item i is
   included with probability exactly πᵢ. It walks the items in random order and moves probability between
   pairs of them until every item is in or out.
-- **The rules** (`lib/rules.py`). Besides the feasibility constraints (demand, capacity, conflicts), FIRM
+- **The rules** (`shared/rules.py`). Besides the feasibility constraints (demand, capacity, conflicts), FIRM
   enforces four admissibility rules:
   - **region:** at most one reviewer per region on each paper;
   - **seniority:** at least one senior reviewer on each paper;
@@ -50,14 +50,14 @@ Does FIRM deliver both guarantees in practice, at what cost in quality, and are 
 
 | Step | What it does | Code |
 |---|---|---|
-| 1 | The marginal LP: PLRA / PM / RAMP objective, cap q, region rows (≤ 1 expected reviewer per region per paper), senior rows (≥ 1 expected senior), derated capacity ρu | `lib/marginals.py` |
+| 1 | The marginal LP: PLRA / PM / RAMP objective, cap q, region rows (≤ 1 expected reviewer per region per paper), senior rows (≥ 1 expected senior), derated capacity ρu | `shared/marginals.py` |
 | 2 | Per paper, independently: pivotal sampling of k reviewers with probabilities c·x; redraw the list until it has ≥ 1 senior and ≥ ℓ regions | `firm.drawLists`, `firm.pivotalSample` |
 | 3 | Exact MILP over the listed pairs. Demand, capacity, region, seniority, coauthor and 2-cycle are all hard. | `firm.solveInGraph` |
 | 4 | If the MILP finds no valid assignment, redraw the whole candidate graph (all lists) | `firm.runFirm` |
 
 1. **Step 1 (marginals).** How each objective is run:
    - **PLRA and PM:** `PM/python` builds and solves its model internally, so the extra rows can't be added
-     to it. Their published objectives (Σ s·x and Σ s·(x − βx²)) are restated in `lib/marginals.py`, with
+     to it. Their published objectives (Σ s·x and Σ s·(x − βx²)) are restated in `shared/marginals.py`, with
      the rows added.
    - **RAMP:** runs unmodified (`RAMP/ramp/algorithm.py`) at cap q. The rows are added by wrapping the
      helper it calls just before solving, so RAMP's own objective is untouched.
