@@ -2,7 +2,7 @@
 Repo locations, and the sys.path setup every experiment shares. Each experiment folder's <folder>Paths.py
 puts this folder on sys.path and imports this module, so import that shim first.
 
-On sys.path afterwards: experiments/shared, experiments/rq1 and experiments/rq2 (reused by later
+On sys.path afterwards: experiments/shared, experiments/rq1-correlates and experiments/rq2-benchmark (reused by later
 experiments), RAMP/ (packages `common`, `ramp`) and HOTCRP/ (package `hotcrp`). PM/python is added by
 pmBridge alone: its modules have generic names (algorithms, metrics, classes, utils) that would shadow
 ours, so no experiment module may use those names.
@@ -16,6 +16,7 @@ EXPERIMENTS = SHARED.parent
 REPO_ROOT = EXPERIMENTS.parent
 
 # Inserted after sys.path[0], so the running script's own folder still wins a name clash.
-for path in (SHARED, EXPERIMENTS / "rq1", EXPERIMENTS / "rq2", REPO_ROOT / "RAMP", REPO_ROOT / "HOTCRP"):
+for path in (SHARED, EXPERIMENTS / "rq1-correlates", EXPERIMENTS / "rq2-benchmark", REPO_ROOT / "RAMP",
+             REPO_ROOT / "HOTCRP"):
     if str(path) not in sys.path:
         sys.path.insert(1, str(path))

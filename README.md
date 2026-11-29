@@ -9,17 +9,17 @@ authors' code, one folder per algorithm**, and run them unmodified from our own 
 
 **Status:** all code is collected and runs end to end. The research-question experiments live in
 `experiments/` and each has a README with its method and results:
+- `rq1-correlates/`: RQ1, do PM's correlates track robustness?
+- `rq2-benchmark/`: RQ2, all seven algorithms (Default, MILP, HotCRP, PLRA, PM-Q, PM-E, RAMP) on the
+  same instances and metrics, across bids and text;
+- `rq3a-explicit-correlates/`: RQ3(a), optimizing the correlates explicitly;
+- `rq3c-random-perturbation/`: RQ3(c), whether randomizing PM's perturbation function helps the way a
+  random hash function does;
+- `rq3d-quantization/`: RQ3(d), PM's few-distinct-levels assumption;
+- `rq4-candidate-graph/`: RQ4, the random candidate graph algorithm (hard rules + joint-probability
+  guarantee), up to its exact MILP, against BvN;
 - `shared/`: code every experiment uses (the PM bridge, the BvN sampler, the dataset loader, report
-  helpers);
-- `rq1/`: do PM's correlates track robustness?
-- `rq2/`: all seven algorithms (Default, MILP, HotCRP, PLRA, PM-Q, PM-E, RAMP) on the same instances
-  and metrics, across bids and text;
-- `rq3/`: optimizing the correlates explicitly;
-- `quantization/`: PM's few-distinct-levels assumption;
-- `candidateGraph/`: the team's random candidate graph algorithm (hard rules + joint-probability
-  guarantee), up to its exact MILP, against BvN.
-- `rq3c/`: RQ3(c), whether randomizing PM's perturbation function helps the way a random hash
-  function does.
+  helpers).
 
 Each experiment's `results/` (small CSVs, reports and figures) is committed so the whole team has the
 same numbers. Rerun the commands in each README to regenerate them.
@@ -51,12 +51,12 @@ How the randomized methods differ:
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), **our Python port** | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
 | `experiments/shared/` | Our code shared by every experiment: `pmBridge.py` (runs `PM/python` unmodified), `bvnSampler.py` (RAMP's C++ BvN sampler), `pmDatasets.py` (the real datasets), `reporting.py` | — | — | Gurobi |
-| `experiments/rq1/` | **RQ1 experiment** (our code): do PM's structural correlates track real robustness and diversity? Uses `PM/` unmodified. See [`experiments/rq1/README.md`](experiments/rq1/README.md) | — | — | Gurobi |
-| `experiments/rq2/` | **RQ2 benchmark** (our code): Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015, ICLR 2018 and PrefLib 1–3. Runs MILP on Gurobi. See [`experiments/rq2/README.md`](experiments/rq2/README.md) | — | — | Gurobi |
-| `experiments/rq3/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3/README.md`](experiments/rq3/README.md) | — | — | Gurobi + C++ |
-| `experiments/quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/quantization/README.md`](experiments/quantization/README.md) | — | — | Gurobi |
-| `experiments/candidateGraph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/candidateGraph/README.md`](experiments/candidateGraph/README.md) | — | — | Gurobi |
-| `experiments/rq3c/` | **RQ3(c)** (our code): randomized perturbation functions (random global β, per-pair β) vs fixed-β PM against best-responding attackers. See [`experiments/rq3c/README.md`](experiments/rq3c/README.md) | — | — | Gurobi |
+| `experiments/rq1-correlates/` | **RQ1 experiment** (our code): do PM's structural correlates track real robustness and diversity? Uses `PM/` unmodified. See [`experiments/rq1-correlates/README.md`](experiments/rq1-correlates/README.md) | — | — | Gurobi |
+| `experiments/rq2-benchmark/` | **RQ2 benchmark** (our code): Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015, ICLR 2018 and PrefLib 1–3. Runs MILP on Gurobi. See [`experiments/rq2-benchmark/README.md`](experiments/rq2-benchmark/README.md) | — | — | Gurobi |
+| `experiments/rq3a-explicit-correlates/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3a-explicit-correlates/README.md`](experiments/rq3a-explicit-correlates/README.md) | — | — | Gurobi + C++ |
+| `experiments/rq3d-quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/rq3d-quantization/README.md`](experiments/rq3d-quantization/README.md) | — | — | Gurobi |
+| `experiments/rq4-candidate-graph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/rq4-candidate-graph/README.md`](experiments/rq4-candidate-graph/README.md) | — | — | Gurobi |
+| `experiments/rq3c-random-perturbation/` | **RQ3(c)** (our code): randomized perturbation functions (random global β, per-pair β) vs fixed-β PM against best-responding attackers. See [`experiments/rq3c-random-perturbation/README.md`](experiments/rq3c-random-perturbation/README.md) | — | — | Gurobi |
 | `archive/` | Retired: our own RAMP re-implementation and a Taylor (2008) Default | — | — | — |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability
@@ -129,7 +129,7 @@ The optimization model (objective and constraints) is the same in both.
 - **Solvers and licenses.** Everything except `MILP/` needs Gurobi. The pip-bundled license is limited to
   about 2000 variables; get a free academic license (steps in [`archive/ramp-reimplementation/README.md`](archive/ramp-reimplementation/README.md)).
   `MILP/` needs IBM CPLEX (free for academics). Never commit `*.lic` files.
-- **Data formats differ per repo.** `experiments/rq2/methods.py` converts one instance into each format:
+- **Data formats differ per repo.** `experiments/rq2-benchmark/methods.py` converts one instance into each format:
   - `RAMP/` reads five CSVs.
   - `PM/` reads `.in` text files.
   - `PLRA/` reads `.npz` files, with matrices oriented **reviewers × papers**, transposed relative to the others.
@@ -138,7 +138,7 @@ The optimization model (objective and constraints) is the same in both.
   and `mask_matrix` from it. Don't load the whole file with `allow_pickle=True`.
 - **Python versions.** Our `.venv` is Python 3.12. `MILP/` was written for Python 3.7 / pandas 1.3.2 and
   breaks under pandas 2+, so RQ2 runs it in its own `.venv-milp` (Python 3.11, pandas 1.5; see
-  [`experiments/rq2/README.md`](experiments/rq2/README.md)).
+  [`experiments/rq2-benchmark/README.md`](experiments/rq2-benchmark/README.md)).
 - **Upstream licenses.** `PM/` is MIT. We have the RAMP authors' permission for `RAMP/`. `PLRA/` and `MILP/`
   have no license file.
 

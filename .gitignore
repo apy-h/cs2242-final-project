@@ -229,5 +229,5 @@ results/
 # Leftover results of the reverted sampled-assignment experiment (8eb552c); no code behind them.
 experiments/sampling/
 
-# Separate Python 3.11 / pandas 1.5 env for MILP/ (see experiments/rq2/README.md)
+# Separate Python 3.11 / pandas 1.5 env for MILP/ (see experiments/rq2-benchmark/README.md)
 .venv-milp
