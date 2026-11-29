@@ -9,7 +9,7 @@ instances. The line is the mean over instances, the band +-1 standard error.
 
 Usage (repo root):
     .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py
-Writes rq3Frontier.{pdf,png} to --out.
+Writes rq3Frontier.png to --out.
 """
 
 import argparse
@@ -77,9 +77,8 @@ def main(argv=None):
     axes[0].set_ylabel(f"Mean over {numInstances} instances (lower = more robust)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=4)
-    for suffix in ("pdf", "png"):
-        fig.savefig(args.out / f"rq3Frontier.{suffix}", bbox_inches="tight", dpi=200)
-    print(f"wrote {args.out / 'rq3Frontier.pdf'}")
+    fig.savefig(args.out / "rq3Frontier.png", bbox_inches="tight", dpi=200)
+    print(f"wrote {args.out / 'rq3Frontier.png'}")
 
 
 if __name__ == "__main__":

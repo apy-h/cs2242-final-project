@@ -157,7 +157,7 @@ make -C experiments/rq3a-explicit-correlates
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --quick                               # ~10 s
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --out experiments/rq3a-explicit-correlates/results/frontier
 .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                                 # paper figure: results/figures/rq3Frontier.pdf
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                                 # paper figure: results/figures/rq3Frontier.png
 .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets synthetic aamas2015
 .venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --out experiments/rq3a-explicit-correlates/results/frontier-real   # PrefLib 1-3
 .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-real

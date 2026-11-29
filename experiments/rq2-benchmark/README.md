@@ -188,7 +188,7 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requi
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2-benchmark/results/all7   # full run, all 7 methods (~25 min)
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7              # writes report.md
 .venv/bin/python experiments/rq2-benchmark/drawIntervals.py --draws 10000                      # randomized methods, real data, 95% CIs (~45 min)
-.venv/bin/python experiments/rq2-benchmark/barFigure.py                                        # paper figure: results/figures/rq2Bars.pdf
+.venv/bin/python experiments/rq2-benchmark/barFigure.py                                        # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                            # tests
 ```
 

@@ -7,7 +7,7 @@ per 100 papers, so datasets of different sizes share an axis.
 
 Usage (repo root, after drawIntervals.py):
     .venv/bin/python experiments/rq2-benchmark/barFigure.py [--maxprob 0.9]
-Writes rq2Bars.{pdf,png} to --out.
+Writes rq2Bars.png to --out.
 """
 
 import argparse
@@ -69,17 +69,21 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     values = loadValues(args.run / "benchmark.csv", args.draws / "intervals.csv", args.maxprob)
+    # Draw the datasets the runs contain (every method and metric present), in DATASETS order.
+    datasets = [(d, label) for d, label in DATASETS
+                if all((d, m, metric) in values for m in METHODS for metric, _ in PANELS)]
+    print(f"datasets: {', '.join(d for d, _ in datasets)}")
 
     fig, axes = plt.subplots(2, 3, figsize=(13, 7), layout="constrained")
     positions = np.arange(len(METHODS))
-    width = 0.8 / len(DATASETS)
+    width = 0.8 / len(datasets)
     for ax, (metric, title) in zip(axes.flat, PANELS):
-        for k, (dataset, label) in enumerate(DATASETS):
+        for k, (dataset, label) in enumerate(datasets):
             mean, low, high = np.array([values[dataset, method, metric] for method in METHODS]).T
-            ax.bar(positions + (k - (len(DATASETS) - 1) / 2) * width, mean, width, label=label,
+            ax.bar(positions + (k - (len(datasets) - 1) / 2) * width, mean, width, label=label,
                    yerr=[mean - low, high - mean], capsize=1.5, error_kw={"elinewidth": 0.8})
         if metric in ZOOMED:
-            lowest = min(values[d, m, metric][1] for d, _ in DATASETS for m in METHODS)
+            lowest = min(values[d, m, metric][1] for d, _ in datasets for m in METHODS)
             ax.set_ylim(np.floor(lowest * 20) / 20 - 0.05, 1.0)
         ax.set_title(title)
         ax.set_xticks(positions, METHODS, rotation=45, ha="right", rotation_mode="anchor")
@@ -89,9 +93,8 @@ def main(argv=None):
     handles, labels = axes.flat[0].get_legend_handles_labels()
     legendAx.legend(handles, labels, loc="center", title=f"Randomized methods at $Q = {args.maxprob:g}$;\n"
                     "error bars: 95% CI of the mean over draws")
-    for suffix in ("pdf", "png"):
-        fig.savefig(args.out / f"rq2Bars.{suffix}", bbox_inches="tight", dpi=200)
-    print(f"wrote {args.out / 'rq2Bars.pdf'}")
+    fig.savefig(args.out / "rq2Bars.png", bbox_inches="tight", dpi=200)
+    print(f"wrote {args.out / 'rq2Bars.png'}")
 
 
 if __name__ == "__main__":

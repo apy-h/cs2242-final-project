@@ -8,7 +8,7 @@ values (no sign flipping), then averaged across instances or datasets.
 
 Usage (repo root):
     .venv/bin/python experiments/rq1-correlates/correlationMatrix.py
-Writes rq1CorrelationMatrix.{pdf,png} (synthetic and real side by side) and the mean and sd matrices as
+Writes rq1CorrelationMatrix.png (synthetic and real side by side) and the mean and sd matrices as
 CSV to --out.
 """
 
@@ -92,8 +92,7 @@ def plotMatrices(panels, path):
     for ax, (mean, metrics, title) in zip(axes, panels):
         im = drawMatrix(ax, mean, metrics, title)
     fig.colorbar(im, ax=axes, label="Spearman correlation", shrink=0.8)
-    for suffix in ("pdf", "png"):
-        fig.savefig(path.with_suffix(f".{suffix}"), bbox_inches="tight")
+    fig.savefig(path.with_suffix(".png"), bbox_inches="tight")
     plt.close(fig)
 
 
@@ -125,7 +124,7 @@ def main(argv=None):
         panels.append((mean, metrics, f"{name} data (mean over {len(groups)} {unit})"))
         print(f"{name}: {', '.join(sorted(groups))}")
     plotMatrices(panels, args.out / "rq1CorrelationMatrix")
-    print(f"wrote {args.out / 'rq1CorrelationMatrix.pdf'}")
+    print(f"wrote {args.out / 'rq1CorrelationMatrix.png'}")
 
 
 if __name__ == "__main__":

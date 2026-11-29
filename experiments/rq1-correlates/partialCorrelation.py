@@ -12,7 +12,7 @@ Quality is a control, so it is not shown. * = the 95% interval excludes 0.
 
 Usage (repo root):
     .venv/bin/python experiments/rq1-correlates/partialCorrelation.py
-Writes rq1PartialCorrelation.{pdf,png} (correlates x desiderata), rq1PartialCorrelationFull.{pdf,png}
+Writes rq1PartialCorrelation.png (correlates x desiderata), rq1PartialCorrelationFull.png
 (every metric x every metric, staircase like correlationMatrix.py) and the block matrices (mean, CI
 half-width) as CSV to --out.
 """
@@ -152,9 +152,8 @@ def main(argv=None):
         im = drawBlock(ax, mean, half, desiderata, f"{name} data (mean over {len(groups)} {unit})")
     fig.colorbar(im, ax=axes, label="Partial Spearman correlation\n(+ = better correlate, better outcome)",
                  shrink=0.9)
-    for suffix in ("pdf", "png"):
-        fig.savefig(args.out / f"rq1PartialCorrelation.{suffix}", bbox_inches="tight")
-    print(f"wrote {args.out / 'rq1PartialCorrelation.pdf'}")
+    fig.savefig(args.out / "rq1PartialCorrelation.png", bbox_inches="tight")
+    print(f"wrote {args.out / 'rq1PartialCorrelation.png'}")
 
     # Sized for a 5.5in NeurIPS text width, so fonts print at their set sizes.
     widths = [len(CORRELATES) + len(d) for _, _, d, _ in datasets]
@@ -167,9 +166,8 @@ def main(argv=None):
     bar = fig.colorbar(im, ax=axes, shrink=0.7, aspect=25)
     bar.set_label("Partial Spearman correlation\n(+ = both improve together)", fontsize=6.5)
     bar.ax.tick_params(labelsize=6)
-    for suffix in ("pdf", "png"):
-        fig.savefig(args.out / f"rq1PartialCorrelationFull.{suffix}", bbox_inches="tight")
-    print(f"wrote {args.out / 'rq1PartialCorrelationFull.pdf'}")
+    fig.savefig(args.out / "rq1PartialCorrelationFull.png", bbox_inches="tight")
+    print(f"wrote {args.out / 'rq1PartialCorrelationFull.png'}")
 
 
 if __name__ == "__main__":
