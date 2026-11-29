@@ -1,14 +1,15 @@
 """
 RQ3(a) runtime / accuracy study: for each separable correlate (l2, entropy, support), compare the
 exact solve with RAMP's piecewise linearization ("pwl") and PM's network-flow approximation ("flow")
-on the real datasets (AAMAS 2015, ICLR 2018 from PM/datasets) and a synthetic instance.
+on the six real datasets (shared/benchInstance.realInstance; conflicts forbidden) and a synthetic
+instance.
 avgMaxProb is included with its exact LP for its runtime.
 
 Reported per (dataset, correlate, lambda, method): wall-clock seconds, the exact objective
 sum(s x) + lam * G(x) of the returned x, its gap to the best objective found, the correlate value, and
 the largest entrywise difference from the exact solution.
 
-Usage (repo root): .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py [--datasets aamas2015 iclr2018]
+Usage (repo root): .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py [--datasets ...]
 """
 
 import argparse
@@ -21,6 +22,7 @@ import experimentPaths  # noqa: F401
 from benchInstance import realInstance
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
+from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
 from syntheticInstance import generateInstance
 
@@ -43,7 +45,8 @@ def datasets(names, seed):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "approximation")
-    parser.add_argument("--datasets", nargs="+", default=["synthetic", "aamas2015", "iclr2018"])
+    parser.add_argument("--datasets", nargs="+", default=["synthetic", *REAL_DATASETS],
+                        choices=["synthetic", *REAL_DATASETS])
     parser.add_argument("--lambda-scales", dest="lambdaScales", type=float, nargs="+", default=[0.1, 0.5])
     parser.add_argument("--maxprob", type=float, default=1.0)
     parser.add_argument("--time-limit", dest="timeLimit", type=float, default=600,
