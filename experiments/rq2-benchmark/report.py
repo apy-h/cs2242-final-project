@@ -56,8 +56,11 @@ def methodLabel(key):
 
 
 def recorded(rows, column):
-    """Whether every row has a value for column (ring metrics: adversarial rows only; older runs lack them)."""
-    return all(isinstance(r.get(column), float) and not math.isnan(r[column]) for r in rows)
+    """
+    Whether any row has a value for column (ring metrics: adversarial rows only; older runs lack them).
+    'any', not 'all': one failed run (all NaN) must not hide a column for the whole group.
+    """
+    return any(isinstance(r.get(column), float) and not math.isnan(r[column]) for r in rows)
 
 
 def groupTable(rows):
