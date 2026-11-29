@@ -18,12 +18,12 @@
   "reviewers": 120,
   "methods": [
     "Default",
-    "PLRA",
-    "PM",
-    "PME",
-    "RAMP",
     "MILP",
-    "HotCRP"
+    "HotCRP",
+    "PLRA",
+    "PM-Q",
+    "PM-E",
+    "RAMP"
   ],
   "maxprobs": [
     0.5,

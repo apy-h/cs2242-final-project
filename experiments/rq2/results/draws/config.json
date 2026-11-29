@@ -1,0 +1,20 @@
+{
+  "out": "experiments/rq2/results/draws",
+  "datasets": [
+    "aamas2015",
+    "iclr2018",
+    "preflib1",
+    "preflib2",
+    "preflib3"
+  ],
+  "methods": [
+    "PLRA",
+    "PM-Q",
+    "PM-E",
+    "RAMP"
+  ],
+  "maxprob": 0.9,
+  "draws": 10000,
+  "seed": 0,
+  "jobs": 3
+}

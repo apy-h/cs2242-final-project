@@ -17,6 +17,7 @@ Per draw, averaged over draws (the RAMP paper's desiderata, cf. RAMP/common/anal
 """
 
 import numpy as np
+from scipy import sparse
 
 import rq2Paths  # noqa: F401
 from pmBridge import pmCorrelates
@@ -43,11 +44,12 @@ def coauthorCoReviews(assignment, pairs):
 def twoCycles(assignment, authorship):
     """
     Number of reviewer pairs (a, b) where a reviews a paper b wrote and b reviews a paper a wrote.
-    authorship: (P x R) int, authorship[p, r] = 1 if r wrote p (instance.conflicts()).
+    authorship: (P x R) int, dense or sparse, authorship[p, r] = 1 if r wrote p (instance.conflicts()).
+    Sparse, since a dense R x R product takes seconds per draw on ICLR.
     """
-    reviewsAuthorOf = assignment.T.astype(np.int32) @ authorship  # [a, b]: a reviews a paper b wrote
-    mutual = (reviewsAuthorOf > 0) & (reviewsAuthorOf.T > 0)
-    return int(np.triu(mutual, k=1).sum())
+    # [a, b]: a reviews a paper b wrote
+    reviewsAuthorOf = (sparse.csr_matrix(assignment.T.astype(np.int32)) @ sparse.csr_matrix(authorship)).astype(bool)
+    return int(sparse.triu(reviewsAuthorOf.multiply(reviewsAuthorOf.T), k=1).sum())
 
 
 def exactMetrics(instance, x, defaultReportedQuality, optimalTrueQuality):
@@ -69,10 +71,16 @@ class DrawMetrics:
         self.regionMasks = [instance.region == g for g in range(instance.numRegions)]
         self.senior = instance.seniority >= SENIOR
         self.pairs = coauthorPairArray(instance)
-        self.authorship = instance.conflicts().astype(np.int32)
+        self.authorship = sparse.csr_matrix(instance.conflicts().astype(np.int32))
         self.totals, self.count = {}, 0
 
     def add(self, assignment):
+        for k, v in self.values(assignment).items():
+            self.totals[k] = self.totals.get(k, 0.0) + v
+        self.count += 1
+
+    def values(self, assignment):
+        """The per-draw metrics of one integral (P x R) assignment."""
         inst = self.instance
         regions = sum(assignment[:, mask].any(axis=1).astype(int) for mask in self.regionMasks)
         values = {
@@ -81,9 +89,7 @@ class DrawMetrics:
             "coauthorCoReviews": float(coauthorCoReviews(assignment, self.pairs)),
             "twoCycles": float(twoCycles(assignment, self.authorship)),
         }
-        for k, v in values.items():
-            self.totals[k] = self.totals.get(k, 0.0) + v
-        self.count += 1
+        return values
 
     def means(self):
         return {k: v / self.count for k, v in self.totals.items()}

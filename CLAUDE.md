@@ -2,23 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## TODO (immediate): rerun ICLR 2018 results with its real conflicts
-
-`experiments/rq2/benchInstance.py` now gives ICLR 2018 its real conflicts (PLRA's `mask_matrix`, read as authorship) instead of synthetic authorship. This affects RQ2 and the candidate graph only. Their committed ICLR numbers predate the change, so they are stale. Other datasets are unaffected: their metadata was checked to be identical. All runs need the full Gurobi license (`~/gurobi.lic`), and RQ2's MILP also needs `.venv-milp`. Run from the repo root:
-
-```bash
-# RQ2: the README's results table comes from results/all7 (~25 min)
-.venv/bin/python experiments/rq2/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2/results/all7
-.venv/bin/python experiments/rq2/report.py experiments/rq2/results/all7
-
-# Candidate graph: the README's main table comes from results/document; results/main also has ICLR.
-# Pass --datasets explicitly: the default list now also includes PrefLib, whose results live in results/preflib.
-.venv/bin/python experiments/candidateGraph/run.py --datasets aamas2015 iclr2018 --out experiments/candidateGraph/results/document
-.venv/bin/python experiments/candidateGraph/run.py --datasets aamas2015 iclr2018 --synthetic-models text bids mixed --out experiments/candidateGraph/results/main
-```
-
-Then update the ICLR columns and any ICLR-based claims in `experiments/rq2/README.md` (Results table and findings, e.g. HotCRP's 0.63 loss and the "2-cycles about 33" note) and `experiments/candidateGraph/README.md` (Results table and findings). Remove their "ICLR results predate this change" notes, then delete this TODO. Expect lower ICLR quality: the real conflicts cover 886 of 911 papers, and for 696 papers they remove the single best-matching reviewer. `results/main` in RQ2 and `results/preflib-hotcrp` also contain ICLR, but the README cites `results/all7`.
-
 ## Project
 
 CS2242 final project comparing reviewer–paper assignment algorithms around **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402). The plan is to collect each algorithm's original authors' code, **one folder per algorithm**, and compare them from our own experiment code in `experiments/` (RQ2 runs all seven on the same instances and metrics).

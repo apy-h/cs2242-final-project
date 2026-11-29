@@ -142,9 +142,4 @@ The optimization model (objective and constraints) is the same in both.
 - **Upstream licenses.** `PM/` is MIT. We have the RAMP authors' permission for `RAMP/`. `PLRA/` and `MILP/`
   have no license file.
 
-## Next steps
-
-1. Rerun the ICLR 2018 results of RQ2 and the candidate graph with ICLR's real conflicts (commands in the
-   TODO at the top of [`CLAUDE.md`](CLAUDE.md)); their committed ICLR numbers predate that change.
-
 [`CLAUDE.md`](CLAUDE.md) has the same layout notes, written for coding agents working in this repo.

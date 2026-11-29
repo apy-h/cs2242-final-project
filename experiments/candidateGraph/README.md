@@ -61,8 +61,7 @@ For each dataset and each Stage-A objective:
 
   The rules need this metadata and the real datasets don't have it. The exception is ICLR 2018, which
   uses its real conflicts as its authorship (see the RQ2 README): its conflict, 2-cycle and coauthor
-  rules come from the real data. **The ICLR results below predate this** and used synthetic
-  authorship; rerun to update them.
+  rules come from the real data.
 
 - PrefLib 1–3 are 54 × 31, 52 × 24 and 176 × 146. Like AAMAS they are bid-only. Their results are in a
   separate table below.
@@ -82,24 +81,28 @@ Q₀ = ½, c = 4; 20 candidate-graph runs and 100 BvN draws per row. Full tables
 
 | Quality vs Default (mean) | synthetic (400 × 440) | AAMAS 2015 | ICLR 2018 |
 |---|---|---|---|
-| Candidate graph (PLRA / PM / RAMP Stage A) | 0.894 / 0.894 / 0.893 | 0.767 / 0.764 / 0.762 | 0.658 / 0.657 / 0.660 |
-| BvN status quo (PLRA / PM / RAMP at cap Q₀) | 0.955 / 0.915 / 0.947 | 0.831 / 0.826 / 0.806 | 0.721 / 0.703 / 0.713 |
+| Candidate graph (PLRA / PM / RAMP Stage A) | 0.894 / 0.894 / 0.893 | 0.767 / 0.764 / 0.762 | 0.850 / 0.850 / 0.849 |
+| BvN status quo (PLRA / PM / RAMP at cap Q₀) | 0.954 / 0.915 / 0.947 | 0.833 / 0.826 / 0.806 | 0.909 / 0.855 / 0.888 |
 | Rule violations per assignment, candidate graph | 0 | 0 | 0 |
-| Rule violations per assignment, BvN (PLRA / PM / RAMP) | 333 / 318 / 211 | 453 / 449 / 230 | 711 / 695 / 343 |
+| Rule violations per assignment, BvN (PLRA / PM / RAMP) | 328 / 318 / 210 | 455 / 449 / 230 | 1,140 / 984 / 570 |
 
 1. **G1 holds exactly.**
    - Every candidate-graph output obeyed every rule.
    - BvN outputs broke hundreds of rules per assignment:
      - mostly same-region reviewers on a paper;
-     - plus 55–107 papers with no senior reviewer;
-     - plus 20–60 coauthor pairs and 2-cycles (fewer with RAMP, whose penalties act on bid data).
-2. **The cost is 2–7 points of similarity**, from the smaller Stage-A cap q = Q₀/c = ⅛ and the hard rules.
+     - plus 53–108 papers with no senior reviewer;
+     - plus coauthor pairs and 2-cycles: 1–60 per assignment on synthetic data and AAMAS (fewer with
+       RAMP, whose penalties act on bid data), and 111–297 on ICLR, whose real coauthors are many
+       (6,450 pairs).
+2. **The cost is up to 7 points of similarity**, from the smaller Stage-A cap q = Q₀/c = ⅛ and the hard
+   rules. It is smallest against PM on ICLR (0.5 points), where PM's BvN already gives up quality.
    After the MILP, the Stage-A objective hardly matters: PLRA, PM and RAMP end within 0.005 of each
    other.
 3. **The document's open quantities (§7) are favorable on every dataset:**
    - **γ = 1:** every list was accepted on the first draw (Theorem 2 bound: 0.922);
-   - **δ = 0:** the MILP was feasible on the first candidate graph in every run;
-   - the MILP has 12 variables per paper and solves in under 0.2 s;
+   - **δ = 0 except ICLR with RAMP (δ ≈ 0.05):** one run in 20 needed a second candidate graph; every
+     other run's MILP was feasible on the first;
+   - the MILP has 12 variables per paper and solves in under 0.4 s;
    - the 2-cycle and coauthor constraint counts match Lemma 4's expected values.
 
    **RAMP as Stage A cuts the 2-cycle constraints on AAMAS from about 750 to 32**, confirming the
@@ -122,8 +125,8 @@ The findings above carry over:
 - **G1 holds exactly.** There are 0 violations in every run, against 22–105 per BvN assignment.
 - **The cost is 3–8 points of quality,** slightly more than on the larger datasets.
 - **γ = 1 everywhere.** On PrefLib 2, Theorem 2's bound is weaker (0.762) because c = 3.
-- **δ = 0 except PrefLib 2 with PM (δ ≈ 0.05).** One run in 20 needed a second candidate graph. That
-  is the first infeasible graph observed on any dataset.
+- **δ = 0 except PrefLib 2 with PM (δ ≈ 0.05).** One run in 20 needed a second candidate graph, as on
+  ICLR with RAMP.
 - **RAMP as Stage A again cuts 2-cycle constraints:**
   - PrefLib 3: from 51–68 to about 2;
   - PrefLib 1 and 2: by about 35%.
