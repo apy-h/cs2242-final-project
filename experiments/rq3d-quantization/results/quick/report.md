@@ -1,6 +1,6 @@
 # PM quantization report
 
-Each value is averaged over seeds. Quality is measured on the original similarity: trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input.
+Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality is measured on the original similarity: trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input.
 
 ## adversarial
 

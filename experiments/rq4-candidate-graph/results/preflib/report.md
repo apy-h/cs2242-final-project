@@ -1,6 +1,6 @@
 # Random candidate graph vs BvN
 
-Quality = total similarity of the assignment relative to Default (1 = Default). Violations are per assignment, averaged over runs/draws.
+Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (candidate graph) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
 
 ## 1. Quality and rule violations
 

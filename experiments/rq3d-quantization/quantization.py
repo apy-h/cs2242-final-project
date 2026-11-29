@@ -33,7 +33,7 @@ from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
-from reporting import fmt, table, writeConfig
+from reporting import fmtCi, meanCi, table, writeConfig
 from similarityModels import generateBenchInstance
 from syntheticInstance import generateInstance, manipulationTrials
 
@@ -161,7 +161,7 @@ def buildReport(runDir):
     for row in rows:
         groups[row["dataset"], row["scheme"], row["levels"], row["method"], row["maxprob"]].append(row)
     sections = ["# PM quantization report",
-                "Each value is averaged over seeds. Quality is measured on the original similarity: "
+                "Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality is measured on the original similarity: "
                 "trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input."]
     for dataset in sorted({r["dataset"] for r in rows}):
         columns = ["trueQuality", "observedQuality"] + list(CORRELATES) + (ROBUSTNESS if dataset == "adversarial" else [])
@@ -173,7 +173,7 @@ def buildReport(runDir):
             label = "continuous" if key[1] == "continuous" else f"{key[1]} k={key[2]}"
             method = key[3] if key[3] == "Default" else f"PMQ Q={float(key[4]):g}"
             body.append([method, label, group[0]["distinctLevels"]]
-                        + [fmt(np.mean([float(r[c]) for r in group])) for c in columns])
+                        + [fmtCi(*meanCi([float(r[c]) for r in group])) for c in columns])
         sections += [f"## {dataset}", table(["method", "input", "distinct levels"] + columns, body)]
     report = "\n\n".join(sections) + "\n"
     (runDir / "report.md").write_text(report)

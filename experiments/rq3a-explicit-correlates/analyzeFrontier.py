@@ -24,7 +24,7 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
-from reporting import directions, fmt, loadRows, table
+from reporting import directions, fmtCi, loadRows, meanCi, table
 
 TARGETS = (0.85, 0.90, 0.95)
 TEXT_FIELDS = ("family", "dataset")
@@ -46,7 +46,9 @@ def interpolate(points, target):
 
 
 def matchedValues(rows, metrics):
-    """{(family, target, metric): mean over instances of the interpolated value}."""
+    """
+    ({(family, target, metric): mean over instances of the interpolated value}, {...: 95% CI half-width}).
+    """
     perInstance = defaultdict(list)
     for row in rows:
         perInstance[row["instance"], row["family"]].append(row)
@@ -56,12 +58,14 @@ def matchedValues(rows, metrics):
             for metric in metrics:
                 collected[family, target, metric].append(
                     interpolate([(r["trueQuality"], r[metric]) for r in group], target))
-    out = {}
+    means, halves = {}, {}
     for key, values in collected.items():
         values = np.array(values)
         # Only report a family at a target if it reaches it on at least half the instances.
-        out[key] = float(np.nanmean(values)) if np.isfinite(values).sum() * 2 >= len(values) else np.nan
-    return out
+        reached = np.isfinite(values).sum() * 2 >= len(values)
+        mean, half = meanCi(values)
+        means[key], halves[key] = (float(mean), float(half)) if reached else (np.nan, np.nan)
+    return means, halves
 
 
 def buildReport(runDir):
@@ -79,15 +83,16 @@ def buildReport(runDir):
 def reportSections(rows, title, desiderata, level):
     metrics = metricsFor(desiderata)
     families = [f for f in FAMILY_ORDER if any(r["family"] == f for r in rows)]
-    values = matchedValues(rows, metrics)
+    values, halves = matchedValues(rows, metrics)
     numInstances = len({r["instance"] for r in rows})
     sections = [title,
-                f"{numInstances} instances. Every value is interpolated at the given true quality and averaged "
+                f"{numInstances} instances. Every value is interpolated at the given true quality; mean ± 95% CI "
                 f"over instances. Directions: {directions(metrics)}."]
 
     winners = []
     for target in TARGETS:
-        body = [[family] + [fmt(values[family, target, m]) for m in metrics] for family in families]
+        body = [[family] + [fmtCi(values[family, target, m], halves[family, target, m]) for m in metrics]
+                for family in families]
         sections += [f"{level} At true quality {target:g}", table(["family"] + list(metrics), body)]
         for metric, sign in desiderata.items():
             if metric == "trueQuality":

@@ -28,7 +28,7 @@ import experimentPaths  # noqa: F401
 from desiderata import ALL_DESIDERATA, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS
-from reporting import directions, fmt, loadRows, table
+from reporting import directions, fmt, fmtCi, loadRows, meanCi, table
 
 TEXT_FIELDS = ("algorithm", "label", "param", "dataset")
 
@@ -48,7 +48,7 @@ def correlation(a, b):
 
 
 def correlationTable(rows, partial, desiderata):
-    """Mean (sd) over instances of the oriented (partial) Spearman correlation."""
+    """Mean ± 95% CI over instances of the oriented (partial) Spearman correlation."""
     byInstance = defaultdict(list)
     for row in rows:
         if row["algorithm"] in PM_ALGORITHMS:
@@ -70,7 +70,7 @@ def correlationTable(rows, partial, desiderata):
         for c in CORRELATES:
             values = np.array(perPair[c, d])
             values = values[np.isfinite(values)]
-            cells.append(f"{fmt(values.mean())} ({fmt(values.std())})" if values.size else "–")
+            cells.append(fmtCi(*meanCi(values)) if values.size else "–")
         body.append(cells)
     return table(["desideratum \\ correlate"] + list(CORRELATES), body)
 
@@ -81,7 +81,7 @@ def meansTable(rows, metrics):
         groups[row["label"], row["maxprob"]].append(row)
     order = sorted(groups, key=lambda k: (k[1], k[0]))
     keys = ["reportedQuality"] + list(metrics)
-    body = [[label, fmt(q)] + [fmt(np.nanmean([r[k] for r in groups[label, q]])) for k in keys]
+    body = [[label, fmt(q)] + [fmtCi(*meanCi([r[k] for r in groups[label, q]])) for k in keys]
             for label, q in order]
     return table(["method", "Q"] + keys, body)
 
@@ -89,8 +89,8 @@ def meansTable(rows, metrics):
 def pairedTable(rows, isBaseline, isCandidate, metrics):
     """
     For each (instance, Q), compare every candidate row with the baseline row. Cells are the mean
-    oriented difference (positive = candidate better) and, in brackets, the share of pairs where the
-    candidate is strictly better (by more than 1e-6).
+    oriented difference ± its 95% CI (positive = candidate better) and, in brackets, the share of pairs
+    where the candidate is strictly better (by more than 1e-6).
     """
     baseline = {(r["instance"], r["maxprob"]): r for r in rows if isBaseline(r)}
     diffs = defaultdict(lambda: defaultdict(list))
@@ -106,7 +106,7 @@ def pairedTable(rows, isBaseline, isCandidate, metrics):
         for k in metrics:
             values = np.array(diffs[label][k])
             values = values[np.isfinite(values)]
-            cells.append(f"{fmt(values.mean())} [{np.mean(values > 1e-6):.0%}]" if values.size else "–")
+            cells.append(f"{fmtCi(*meanCi(values))} [{np.mean(values > 1e-6):.0%}]" if values.size else "–")
         body.append(cells)
     return table(["method"] + list(metrics), body)
 
@@ -134,6 +134,7 @@ def buildReport(runDir):
         setting,
         f"Directions: correlates {directions(CORRELATES)}; desiderata {directions(desiderata)}.",
         "## 1. Means per method and Q",
+        "Mean ± 95% CI over instances (one value per real dataset, so no interval there).",
     ]
     if "dataset" in rows[0]:  # sizes differ across real datasets, so show each one separately
         for name in dict.fromkeys(r["dataset"] for r in rows):
@@ -142,7 +143,7 @@ def buildReport(runDir):
         sections.append(meansTable(rows, metrics))
     sections += [
         "## 2. Spearman correlation, correlate vs desideratum",
-        "Within each instance over the PM-paper assignments; mean (sd) over instances. "
+        "Within each instance over the PM-paper assignments; mean ± 95% CI over instances. "
         "Positive = a better correlate goes with a better desideratum.",
         correlationTable(rows, False, desiderata),
         "## 3. Partial Spearman correlation, controlling for Q and reported quality",
@@ -150,8 +151,8 @@ def buildReport(runDir):
         "when it ranks exactly like reported quality, as on real data where they are the same).",
         correlationTable(rows, True, desiderata),
         "## 4. PM vs PLRA at the same Q",
-        "Mean oriented difference (positive = PM better) and [share of (instance, Q) pairs where PM is "
-        "better].",
+        "Mean oriented difference ± 95% CI (positive = PM better) and [share of (instance, Q) pairs where "
+        "PM is better].",
         pairedTable(rows, lambda r: r["algorithm"] == "PLRA", lambda r: r["algorithm"] in ("PMQ", "PME"),
                     metrics),
     ]

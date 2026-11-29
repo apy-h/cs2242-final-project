@@ -1,24 +1,24 @@
 # RQ3(c): randomized perturbation functions
 
-Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows average over seeds.
+Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows average over seeds (mean ± 95% CI).
 
 ## synthetic
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
-| PLRA | 0.3 | 0.871 | 0.9 | 0.9 | 0 | 0.756 | 0.536 | 0.3 | 0.0172 |
-| PLRA | 0.4 | 0.915 | 1.2 | 1.2 | 0 | 0.924 | 0.677 | 0.4 | 0.0191 |
-| PLRA | 0.5 | 0.943 | 1.5 | 1.5 | 0 | 1 | 0.808 | 0.5 | 0.0168 |
-| PLRA | 0.7 | 0.974 | 2.1 | 2.1 | 0 | 1 | 0.97 | 0.7 | 0.0172 |
-| PLRA | 1.0 | 1 | 3 | 3 | 0 | 1 | 1 | 1 | 0.0184 |
-| fixed beta | 0.1 | 0.986 | 2.71 | 2.71 | 0 | 1 | 0.989 | 0.874 | 0.0366 |
-| fixed beta | 0.25 | 0.946 | 1.82 | 1.82 | 0 | 0.986 | 0.92 | 0.586 | 0.0352 |
-| fixed beta | 0.5 | 0.898 | 1.21 | 1.21 | 0 | 0.866 | 0.762 | 0.408 | 0.0351 |
-| fixed beta | 0.75 | 0.859 | 0.936 | 0.936 | 0 | 0.748 | 0.662 | 0.324 | 0.0447 |
-| fixed beta | 1.0 | 0.825 | 0.783 | 0.783 | 0 | 0.674 | 0.562 | 0.273 | 0.035 |
-| random beta | U{0.1,0.25,0.5,0.75,1} | 0.902 | 1.47 | 1.49 | 0.0174 | 0.85 | 0.779 | 0.491 | 0.0373 |
-| A_mix | average of fixed | 0.902 | 1.47 | 1.47 | 0 | 0.926 | 0.832 | 0.491 | – |
-| per-pair beta | U[0.1,1] | 0.907 | 1.42 | 1.57 | 0.154 | 0.912 | 0.789 | 0.522 | 0.0367 |
+| PLRA | 0.3 | 0.871 ± 0.00424 | 0.9 ± 1.54e-16 | 0.9 ± 1.54e-16 | 0 ± 0 | 0.756 ± 0.0444 | 0.536 ± 0.00887 | 0.3 ± 6.89e-17 | 0.0172 ± 0.000593 |
+| PLRA | 0.4 | 0.915 ± 0.00195 | 1.2 ± 0 | 1.2 ± 0 | 0 ± 0 | 0.924 ± 0.0689 | 0.677 ± 0.00943 | 0.4 ± 2.9e-16 | 0.0191 ± 0.00613 |
+| PLRA | 0.5 | 0.943 ± 0.00261 | 1.5 ± 0 | 1.5 ± 0 | 0 ± 0 | 1 ± 0 | 0.808 ± 0.0163 | 0.5 ± 0 | 0.0168 ± 0.000443 |
+| PLRA | 0.7 | 0.974 ± 0.00158 | 2.1 ± 0 | 2.1 ± 0 | 0 ± 0 | 1 ± 0 | 0.97 ± 0.00308 | 0.7 ± 0 | 0.0172 ± 0.000573 |
+| PLRA | 1.0 | 1 ± 0 | 3 ± 0 | 3 ± 0 | 0 ± 0 | 1 ± 0 | 1 ± 0 | 1 ± 0 | 0.0184 ± 0.00414 |
+| fixed beta | 0.1 | 0.986 ± 0.000577 | 2.71 ± 0.338 | 2.71 ± 0.338 | 0 ± 0 | 1 ± 0 | 0.989 ± 0.013 | 0.874 ± 0.0133 | 0.0366 ± 0.00334 |
+| fixed beta | 0.25 | 0.946 ± 0.00156 | 1.82 ± 0.232 | 1.82 ± 0.232 | 0 ± 0 | 0.986 ± 0.0272 | 0.92 ± 0.019 | 0.586 ± 0.00492 | 0.0352 ± 0.000651 |
+| fixed beta | 0.5 | 0.898 ± 0.00337 | 1.21 ± 0.134 | 1.21 ± 0.134 | 0 ± 0 | 0.866 ± 0.0478 | 0.762 ± 0.0183 | 0.408 ± 0.0088 | 0.0351 ± 0.000824 |
+| fixed beta | 0.75 | 0.859 ± 0.00212 | 0.936 ± 0.133 | 0.936 ± 0.133 | 0 ± 0 | 0.748 ± 0.0688 | 0.662 ± 0.0175 | 0.324 ± 0.00764 | 0.0447 ± 0.0224 |
+| fixed beta | 1.0 | 0.825 ± 0.00166 | 0.783 ± 0.103 | 0.783 ± 0.103 | 0 ± 0 | 0.674 ± 0.0689 | 0.562 ± 0.0195 | 0.273 ± 0.00665 | 0.035 ± 0.000687 |
+| random beta | U{0.1,0.25,0.5,0.75,1} | 0.902 ± 0.00147 | 1.47 ± 0.188 | 1.49 ± 0.171 | 0.0174 ± 0.0239 | 0.85 ± 0.0303 | 0.779 ± 0.00965 | 0.491 ± 0.00521 | 0.0373 ± 0.00447 |
+| A_mix | average of fixed | 0.902 ± 0.00147 | 1.47 ± 0.188 | 1.47 ± 0.188 | 0 ± 0 | 0.926 ± 0.0242 | 0.832 ± 0.0203 | 0.491 ± 0.00521 | – |
+| per-pair beta | U[0.1,1] | 0.907 ± 0.00331 | 1.42 ± 0.175 | 1.57 ± 0.184 | 0.154 ± 0.161 | 0.912 ± 0.0648 | 0.789 ± 0.0407 | 0.522 ± 0.012 | 0.0367 ± 0.00166 |
 
 ## preflib1
 
@@ -134,12 +134,12 @@ Lower is better for every metric here. '–' = the frontier does not reach that 
 
 | dataset | random arm | quality | metric | random arm | fixed beta at same quality | PLRA at same quality | A_mix |
 |---|---|---|---|---|---|---|---|
-| synthetic | random beta | 0.902 | worstGain | 1.47 | 1.27 | 1.11 | 1.47 |
-| synthetic | random beta | 0.902 | groupHitProb | 0.85 | 0.879 | 0.877 | 0.926 |
-| synthetic | random beta | 0.902 | ringHitProb | 0.779 | 0.777 | 0.637 | 0.832 |
-| synthetic | per-pair beta | 0.907 | worstGain | 1.42 | 1.33 | 1.14 | – |
-| synthetic | per-pair beta | 0.907 | groupHitProb | 0.912 | 0.89 | 0.893 | – |
-| synthetic | per-pair beta | 0.907 | ringHitProb | 0.789 | 0.792 | 0.651 | – |
+| synthetic | random beta | 0.902 | worstGain | 1.47 ± 0.188 | 1.27 ± 0.157 | 1.11 ± 0.0184 | 1.47 ± 0.188 |
+| synthetic | random beta | 0.902 | groupHitProb | 0.85 ± 0.0303 | 0.879 ± 0.0381 | 0.877 ± 0.0604 | 0.926 ± 0.0242 |
+| synthetic | random beta | 0.902 | ringHitProb | 0.779 ± 0.00965 | 0.777 ± 0.0234 | 0.637 ± 0.00987 | 0.832 ± 0.0203 |
+| synthetic | per-pair beta | 0.907 | worstGain | 1.42 ± 0.175 | 1.33 ± 0.164 | 1.14 ± 0.0271 | – |
+| synthetic | per-pair beta | 0.907 | groupHitProb | 0.912 ± 0.0648 | 0.89 ± 0.0347 | 0.893 ± 0.0646 | – |
+| synthetic | per-pair beta | 0.907 | ringHitProb | 0.789 ± 0.0407 | 0.792 ± 0.0187 | 0.651 ± 0.0134 | – |
 | preflib1 | random beta | 0.883 | worstGain | 1.62 | 1.86 | 1.88 | 1.62 |
 | preflib1 | random beta | 0.883 | groupHitProb | 0.964 | 0.99 | 1 | 0.98 |
 | preflib1 | per-pair beta | 0.884 | worstGain | 2 | 1.87 | 1.89 | – |

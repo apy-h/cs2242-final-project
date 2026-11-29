@@ -6,6 +6,8 @@ Directions: correlates avgMaxProb (lower = better), supportSize (higher = better
 
 ## 1. Means per method and Q
 
+Mean ± 95% CI over instances (one value per real dataset, so no interval there).
+
 ### preflib1
 
 | method | Q | reportedQuality | avgMaxProb | supportSize | entropy | l2Norm | trueQuality | manipulationGain | reviewerSetCollision | groupMass | groupHitProb | groupMajorityProb |
@@ -54,16 +56,16 @@ Directions: correlates avgMaxProb (lower = better), supportSize (higher = better
 
 ## 2. Spearman correlation, correlate vs desideratum
 
-Within each instance over the PM-paper assignments; mean (sd) over instances. Positive = a better correlate goes with a better desideratum.
+Within each instance over the PM-paper assignments; mean ± 95% CI over instances. Positive = a better correlate goes with a better desideratum.
 
 | desideratum \ correlate | avgMaxProb | supportSize | entropy | l2Norm |
 |---|---|---|---|---|
-| trueQuality | -0.997 (0.0035) | -0.956 (0) | -0.976 (0.0175) | -0.993 (0) |
-| manipulationGain | 0.976 (0.0105) | 0.942 (0.014) | 0.955 (0.0035) | 0.972 (0.014) |
-| reviewerSetCollision | 0.983 (0.0105) | 0.984 (0.00701) | 0.997 (0.0035) | 0.997 (0.0035) |
-| groupMass | 0.853 (0.133) | 0.753 (0.196) | 0.811 (0.14) | 0.829 (0.157) |
-| groupHitProb | 0.583 (0.357) | 0.487 (0.437) | 0.55 (0.384) | 0.55 (0.384) |
-| groupMajorityProb | 0.818 (0.163) | 0.742 (0.17) | 0.772 (0.142) | 0.8 (0.17) |
+| trueQuality | -0.997 ± 0.0444 | -0.956 ± 0 | -0.976 ± 0.222 | -0.993 ± 0 |
+| manipulationGain | 0.976 ± 0.133 | 0.942 ± 0.178 | 0.955 ± 0.0444 | 0.972 ± 0.178 |
+| reviewerSetCollision | 0.983 ± 0.133 | 0.984 ± 0.089 | 0.997 ± 0.0444 | 0.997 ± 0.0444 |
+| groupMass | 0.853 ± 1.69 | 0.753 ± 2.49 | 0.811 ± 1.78 | 0.829 ± 2 |
+| groupHitProb | 0.583 ± 4.54 | 0.487 ± 5.56 | 0.55 ± 4.88 | 0.55 ± 4.88 |
+| groupMajorityProb | 0.818 ± 2.07 | 0.742 ± 2.16 | 0.772 ± 1.8 | 0.8 ± 2.16 |
 
 ## 3. Partial Spearman correlation, controlling for Q and reported quality
 
@@ -72,23 +74,23 @@ Within each instance over the PM-paper assignments; mean (sd) over instances. Po
 | desideratum \ correlate | avgMaxProb | supportSize | entropy | l2Norm |
 |---|---|---|---|---|
 | trueQuality | – | – | – | – |
-| manipulationGain | -0.225 (0) | -0.0375 (0.0266) | -0.175 (0.1) | -0.15 (0.075) |
-| reviewerSetCollision | -0.262 (0) | 0.827 (0.0753) | 0.963 (0.0372) | 0.917 (0.0832) |
-| groupMass | 0.00956 (0) | -0.269 (0.278) | -0.214 (0.22) | -0.212 (0.222) |
-| groupHitProb | 0.354 (0) | -0.0619 (0.418) | 0.00903 (0.421) | -0.124 (0.288) |
-| groupMajorityProb | 0.0145 (0) | -0.512 (0.315) | -0.489 (0.311) | -0.397 (0.219) |
+| manipulationGain | -0.225 | -0.0375 ± 0.338 | -0.175 ± 1.27 | -0.15 ± 0.953 |
+| reviewerSetCollision | -0.262 | 0.827 ± 0.956 | 0.963 ± 0.473 | 0.917 ± 1.06 |
+| groupMass | 0.00956 | -0.269 ± 3.53 | -0.214 ± 2.79 | -0.212 ± 2.81 |
+| groupHitProb | 0.354 | -0.0619 ± 5.31 | 0.00903 ± 5.35 | -0.124 ± 3.66 |
+| groupMajorityProb | 0.0145 | -0.512 ± 4 | -0.489 ± 3.95 | -0.397 ± 2.78 |
 
 ## 4. PM vs PLRA at the same Q
 
-Mean oriented difference (positive = PM better) and [share of (instance, Q) pairs where PM is better].
+Mean oriented difference ± 95% CI (positive = PM better) and [share of (instance, Q) pairs where PM is better].
 
 | method | avgMaxProb | supportSize | entropy | l2Norm | trueQuality | manipulationGain | reviewerSetCollision | groupMass | groupHitProb | groupMajorityProb |
 |---|---|---|---|---|---|---|---|---|---|---|
-| PME(alpha=1) | 0.124 [100%] | 511 [100%] | 111 [100%] | 2.25 [100%] | -0.0161 [0%] | 0.173 [100%] | 0.468 [100%] | -0.0146 [25%] | -0.121 [25%] | 0.0375 [50%] |
-| PME(alpha=3) | 0.301 [100%] | 923 [100%] | 194 [100%] | 4.15 [100%] | -0.133 [0%] | 0.334 [100%] | 0.547 [100%] | 0.378 [75%] | -0.117 [50%] | 0.267 [75%] |
-| PMQ(beta=0.25) | 0.101 [100%] | 453 [100%] | 98.9 [100%] | 1.97 [100%] | -0.00523 [0%] | 0.156 [100%] | 0.425 [100%] | -0.0217 [25%] | -0.142 [25%] | 0.025 [50%] |
-| PMQ(beta=0.5) | 0.207 [100%] | 620 [100%] | 133 [100%] | 2.87 [100%] | -0.0508 [0%] | 0.232 [100%] | 0.517 [100%] | 0.0832 [50%] | -0.125 [25%] | 0.112 [50%] |
-| PMQ(beta=1) | 0.386 [100%] | 954 [100%] | 214 [100%] | 4.73 [100%] | -0.189 [0%] | 0.428 [100%] | 0.552 [100%] | 0.585 [100%] | 2.78e-17 [75%] | 0.367 [75%] |
+| PME(alpha=1) | 0.124 ± 0.182 [100%] | 511 ± 374 [100%] | 111 ± 69.3 [100%] | 2.25 ± 1.8 [100%] | -0.0161 ± 0.0272 [0%] | 0.173 ± 0.253 [100%] | 0.468 ± 0.706 [100%] | -0.0146 ± 0.396 [25%] | -0.121 ± 0.38 [25%] | 0.0375 ± 0.202 [50%] |
+| PME(alpha=3) | 0.301 ± 0.447 [100%] | 923 ± 416 [100%] | 194 ± 116 [100%] | 4.15 ± 3.45 [100%] | -0.133 ± 0.146 [0%] | 0.334 ± 0.445 [100%] | 0.547 ± 0.805 [100%] | 0.378 ± 0.926 [75%] | -0.117 ± 0.395 [50%] | 0.267 ± 0.478 [75%] |
+| PMQ(beta=0.25) | 0.101 ± 0.143 [100%] | 453 ± 423 [100%] | 98.9 ± 63.9 [100%] | 1.97 ± 1.42 [100%] | -0.00523 ± 0.00906 [0%] | 0.156 ± 0.22 [100%] | 0.425 ± 0.628 [100%] | -0.0217 ± 0.342 [25%] | -0.142 ± 0.372 [25%] | 0.025 ± 0.275 [50%] |
+| PMQ(beta=0.5) | 0.207 ± 0.331 [100%] | 620 ± 388 [100%] | 133 ± 91 [100%] | 2.87 ± 2.73 [100%] | -0.0508 ± 0.0873 [0%] | 0.232 ± 0.357 [100%] | 0.517 ± 0.787 [100%] | 0.0832 ± 0.611 [50%] | -0.125 ± 0.392 [25%] | 0.112 ± 0.308 [50%] |
+| PMQ(beta=1) | 0.386 ± 0.46 [100%] | 954 ± 382 [100%] | 214 ± 114 [100%] | 4.73 ± 3.48 [100%] | -0.189 ± 0.151 [0%] | 0.428 ± 0.46 [100%] | 0.552 ± 0.807 [100%] | 0.585 ± 0.941 [100%] | 2.78e-17 ± 0.422 [75%] | 0.367 ± 0.539 [75%] |
 
 ## 5. Goodhart: correlate-targeted programs vs PMQ(beta=0.5) at matched quality
 
@@ -96,6 +98,6 @@ Positive = the correlate-targeted program is better.
 
 | method | avgMaxProb | supportSize | entropy | l2Norm | trueQuality | manipulationGain | reviewerSetCollision | groupMass | groupHitProb | groupMajorityProb |
 |---|---|---|---|---|---|---|---|---|---|---|
-| maxEntropy | -0.0806 [0%] | 303 [100%] | 19.1 [100%] | -0.149 [0%] | -8.67e-08 [0%] | -0.0445 [25%] | 8.8e-05 [50%] | 0.0482 [75%] | -0.00833 [50%] | 0.025 [75%] |
-| minAvgMaxProb | 0.0539 [100%] | -406 [0%] | -52 [0%] | -0.868 [0%] | -8.67e-08 [0%] | 0.144 [100%] | -0.0818 [0%] | -0.052 [50%] | -0.00417 [25%] | -0.0208 [50%] |
-| minL2 | -0.0148 [0%] | 70.8 [100%] | 9.38 [100%] | 0.0684 [100%] | -8.67e-08 [0%] | -0.0107 [25%] | 0.00256 [75%] | 0.00327 [50%] | -0.0208 [25%] | -0.0458 [25%] |
+| maxEntropy | -0.0806 ± 0.127 [0%] | 303 ± 362 [100%] | 19.1 ± 25.2 [100%] | -0.149 ± 0.23 [0%] | -8.67e-08 ± 6.41e-09 [0%] | -0.0445 ± 0.0836 [25%] | 8.8e-05 ± 0.00281 [50%] | 0.0482 ± 0.0879 [75%] | -0.00833 ± 0.103 [50%] | 0.025 ± 0.0552 [75%] |
+| minAvgMaxProb | 0.0539 ± 0.069 [100%] | -406 ± 324 [0%] | -52 ± 43.7 [0%] | -0.868 ± 0.536 [0%] | -8.67e-08 ± 6.41e-09 [0%] | 0.144 ± 0.228 [100%] | -0.0818 ± 0.121 [0%] | -0.052 ± 0.368 [50%] | -0.00417 ± 0.0876 [25%] | -0.0208 ± 0.147 [50%] |
+| minL2 | -0.0148 ± 0.0216 [0%] | 70.8 ± 101 [100%] | 9.38 ± 12.6 [100%] | 0.0684 ± 0.0922 [100%] | -8.67e-08 ± 6.41e-09 [0%] | -0.0107 ± 0.0202 [25%] | 0.00256 ± 0.00676 [75%] | 0.00327 ± 0.0563 [50%] | -0.0208 ± 0.0588 [25%] | -0.0458 ± 0.102 [25%] |

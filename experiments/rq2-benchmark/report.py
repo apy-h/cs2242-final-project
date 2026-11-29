@@ -12,12 +12,11 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import numpy as np
 
 import experimentPaths  # noqa: F401
 from benchMetrics import METRICS
 from methods import METHODS, RANDOMIZED
-from reporting import directions, fmt, loadRows, table
+from reporting import directions, fmtCi, loadRows, meanCi, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
 LEGACY_NAMES = {"PM": "PM-Q"}  # runs made before PM-E was added (results/quick)
@@ -45,7 +44,7 @@ def groupTable(rows):
     for row in rows:
         byMethod[methodKey(row)].append(row)
     columns = list(METRICS) + ["seconds"]
-    body = [[methodLabel(k), str(len(byMethod[k]))] + [fmt(np.mean([r[c] for r in byMethod[k]]))
+    body = [[methodLabel(k), str(len(byMethod[k]))] + [fmtCi(*meanCi([r[c] for r in byMethod[k]]))
                                                          for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
@@ -57,7 +56,7 @@ def qualityShiftTable(rows):
     for row in rows:
         cells[methodKey(row), groupKey(row)].append(1 - row["trueQuality"])
     keys = sorted({methodKey(r) for r in rows}, key=methodOrder)
-    body = [[methodLabel(k)] + [fmt(np.mean(cells[k, g])) if cells[k, g] else "–" for g in groups]
+    body = [[methodLabel(k)] + [fmtCi(*meanCi(cells[k, g])) if cells[k, g] else "–" for g in groups]
             for k in keys]
     return table(["method"] + groups, body)
 
@@ -67,6 +66,7 @@ def buildReport(runDir):
     for row in rows:
         row["method"] = LEGACY_NAMES.get(row["method"], row["method"])
     sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(METRICS)}.",
+                "Synthetic groups: mean ± 95% CI over seeds (n = seeds); real datasets: one run each.",
                 "## Quality loss (1 - trueQuality) by dataset group",
                 "How much true quality each method gives up relative to the best possible assignment.",
                 qualityShiftTable(rows)]

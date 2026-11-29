@@ -4,7 +4,7 @@ trueQuality = quality on the real scores, relative to Default.
 
 ## preflib1
 
-1 instances. Every value is interpolated at the given true quality and averaged over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
+1 instances. Every value is interpolated at the given true quality; mean ± 95% CI over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
 
 ### At true quality 0.85
 
@@ -67,7 +67,7 @@ trueQuality = quality on the real scores, relative to Default.
 
 ## preflib2
 
-1 instances. Every value is interpolated at the given true quality and averaged over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
+1 instances. Every value is interpolated at the given true quality; mean ± 95% CI over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
 
 ### At true quality 0.85
 
@@ -130,7 +130,7 @@ trueQuality = quality on the real scores, relative to Default.
 
 ## preflib3
 
-1 instances. Every value is interpolated at the given true quality and averaged over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
+1 instances. Every value is interpolated at the given true quality; mean ± 95% CI over instances. Directions: avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), manipulationGain (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better), reviewerSetCollision (lower = better).
 
 ### At true quality 0.85
 

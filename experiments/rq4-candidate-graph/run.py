@@ -32,6 +32,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 import experimentPaths  # noqa: F401
 from benchInstance import NUM_REGIONS, realInstance
@@ -40,7 +41,7 @@ from assignmentMetrics import coauthorPairArray
 from bvnSampler import BvnSampler
 from candidateGraph import runPipeline
 from methods import runDefault, runPlra, runPmq, runRamp
-from reporting import fmt, table, writeConfig
+from reporting import fmt, fmtCi, table, writeConfig
 from rules import RULES, ruleViolations
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 from stageA import OBJECTIVES, autoC, autoRho, solveStageA
@@ -48,7 +49,7 @@ from stageA import OBJECTIVES, autoC, autoRho, solveStageA
 HERE = Path(__file__).resolve().parent
 
 FIELDS = (["instance", "similarityModel", "objective", "pipeline", "Q0", "c", "q", "rho", "runs",
-           "stageASeconds", "expectedQuality", "meanQuality", "minQuality", "X2", "Xco",
+           "stageASeconds", "expectedQuality", "meanQuality", "sdQuality", "minQuality", "X2", "Xco",
            "gammaHat", "gammaBound", "deltaHat", "meanGraphs", "maxListAttempts", "meanTwoCycleConstraints",
            "twoCycleConstraintBound", "meanCoauthorConstraints", "coauthorConstraintBound", "meanVariables",
            "meanMilpSeconds", "meanRunSeconds"] + [f"viol_{r}" for r in RULES])
@@ -118,6 +119,7 @@ def runInstance(args, instance, writer):
         writer.writerow({**base, "objective": objective, "pipeline": "candidateGraph", "runs": args.runs,
                          "stageASeconds": stageASeconds, "expectedQuality": quality(x),
                          "meanQuality": np.mean([r["quality"] for r in runs]),
+                         "sdQuality": np.std([r["quality"] for r in runs], ddof=1),
                          "minQuality": np.min([r["quality"] for r in runs]), "X2": x2, "Xco": xco,
                          "gammaHat": gammaHat, "gammaBound": gammaBound,
                          "deltaHat": float((graphs - 1).sum() / graphs.sum()), "meanGraphs": graphs.mean(),
@@ -148,6 +150,7 @@ def runInstance(args, instance, writer):
         writer.writerow({**base, "objective": objective, "pipeline": "BvN", "q": args.Q0, "rho": 1.0,
                          "runs": args.bvnDraws, "stageASeconds": result.seconds,
                          "expectedQuality": quality(result.x), "meanQuality": np.mean(qualities),
+                         "sdQuality": np.std(qualities, ddof=1),
                          "minQuality": np.min(qualities), "X2": x2, "Xco": xco,
                          "meanRunSeconds": (time.time() - start) / args.bvnDraws,
                          **{f"viol_{rule}": violations[rule] / args.bvnDraws for rule in RULES}})
@@ -164,20 +167,30 @@ def buildReport(runDir):
         groups[dataset, row["objective"], row["pipeline"]].append(row)
 
     def mean(key, subset):
-        values = [float(r[key]) for r in subset if r[key] not in ("", None)]
+        values = [float(r[key]) for r in subset if r.get(key) not in ("", None)]
         return np.mean(values) if values else np.nan
+
+    def qualityCi(subset):
+        """Mean quality ± 95% CI over the runs / draws (runs before sdQuality existed: mean only)."""
+        values = [(float(r["meanQuality"]), float(r["sdQuality"]), int(r["runs"])) for r in subset
+                  if r.get("sdQuality") not in ("", None)]
+        if len(values) != 1:
+            return fmt(mean("meanQuality", subset))
+        m, sd, n = values[0]
+        return fmtCi(m, stats.t.ppf(0.975, n - 1) * sd / np.sqrt(n))
 
     sections = ["# Random candidate graph vs BvN",
                 "Quality = total similarity of the assignment relative to Default (1 = Default). "
-                "Violations are per assignment, averaged over runs/draws."]
+                "Mean quality ± 95% CI over the runs (candidate graph) or draws (BvN), where the run recorded "
+                "its spread. Violations are per assignment, averaged over runs/draws."]
     quality = [["dataset", "objective", "candidate graph quality (mean / min)", "BvN quality (mean / min)",
                 "candidate graph violations", "BvN violations"]]
     for key in sorted({(k[0], k[1]) for k in groups}):
         cg, bvn = groups.get((*key, "candidateGraph"), []), groups.get((*key, "BvN"), [])
         if not cg or not bvn:
             continue
-        quality.append([key[0], key[1], f"{fmt(mean('meanQuality', cg))} / {fmt(mean('minQuality', cg))}",
-                        f"{fmt(mean('meanQuality', bvn))} / {fmt(mean('minQuality', bvn))}",
+        quality.append([key[0], key[1], f"{qualityCi(cg)} / {fmt(mean('minQuality', cg))}",
+                        f"{qualityCi(bvn)} / {fmt(mean('minQuality', bvn))}",
                         fmt(sum(mean(f"viol_{r}", cg) for r in RULES)), fmt(sum(mean(f"viol_{r}", bvn) for r in RULES))])
     sections += ["## 1. Quality and rule violations", table(quality[0], quality[1:])]
 

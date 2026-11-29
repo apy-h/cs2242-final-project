@@ -49,7 +49,7 @@ from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from pmDatasets import REAL_DATASETS
 from realSweep import drawTrials
-from reporting import fmt, table, writeConfig
+from reporting import fmt, fmtCi, meanCi, table, writeConfig
 from syntheticInstance import generateInstance, manipulationTrials
 
 HERE = Path(__file__).resolve().parent
@@ -220,7 +220,7 @@ def buildReport(runDir):
                 "Gains = expected number of attackers on the target after the attack minus before (lower = more "
                 "robust). worstGain: the attacker best-responds to the family without seeing the draw. "
                 "valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows "
-                "average over seeds."]
+                "average over seeds (mean ± 95% CI)."]
     compare = [["dataset", "random arm", "quality", "metric", "random arm", "fixed beta at same quality",
                 "PLRA at same quality", "A_mix"]]
     for dataset in dict.fromkeys(r["dataset"] for r in rows):
@@ -228,7 +228,7 @@ def buildReport(runDir):
         byArm = defaultdict(list)
         for r in subset:
             byArm[r["arm"], r["param"]].append(r)
-        body = [[arm, param] + [fmt(np.nanmean([r[k] for r in group])) for k in
+        body = [[arm, param] + [fmtCi(*meanCi([r[k] for r in group])) for k in
                                 ["quality", "worstGain", "awareWorstGain", "valueOfHidingF", "groupHitProb",
                                  "ringHitProb", "avgMaxProb", "solveSeconds"]]
                 for (arm, param), group in byArm.items()]
@@ -249,10 +249,9 @@ def buildReport(runDir):
                     continue
                 q = np.mean([next(r for r in subset if r["arm"] == arm and r["instance"] == i)["quality"]
                              for i in dict.fromkeys(r["instance"] for r in subset)])
-                compare.append([dataset, arm, fmt(q), metric, fmt(np.nanmean(values["arm"])),
-                                fmt(np.nanmean(values["fixed"]) if np.isfinite(values["fixed"]).any() else np.nan),
-                                fmt(np.nanmean(values["plra"]) if np.isfinite(values["plra"]).any() else np.nan),
-                                fmt(np.nanmean(values["mix"])) if arm == "random beta" else "–"])
+                compare.append([dataset, arm, fmt(q), metric, fmtCi(*meanCi(values["arm"])),
+                                fmtCi(*meanCi(values["fixed"])), fmtCi(*meanCi(values["plra"])),
+                                fmtCi(*meanCi(values["mix"])) if arm == "random beta" else "–"])
     sections += ["## Random arms vs the deterministic frontiers at the same quality",
                  "Lower is better for every metric here. '–' = the frontier does not reach that quality.",
                  table(compare[0], compare[1:])]

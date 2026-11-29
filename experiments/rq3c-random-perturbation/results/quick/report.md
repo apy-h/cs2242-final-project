@@ -1,6 +1,6 @@
 # RQ3(c): randomized perturbation functions
 
-Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows average over seeds.
+Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Synthetic rows average over seeds (mean ± 95% CI).
 
 ## synthetic
 
