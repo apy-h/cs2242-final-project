@@ -51,7 +51,7 @@ The virtualenv is at the repo root (`.venv`).
 The RAMP-paper algorithms run from `RAMP/`, because config paths are relative to the working directory:
 
 ```bash
-.venv/bin/pip install -r RAMP/requirements.txt   # from repo root, once (gurobipy, matplotlib, PyYAML)
+.venv/bin/pip install -r requirements.txt        # from repo root, once (includes RAMP/requirements.txt)
 make -C common                                   # build the C++ BVN sampler -> common/build/bin/bvn
 ../.venv/bin/python ramp/run.py                  # or pm/ plra/ default/; [--config path] [--log-level WARNING]
 ```

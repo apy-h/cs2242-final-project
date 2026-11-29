@@ -1,0 +1,10 @@
+# Main environment (.venv) for experiments/, HOTCRP/ and RAMP/: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Pinned to the versions the committed code was tested with. RQ2's MILP uses a separate .venv-milp
+# (experiments/rq2-benchmark/requirements-milp.txt).
+-r RAMP/requirements.txt
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
+gurobipy==13.0.3
+PyYAML==6.0.3
+pytest==9.1.1
