@@ -82,13 +82,17 @@ Caveats: synthetic data, same-topic rings, single-pair manipulation.
 
 ## Real data (`realSweep.py`)
 
-The same sweep, run on the real datasets in `PM/datasets/`, using **only what those datasets contain**:
+The same sweep, run on the six real datasets, each built by `shared/benchInstance.realInstance` exactly
+as in every other experiment:
 
 | Attribute | AAMAS 2015/2016, PrefLib 1–3 | ICLR 2018 |
 |---|---|---|
 | Similarity | bids (0, ¼, ½, 1) | continuous text scores |
-| Conflicts | — (the meaning of a 0 bid is undocumented) | PLRA's `mask_matrix` (3,135 pairs) |
-| Authorship, regions, seniority | — | — (authorship exists only in pickled fields we never load) |
+| Conflicts | synthetic authors' own papers (fixed seed) | real: PLRA's `mask_matrix` (3,135 pairs), read as authorship (why: see the RQ2 README, "Why ICLR's conflicts are read as authorship") |
+| Regions, seniority | synthetic (not used by RQ1's measures) | synthetic (not used by RQ1's measures) |
+
+The ICLR file's two other fields, `author_idx` and `paper_idx`, are not authorship: they map reviewer
+names and OpenReview paper IDs to matrix rows and columns.
 
 So the synthetic desiderata that need planted rings, regions or seniority are dropped. The real-data
 run uses `REAL_DESIDERATA`: measures that need only the similarity matrix.

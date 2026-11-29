@@ -4,8 +4,10 @@ dataset: the data from pmDatasets.py plus synthetic metadata (regions, seniority
 drawn with a fixed seed. Every experiment therefore sees the same conflicts on the same dataset.
 
 - ICLR 2018's real conflicts (PLRA's mask_matrix) are read as authorship: every reviewer-author is
-  conflicted with their own paper. The pattern fits authorship closely, but the file doesn't say so.
-  So ICLR's conflicts, 2-cycles and authorship-based coauthor pairs all come from the real data.
+  conflicted with their own paper. The file does not label them, but the dataset's source (Xu, Zhao, Shi,
+  Zhang & Shah, "On Strategyproof Conference Peer Review", arXiv:1806.06266, §5) uses the papers' authors
+  as the reviewer pool and authorship as the conflict; see experiments/rq2-benchmark/README.md. So ICLR's
+  conflicts, 2-cycles and authorship-based coauthor pairs all come from the real data.
 - The real datasets have no regions or seniority, and only ICLR has authorship, but RAMP and MILP use
   them, so attachMetadata() draws what is missing in a way tied to the similarity structure: regions
   follow reviewer clusters, and papers are authored by reviewers who are similar to them.

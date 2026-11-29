@@ -52,12 +52,31 @@ is observed three ways. Quality is always judged on the latent similarity.
 - coauthors are those co-writers, plus a few random same-region pairs.
 
 **Exception: ICLR 2018 uses its real conflicts.** PLRA's `mask_matrix` (3,135 pairs on 886 of 911 papers,
-the same conflicts RQ1 and RQ3(c) use) replaces the synthetic authorship. We read each conflict as
-authorship: the pattern fits authorship closely, but the file doesn't label it. So ICLR's conflicts,
+the same conflicts every experiment uses) replaces the synthetic authorship. So ICLR's conflicts,
 2-cycles and authorship-based coauthor pairs (6,450) all come from the real data. Only regions,
 seniority and the few random coauthor pairs are synthetic. The real conflicts are much harsher: they
 hit 97% of papers, and for 696 papers they remove the single best-matching reviewer. True quality is
 measured against the best conflict-free assignment, so this lowers the bar every method is compared to.
+
+**Why ICLR's conflicts are read as authorship.** Neither PLRA's paper nor its repository says how
+`mask_matrix` was built (the repository only says 1 = conflict). The ICLR 2018 similarities come from
+Xu, Zhao, Shi, Zhang & Shah, "On Strategyproof Conference Peer Review" (IJCAI 2019,
+[arXiv:1806.06266](https://arxiv.org/abs/1806.06266)), which builds the reviewer pool from the papers'
+authors and studies authorship conflicts only (§5):
+
+> "we set the collection of all authors as the reviewer pool since the actual identities of the
+> collection of reviewers are not available. We then compute a similarity between every reviewer-paper
+> pair based on the text of the paper and the contents of the reviewer's published papers." (§5.2)
+>
+> "The most prominent type of conflicts is authorships, and throughout this section we restrict
+> attention to the authorship conflict graph." (§5)
+
+The data matches that construction: a median of 3 conflicts per paper (an author list); 2,428 of the
+2,435 reviewers have a conflict, 1,985 of them exactly one (each author's own paper); and conflicted pairs
+are the most similar pairs by far (mean 0.25 vs 0.03 overall), because each reviewer's profile is built
+from their own papers. The 7 reviewers and 25 papers without any conflict are consistent with imperfect
+author-name matching. Reading conflicts as authorship is therefore an inference from the source and the
+data, not a label in the file.
 
 ## Conversion decisions (read before interpreting results)
 
