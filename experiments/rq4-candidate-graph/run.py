@@ -33,7 +33,7 @@ import numpy as np
 from scipy import stats
 
 import experimentPaths  # noqa: F401
-from instances import KINDS, suite
+from instances import KINDS, instanceRng, suite
 from pmDatasets import EMPIRICAL_DATASETS
 from assignmentMetrics import coauthorPairArray
 from evaluation import colluderMass
@@ -50,7 +50,8 @@ HERE = Path(__file__).resolve().parent
 FIELDS = (["instance", "kind", "similarityModel", "objective", "pipeline", "Q0", "c", "q", "rho", "runs",
            "step1Seconds", "expectedQuality", "meanQuality", "sdQuality", "minQuality", "X2", "Xco",
            "colluderMass", "ringHitProb",
-           "gammaHat", "gammaBound", "deltaHat", "meanGraphs", "maxListAttempts", "meanTwoCycleConstraints",
+           "gammaHat", "gammaBound", "deltaHat", "meanGraphs", "meanTimeouts", "maxListAttempts",
+           "meanTwoCycleConstraints",
            "twoCycleConstraintBound", "meanCoauthorConstraints", "coauthorConstraintBound", "meanVariables",
            "meanMilpSeconds", "meanRunSeconds"] + [f"viol_{r}" for r in RULES])
 
@@ -109,7 +110,8 @@ def runInstance(args, instance, writer):
     gammaBound = rejectionBound(c, instance.ellp, instance.numRegions)
 
     for objective in args.objectives:
-        rng = np.random.default_rng(args.seed)
+        # This instance's own random stream, restarted per objective: the three objectives face the same luck.
+        rng = instanceRng(args.seed, instance.name)
         # FIRM: Step 1 at cap q, then `runs` independent executions of Steps 2-4.
         x, step1Seconds = solveMarginals(instance, objective, q, rho, beta=args.beta)
         x2, xco = pairMasses(instance, x)
@@ -122,6 +124,7 @@ def runInstance(args, instance, writer):
             assignments.append(assignment)
         attempts = np.concatenate([r["listAttempts"] for r in runs])
         graphs = np.array([r["graphs"] for r in runs])
+        timeouts = np.array([r["timeouts"] for r in runs])  # graphs abandoned at the MILP time limit
         gammaHat = len(attempts) / attempts.sum()  # accepted lists / raw lists drawn
         writer.writerow({**base, "objective": objective, "pipeline": "FIRM", "runs": args.runs,
                          "step1Seconds": step1Seconds, "expectedQuality": quality(x),
@@ -129,7 +132,9 @@ def runInstance(args, instance, writer):
                          "sdQuality": np.std([r["quality"] for r in runs], ddof=1),
                          "minQuality": np.min([r["quality"] for r in runs]), "X2": x2, "Xco": xco,
                          **ringScores(instance, x, assignments), "gammaHat": gammaHat, "gammaBound": gammaBound,
-                         "deltaHat": float((graphs - 1).sum() / graphs.sum()), "meanGraphs": graphs.mean(),
+                         # delta: share of candidate graphs with no valid assignment (timeouts excluded)
+                         "deltaHat": float((graphs - 1 - timeouts).sum() / graphs.sum()),
+                         "meanGraphs": graphs.mean(), "meanTimeouts": timeouts.mean(),
                          "maxListAttempts": int(attempts.max()),
                          "meanTwoCycleConstraints": np.mean([r["twoCycleConstraints"] for r in runs]),
                          "twoCycleConstraintBound": (c / gammaHat) ** 2 * x2,
@@ -217,7 +222,8 @@ def buildReport(runDir):
             continue
         quality.append([key[0], key[1], f"{qualityCi(cg)} / {fmt(mean('minQuality', cg))}",
                         f"{qualityCi(bvn)} / {fmt(mean('minQuality', bvn))}",
-                        fmt(sum(mean(f"viol_{r}", cg) for r in RULES)), fmt(sum(mean(f"viol_{r}", bvn) for r in RULES))])
+                        fmt(sum(mean(f"viol_{r}", cg) for r in RULES)),
+                        fmt(sum(mean(f"viol_{r}", bvn) for r in RULES))])
     sections += ["## 1. Quality and rule violations", table(quality[0], quality[1:])]
 
     violation = [["dataset", "objective", "pipeline"] + list(RULES)]
@@ -229,14 +235,18 @@ def buildReport(runDir):
                  table(violation[0], violation[1:])]
 
     measured = [["dataset", "objective", "gamma (measured / Thm 2 bound)", "delta (measured)", "graphs per run",
+                 "MILP timeouts per run",
                  "2-cycle constraints (mean / Lemma 4 bound)", "coauthor constraints (mean / bound)", "X2", "Xco",
                  "MILP variables", "Step 1 s", "MILP s", "run s"]]
     for key in sorted((k for k in groups if k[2] == "FIRM"), key=inDataOrder):
         subset = groups[key]
         measured.append([key[0], key[1], f"{fmt(mean('gammaHat', subset))} / {fmt(mean('gammaBound', subset))}",
                          fmt(mean("deltaHat", subset)), fmt(mean("meanGraphs", subset)),
-                         f"{fmt(mean('meanTwoCycleConstraints', subset))} / {fmt(mean('twoCycleConstraintBound', subset))}",
-                         f"{fmt(mean('meanCoauthorConstraints', subset))} / {fmt(mean('coauthorConstraintBound', subset))}",
+                         fmt(mean("meanTimeouts", subset)),
+                         f"{fmt(mean('meanTwoCycleConstraints', subset))} / "
+                         f"{fmt(mean('twoCycleConstraintBound', subset))}",
+                         f"{fmt(mean('meanCoauthorConstraints', subset))} / "
+                         f"{fmt(mean('coauthorConstraintBound', subset))}",
                          fmt(mean("X2", subset)), fmt(mean("Xco", subset)), fmt(mean("meanVariables", subset)),
                          fmt(mean("step1Seconds", subset)), fmt(mean("meanMilpSeconds", subset)),
                          fmt(mean("meanRunSeconds", subset))])

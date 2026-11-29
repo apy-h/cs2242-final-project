@@ -8,7 +8,9 @@ Step 2  drawLists: for each paper independently, a raw list of k = c * ellp revi
 Step 3  solveInGraph: an exact MILP over the listed pairs only, with every rule hard: demand, capacity,
         <= 1 reviewer per region per paper, >= 1 senior per paper, no two coauthors on a paper, and no
         2-cycle (two authors reviewing each other's papers).
-Step 4  runFirm: if the MILP finds no valid assignment, discard the lists and redraw (Step 2).
+Step 4  runFirm: if the MILP finds no valid assignment, discard the lists and redraw (Step 2). A MILP
+        stopped by its time limit before finding any solution is redrawn too, but counted apart
+        (timeouts), so the redraw rate delta measures infeasible graphs only.
 """
 
 import itertools
@@ -17,7 +19,6 @@ import time
 import gurobipy as gp
 import numpy as np
 
-import experimentPaths  # noqa: F401
 from assignmentMetrics import isSenior
 from methods import feasibleSimilarity
 
@@ -128,7 +129,8 @@ def solveInGraph(instance, lists, timeLimit=120):
     start = time.time()
     model.optimize()
     info = {"milpSeconds": time.time() - start, "status": model.Status, "variables": len(a),
-            "coauthorConstraints": len(coauthor), "twoCycleConstraints": len(cycles)}
+            "coauthorConstraints": len(coauthor), "twoCycleConstraints": len(cycles),
+            "timedOut": model.Status == gp.GRB.TIME_LIMIT and model.SolCount == 0}
     if model.Status == gp.GRB.INFEASIBLE or model.SolCount == 0:
         return None, info
     assignment = np.zeros(s.shape, dtype=bool)
@@ -141,7 +143,7 @@ def solveInGraph(instance, lists, timeLimit=120):
 
 def runFirm(instance, x, c, rng, maxGraphs=50, timeLimit=120):
     """Steps 2-4: redraw the whole candidate graph until the MILP finds a valid assignment."""
-    listAttempts, graphs, milpSeconds = [], 0, 0.0
+    listAttempts, graphs, timeouts, milpSeconds = [], 0, 0, 0.0
     start = time.time()
     while graphs < maxGraphs:
         graphs += 1
@@ -149,8 +151,9 @@ def runFirm(instance, x, c, rng, maxGraphs=50, timeLimit=120):
         listAttempts.append(attempts)
         assignment, info = solveInGraph(instance, lists, timeLimit)
         milpSeconds += info["milpSeconds"]
+        timeouts += info["timedOut"]
         if assignment is not None:
-            info.update(graphs=graphs, listAttempts=np.concatenate(listAttempts), milpSeconds=milpSeconds,
-                        seconds=time.time() - start, lists=lists)
+            info.update(graphs=graphs, timeouts=timeouts, listAttempts=np.concatenate(listAttempts),
+                        milpSeconds=milpSeconds, seconds=time.time() - start, lists=lists)
             return assignment, info
-    raise RuntimeError(f"no valid assignment in {maxGraphs} candidate graphs")
+    raise RuntimeError(f"no valid assignment in {maxGraphs} candidate graphs ({timeouts} MILP timeouts)")

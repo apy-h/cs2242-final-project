@@ -16,8 +16,8 @@ rows
   the helper it calls just before solving (common.model._optimize_and_extract), so RAMP's own objective
   (piecewise-linear perturbation, region reward, coauthor and 2-cycle penalties) is untouched.
 
-Similarity is experiments/rq2-benchmark feasibleSimilarity (observed similarity floored at 1e-4 on allowed pairs,
-0 on conflicts), as in RQ2.
+Similarity is shared/methods.feasibleSimilarity (observed similarity floored at 1e-4 on allowed pairs, 0 on
+conflicts), as in RQ2.
 """
 
 import time
@@ -25,7 +25,6 @@ import time
 import gurobipy as gp
 import numpy as np
 
-import experimentPaths  # noqa: F401
 from assignmentMetrics import isSenior
 from methods import feasibleSimilarity, runRamp
 
