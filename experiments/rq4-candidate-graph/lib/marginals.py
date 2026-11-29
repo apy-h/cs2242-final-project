@@ -33,7 +33,7 @@ OBJECTIVES = ("PLRA", "PM", "RAMP")
 
 def allowedPairs(instance, topK=None):
     """E0: non-conflicted pairs, optionally sparsified to each paper's top-K reviewers and each
-    reviewer's top-K papers (Section 2)."""
+    reviewer's top-K papers."""
     allowed = ~instance.conflicts()
     if topK:
         s = np.where(allowed, instance.similarity, -np.inf)

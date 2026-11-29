@@ -77,8 +77,8 @@ def testRuleViolationsCountsEachRule(instance):
     assert counts["demand"] == instance.numPapers - 1  # every other paper has no reviewers
 
 
-def testTheorem2BoundMatchesTable1():
-    assert rejectionBound(4, 3, 8) == pytest.approx(0.9216, abs=1e-4)  # paper's Table 1: gamma >= 0.9216
+def testRejectionBoundMatchesKnownValues():
+    assert rejectionBound(4, 3, 8) == pytest.approx(0.9216, abs=1e-4)  # gamma >= 0.9216 at c = 4
     assert rejectionBound(3, 3, 8) == pytest.approx(0.7624, abs=1e-4)
 
 

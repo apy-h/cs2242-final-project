@@ -27,7 +27,7 @@ EPS = 1e-9
 
 def pivotalSample(pi, rng):
     """
-    Deville-Tille pivotal sampling as written in Section 3.3: carry one fractional ticket i; for the next
+    Deville-Tille pivotal sampling: carry one fractional ticket i; for the next
     fractional ticket j with a = pi_i, b = pi_j:
       a + b < 1:  with probability a/(a+b) set (pi_i, pi_j) = (a+b, 0), otherwise (0, a+b);
       a + b >= 1: with probability (1-b)/(2-a-b) set (pi_i, pi_j) = (1, a+b-1), otherwise (a+b-1, 1).

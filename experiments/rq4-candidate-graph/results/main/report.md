@@ -61,7 +61,7 @@ region = papers with two reviewers from one region; seniority = papers with no s
 
 ## 3. FIRM's measured quantities
 
-| dataset | objective | gamma (measured / Thm 2 bound) | delta (measured) | graphs per run | MILP timeouts per run | 2-cycle constraints (mean / Lemma 4 bound) | coauthor constraints (mean / bound) | X2 | Xco | MILP variables | Step 1 s | MILP s | run s |
+| dataset | objective | gamma (measured / theoretical lower bound) | delta (measured) | graphs per run | MILP timeouts per run | 2-cycle constraints (mean / bound) | coauthor constraints (mean / bound) | X2 | Xco | MILP variables | Step 1 s | MILP s | run s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | benchmark text | PLRA | 1 / 0.922 | 0 | 1 | – | 455 / 462 | 645 / 674 | 28.9 | 42.1 | 4.8e+03 | 0.951 | 0.0724 | 0.143 |
 | benchmark text | PM | 0.999 / 0.922 | 0 | 1 | – | 454 / 453 | 620 / 650 | 28.3 | 40.6 | 4.8e+03 | 2.77 | 0.0868 | 0.177 |

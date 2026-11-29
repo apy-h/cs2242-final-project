@@ -57,14 +57,14 @@ FIELDS = (["instance", "kind", "similarityModel", "objective", "pipeline", "Q0",
 
 
 def rejectionBound(c, ell, numRegions):
-    """Theorem 2: P[raw list rejected] <= e^-c + B(c, ell, Nreg), so gamma >= 1 - that."""
+    """FIRM's theoretical bound: P[raw list rejected] <= e^-c + B(c, ell, Nreg), so gamma >= 1 - that."""
     b = sum(math.comb(ell, j) * math.comb(numRegions - ell, ell - 1 - j) * math.exp(-c * (ell - j))
             for j in range(ell))
     return 1 - math.exp(-c) - b
 
 
 def pairMasses(instance, x):
-    """Lemma 4: X2 = sum over 2-cycle patterns of x[p2,r1] x[p1,r2]; Xco = sum_p sum_{r~r'} x[p,r] x[p,r']."""
+    """FIRM's pair masses: X2 = sum over 2-cycle patterns of x[p2,r1] x[p1,r2]; Xco = sum_p sum_{r~r'} x[p,r] x[p,r']."""
     authorship = instance.conflicts().astype(float)       # [p, r]: r wrote p
     toAuthorsOf = x @ authorship.T                         # [p2, p1] = sum_{r1 wrote p1} x[p2, r1]
     np.fill_diagonal(toAuthorsOf, 0.0)
@@ -234,9 +234,9 @@ def buildReport(runDir):
                  "coauthor = coauthor pairs on one paper; twoCycle = pairs of authors reviewing each other.",
                  table(violation[0], violation[1:])]
 
-    measured = [["dataset", "objective", "gamma (measured / Thm 2 bound)", "delta (measured)", "graphs per run",
+    measured = [["dataset", "objective", "gamma (measured / theoretical lower bound)", "delta (measured)", "graphs per run",
                  "MILP timeouts per run",
-                 "2-cycle constraints (mean / Lemma 4 bound)", "coauthor constraints (mean / bound)", "X2", "Xco",
+                 "2-cycle constraints (mean / bound)", "coauthor constraints (mean / bound)", "X2", "Xco",
                  "MILP variables", "Step 1 s", "MILP s", "run s"]]
     for key in sorted((k for k in groups if k[2] == "FIRM"), key=inDataOrder):
         subset = groups[key]
