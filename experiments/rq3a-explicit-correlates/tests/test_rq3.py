@@ -2,9 +2,11 @@ import numpy as np
 import pytest
 
 from analyzeFrontier import interpolate
+from figureStyle import instanceDataset
 from explicitCorrelates import FLOW_BINARY, METHODS, correlateValue, solveExplicit
 
-pytestmark = pytest.mark.skipif(not FLOW_BINARY.is_file(), reason="run `make -C experiments/rq3a-explicit-correlates` first")
+pytestmark = pytest.mark.skipif(not FLOW_BINARY.is_file(),
+                                reason="run `make -C experiments/rq3a-explicit-correlates` first")
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +42,8 @@ def testSolutionsAreFeasible(problem, correlate, method):
 def testLargerLambdaImprovesTheCorrelate(problem):
     similarity, conflicts = problem
     for correlate, methods in METHODS.items():
-        low, high = (solveExplicit(correlate, similarity, 3, 6, 1.0, lam, methods[0], conflicts)[0] for lam in (0.01, 1.0))
+        low, high = (solveExplicit(correlate, similarity, 3, 6, 1.0, lam, methods[0], conflicts)[0]
+                     for lam in (0.01, 1.0))
         assert correlateValue(correlate, high) >= correlateValue(correlate, low) - 1e-6
         assert (similarity * high).sum() <= (similarity * low).sum() + 1e-6
 
@@ -78,7 +81,7 @@ def testFrontierAndReportRunOnEveryKind(tmp_path, kind):
     with open(tmp_path / "frontier.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=frontier.FIELDS, restval="")
         writer.writeheader()
-        frontier.runInstance(args, 0, instance, writer)
+        frontier.runInstance(args, instance, writer)
     with open(tmp_path / "frontier.csv") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == len(frontier.configs(args))
@@ -94,6 +97,6 @@ def testApproximationReadsTheSuite():
 
     args = approximation.parseArgs(["--data", "benchmark", "empirical", "--seeds", "1",
                                     "--datasets", "preflib1"])
-    names = [approximation.datasetOf(i) for i in approximation.instances(args)]
+    names = [instanceDataset(i) for i in approximation.instances(args)]
     assert names == ["benchmark text", "benchmark bids", "benchmark mixed", "preflib1"]
 

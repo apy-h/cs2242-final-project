@@ -1,6 +1,6 @@
 # RQ1 report: adversarial
 
-10 adversarial instances (adversarial), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 single manipulation trials per assignment.
+10 adversarial instances, Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 single manipulation trials per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), colluderMass (lower = better), ringHitProb (lower = better), ringMajorityProb (lower = better), manipulationGain (lower = better), regionDiversity (higher = better), seniorCoverage (higher = better), reviewerSetCollision (lower = better).
 

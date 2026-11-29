@@ -40,7 +40,7 @@ from evaluation import colluderMass
 from bvnSampler import BvnSampler
 from firm import runFirm
 from methods import runDefault, runPlra, runPmq, runRamp
-from figureStyle import dataRank
+from figureStyle import dataRank, rowDataset
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 from rules import RULES, ruleViolations
 from marginals import OBJECTIVES, autoC, autoRho, solveMarginals
@@ -167,12 +167,10 @@ def runInstance(args, instance, writer):
               f"violations/draw {sum(violations.values()) / args.bvnDraws:.1f}", flush=True)
 
 
-def datasetLabel(row):
-    """'adversarial', 'benchmark <observation>', or the empirical dataset's name."""
-    kind = row.get("kind") or ("benchmark" if row["instance"].startswith(("synthetic", "benchmark"))
-                               else "empirical")  # runs before the kind column
-    return {"adversarial": "adversarial", "benchmark": f"benchmark {row['similarityModel']}"}.get(kind,
-                                                                                                  row["instance"])
+def datasetOfRow(row):
+    """figureStyle.rowDataset; runs before the kind column named benchmark instances 'synthetic-*'."""
+    legacyKind = "benchmark" if row["instance"].startswith(("synthetic", "benchmark")) else "empirical"
+    return rowDataset(row, legacyKind)
 
 
 def inDataOrder(key):
@@ -188,7 +186,7 @@ def buildReport(runDir):
         row.setdefault("step1Seconds", row.get("stageASeconds", ""))
     groups = defaultdict(list)
     for row in rows:
-        groups[datasetLabel(row), row["objective"], row["pipeline"]].append(row)
+        groups[datasetOfRow(row), row["objective"], row["pipeline"]].append(row)
 
     def mean(key, subset):
         values = [float(r[key]) for r in subset if r.get(key) not in ("", None)]

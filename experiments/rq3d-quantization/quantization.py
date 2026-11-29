@@ -34,10 +34,10 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from assignmentMetrics import withMonteCarloSe
-from attackTrials import drawTrials
+from attackTrials import drawTrials, trialRng
 from bvnSampler import BvnSampler
 from evaluation import CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, sampledDesiderata
-from figureStyle import dataKey, dataLabel, orderData
+from figureStyle import dataKey, dataLabel, instanceDataset, orderData
 from instances import KINDS, suite
 from pmBridge import pmCorrelates, runPm
 from reporting import fmtCi, meanCi, table, writeConfig
@@ -70,12 +70,6 @@ def quantize(similarity, levels, scheme="quantile"):
     counts = np.bincount(bins.ravel(), minlength=len(edges) - 1)
     return (means / np.maximum(counts, 1))[bins]
 
-
-def datasetKey(instance):
-    """The shared dataset key (figureStyle.DATA_ORDER): 'adversarial', 'benchmark text', 'iclr2018'."""
-    if instance.kind == "benchmark":
-        return f"benchmark {instance.similarityModel}"
-    return instance.kind if instance.kind == "adversarial" else instance.name
 
 
 def instances(args):
@@ -126,8 +120,8 @@ def evaluateInstance(args, instance):
     defaultObserved = float((observed * runPm("PLRA", observed, ellp, ellr, 1.0)).sum())
     excluded = conflicts.copy()
     excluded[:, sorted(instance.ringReviewers())] = True  # manipulators are honest reviewers
-    trials, _ = drawTrials(observed, excluded, args.trials, 0, 1, np.random.default_rng(instance.seed + 10_000))
-    name = datasetKey(instance)
+    trials, _ = drawTrials(observed, excluded, args.trials, 0, 1, trialRng(0, instance))
+    name = instanceDataset(instance)
     for scheme in args.schemes:
         for levels in list(args.levels) + [None]:
             if levels is None and scheme != args.schemes[0]:

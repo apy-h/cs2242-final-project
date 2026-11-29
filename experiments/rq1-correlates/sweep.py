@@ -31,7 +31,7 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, withMonteCarloSe
-from attackTrials import drawTrials
+from attackTrials import drawTrials, trialRng
 from bvnSampler import BvnSampler
 from evaluation import ALL_DESIDERATA, ALL_SAMPLED, CORRELATES, exactDesiderata, optimalTrueQuality, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS
@@ -47,7 +47,7 @@ FIELDS = (["instance", "kind", "similarityModel", "seed", "maxprob", "algorithm"
           + ["conflictMass", "solveSeconds"] + [f"{k}Se" for k in ALL_SAMPLED])
 
 
-def runInstance(args, index, instance, writer):
+def runInstance(args, instance, writer):
     conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
     heavy = instance.name in args.heavyDatasets
     numTrials, numGroupTrials = (args.heavyTrials, args.heavyTrials) if heavy else (args.trials, args.groupTrials)
@@ -56,7 +56,7 @@ def runInstance(args, index, instance, writer):
     excluded = conflicts.copy()
     excluded[:, sorted(instance.ringReviewers())] = True  # attackers are honest reviewers
     single, group = drawTrials(reported, excluded, numTrials, numGroupTrials, args.groupSize,
-                               np.random.default_rng(args.seed + index))
+                               trialRng(args.seed, instance))
     defaultQuality = quality(reported, runPm("PLRA", reported, ellp, ellr, 1.0))
     bestTrueQuality = (defaultQuality if np.array_equal(instance.trueSimilarity, instance.similarity)
                        else optimalTrueQuality(instance))
@@ -159,8 +159,8 @@ def main(argv=None):
     with open(args.out / "assignments.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, restval="")
         writer.writeheader()
-        for index, instance in enumerate(suite(args.data, quick=args.quick, datasets=args.datasets)):
-            runInstance(args, index, instance, writer)
+        for instance in suite(args.data, quick=args.quick, datasets=args.datasets):
+            runInstance(args, instance, writer)
             handle.flush()
     print(f"wrote {args.out / 'assignments.csv'}")
 

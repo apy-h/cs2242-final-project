@@ -24,6 +24,17 @@ def loadRows(path, textFields=()):
     return rows
 
 
+def runKind(config):
+    """
+    A run's kind of data from its config.json. Runs made before the scripts had --data were adversarial,
+    or empirical when they list datasets (RQ1's and RQ3(a)'s earlier sweeps).
+    """
+    data = config.get("data")
+    if isinstance(data, str):
+        return data
+    return "empirical" if "datasets" in config else "adversarial"
+
+
 def fmt(value):
     """3 significant digits; "–" for a missing or non-finite value."""
     if value is None or value == "":

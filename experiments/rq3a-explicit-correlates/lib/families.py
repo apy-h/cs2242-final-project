@@ -1,7 +1,6 @@
 """
-The method families RQ3(a)'s frontier (frontier.py, every kind of data) sweeps, and how each configuration is solved:
-PLRA over the cap Q, PM-Q over beta, PM-E over alpha (PM/python), and the explicit-correlate programs over
-lambda (explicitCorrelates.py).
+The method families frontier.py sweeps, and how each configuration is solved: PLRA over the cap Q, PM-Q over
+beta, PM-E over alpha (PM/python), and the explicit-correlate programs over lambda (explicitCorrelates.py).
 """
 
 from explicitCorrelates import CORRELATES, solveExplicit

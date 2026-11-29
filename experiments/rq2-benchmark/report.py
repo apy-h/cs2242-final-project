@@ -20,26 +20,16 @@ from pathlib import Path
 import experimentPaths  # noqa: F401
 from evaluation import BENCHMARK_METRICS
 from methods import METHODS, RANDOMIZED
-from figureStyle import orderData
+from figureStyle import orderData, rowDataset
 from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
 TEXT_FIELDS = ("instance", "kind", "source", "similarityModel", "method")
 SOURCE_KINDS = {"synthetic": "benchmark", "real": "empirical", "empirical": "empirical"}  # older runs
 
 
-def kindOf(row):
-    """The row's kind of data; older runs record `source` instead."""
-    return row.get("kind") or SOURCE_KINDS[row["source"]]
-
-
 def groupKey(row):
-    """The dataset a row belongs to: 'adversarial', 'benchmark <model>', or the empirical dataset's name."""
-    kind = kindOf(row)
-    if kind == "adversarial":
-        return "adversarial"
-    if kind == "benchmark":
-        return f"benchmark {row['similarityModel']}"
-    return row["instance"]
+    """The dataset a row belongs to (figureStyle.rowDataset); older runs record `source` instead of `kind`."""
+    return rowDataset(row, SOURCE_KINDS.get(row.get("source")))
 
 
 def methodKey(row):

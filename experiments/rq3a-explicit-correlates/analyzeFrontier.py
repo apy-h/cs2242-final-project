@@ -14,7 +14,8 @@ Per dataset, in the shared order (figureStyle.orderData):
 Only the desiderata the run recorded are shown (the ring desiderata exist on adversarial instances only).
 Runs made before frontier.py had --data (frontierSynthetic.py, frontierEmpirical.py) are read too.
 
-Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-<kind>
+Usage (repo root):
+    .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py <run dir, e.g. results/frontier-adversarial>
 """
 
 import argparse
@@ -26,26 +27,13 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from evaluation import ALL_DESIDERATA, CORRELATES
-from figureStyle import orderData
-from reporting import directions, fmtCi, loadRows, meanCi, table
+from figureStyle import orderData, rowDataset
+from reporting import directions, fmtCi, loadRows, meanCi, runKind, table
 
 TARGETS = (0.85, 0.90, 0.95)
 TEXT_FIELDS = ("instance", "kind", "similarityModel", "family", "dataset")
 FAMILY_ORDER = ["PLRA", "PMQ", "PME", "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support"]
 
-
-def runKind(config):
-    """The run's kind of data; runs made before frontier.py had --data were adversarial or empirical."""
-    return config.get("data") or ("empirical" if "datasets" in config else "adversarial")
-
-
-def datasetOf(row, kind):
-    """The dataset a row belongs to in the shared order: adversarial, benchmark <model>, or the dataset."""
-    if kind == "adversarial":
-        return "adversarial"
-    if kind == "benchmark":
-        return f"benchmark {row['similarityModel']}"
-    return row.get("dataset") or row["instance"]
 
 
 def recordedDesiderata(rows):
@@ -96,14 +84,14 @@ def buildReport(runDir):
     config = json.loads((runDir / "config.json").read_text())
     kind = runKind(config)
     desiderata = recordedDesiderata(rows)
-    datasets = orderData(datasetOf(r, kind) for r in rows)  # a dataset whose run did not finish is absent
+    datasets = orderData(rowDataset(r, kind) for r in rows)  # a dataset whose run did not finish is absent
     numInstances = len({r["instance"] for r in rows}) if kind != "empirical" else len(datasets)
     names = "" if datasets == [kind] else f" ({', '.join(datasets)})"
     sections = [f"# RQ3(a) frontier report: {runDir.name}",
                 f"{numInstances} {kind} instances{names}. trueQuality is relative to the best achievable "
                 "true quality (on empirical data, the observed scores are the true ones)."]
     for dataset in datasets:
-        sections.append(reportSections([r for r in rows if datasetOf(r, kind) == dataset], f"## {dataset}",
+        sections.append(reportSections([r for r in rows if rowDataset(r, kind) == dataset], f"## {dataset}",
                                        desiderata, "###"))
     return "\n\n".join(sections) + "\n"
 
@@ -137,13 +125,15 @@ def reportSections(rows, title, desiderata, level):
                             "yes" if bestExplicit and explicit[bestExplicit] > pmBest else "no"])
     sections += [f"{level} Summary: best family per desideratum at matched quality",
                  "\"explicit beats PM\" compares the best explicit program with the better of PM-Q and PM-E.",
-                 table(["true quality", "desideratum", "best family", "best explicit", "explicit beats PM"], winners)]
+                 table(["true quality", "desideratum", "best family", "best explicit", "explicit beats PM"],
+                       winners)]
     return "\n\n".join(sections) + "\n"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("runDir", type=Path, help="a frontier.py output directory, e.g. results/frontier-adversarial")
+    parser.add_argument("runDir", type=Path,
+                        help="a frontier.py output directory, e.g. results/frontier-adversarial")
     args = parser.parse_args(argv)
     report = buildReport(args.runDir)
     (args.runDir / "report.md").write_text(report)

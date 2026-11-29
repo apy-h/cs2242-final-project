@@ -93,7 +93,7 @@ def testSweepAndReportRunOnEveryKind(tmp_path, kind):
     with open(tmp_path / "assignments.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=sweep.FIELDS, restval="")
         writer.writeheader()
-        sweep.runInstance(args, 0, instance, writer)
+        sweep.runInstance(args, instance, writer)
     with open(tmp_path / "assignments.csv") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == len(args.maxprobs) * (1 + len(args.betas) + len(args.alphas))

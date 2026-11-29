@@ -28,26 +28,13 @@ from scipy.stats import rankdata
 
 import experimentPaths  # noqa: F401
 from evaluation import ALL_DESIDERATA, CORRELATES
-from figureStyle import orderData
+from figureStyle import orderData, rowDataset
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS
-from reporting import directions, fmt, fmtCi, loadRows, meanCi, meanCiCell, table
+from reporting import directions, fmt, fmtCi, loadRows, meanCi, meanCiCell, runKind, table
 
 TEXT_FIELDS = ("instance", "kind", "similarityModel", "algorithm", "label", "param", "dataset")
 
-
-def runKind(rows, config):
-    """The run's kind of data; runs made before sweep.py had --data were adversarial or empirical."""
-    return config.get("data") or ("empirical" if "datasets" in config else "adversarial")
-
-
-def datasetOf(row, kind):
-    """The dataset a row belongs to in the shared order: adversarial, benchmark <model>, or the dataset."""
-    if kind == "adversarial":
-        return "adversarial"
-    if kind == "benchmark":
-        return f"benchmark {row['similarityModel']}"
-    return row.get("dataset") or row["instance"]
 
 
 def residualize(values, controls):
@@ -132,12 +119,12 @@ def buildReport(runDir):
     config = json.loads((runDir / "config.json").read_text())
     goodhartBeta = config.get("goodhartBeta", 0.5)
     numInstances = len({r["instance"] for r in rows})
-    kind = runKind(rows, config)
+    kind = runKind(config)
     # Only the desiderata the run recorded (ring desiderata: adversarial instances only).
     desiderata = {k: v for k, v in ALL_DESIDERATA.items() if any(np.isfinite(r.get(k, np.nan)) for r in rows)}
     metrics = {**CORRELATES, **desiderata}
     c = config
-    datasets = orderData(datasetOf(r, kind) for r in rows)  # a dataset whose run did not finish is absent
+    datasets = orderData(rowDataset(r, kind) for r in rows)  # a dataset whose run did not finish is absent
     trials = f"{c['trials']} single"
     if "groupTrials" in c:
         trials += f" and {c['groupTrials']} coordinated (groups of {c['groupSize']})"
@@ -153,7 +140,7 @@ def buildReport(runDir):
         "BvN-sampled metrics show their Monte Carlo 95% interval over draws.",
     ]
     for name in datasets:
-        sections += [f"### {name}", meansTable([r for r in rows if datasetOf(r, kind) == name], metrics)]
+        sections += [f"### {name}", meansTable([r for r in rows if rowDataset(r, kind) == name], metrics)]
     sections += [
         "## 2. Spearman correlation, correlate vs desideratum",
         "Within each instance over the PM-paper assignments; mean ± 95% CI over instances. "

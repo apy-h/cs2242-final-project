@@ -30,10 +30,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from analyzeFrontier import FAMILY_ORDER, TEXT_FIELDS, interpolate, runKind  # noqa: E402
+from analyzeFrontier import FAMILY_ORDER, TEXT_FIELDS, interpolate  # noqa: E402
 from figureStyle import LABELS, methodColor, methodLabel, orderData, savePng  # noqa: E402
 from instances import KINDS  # noqa: E402
-from reporting import loadRows  # noqa: E402
+from reporting import loadRows, runKind  # noqa: E402
 
 # P(ring / group hits its paper) is left out: it shows the same ordering as the attackers' mass.
 PANELS = {"adversarial": [("manipulationGain", "Manipulation gain"), ("colluderMass", "Colluders per ring paper")]}

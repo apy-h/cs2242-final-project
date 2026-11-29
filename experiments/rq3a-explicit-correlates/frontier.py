@@ -23,8 +23,8 @@ One row per (instance, family, parameter) goes to <out>/frontier.csv.
 
 Run from the repo root (needs Gurobi, `make -C RAMP/common`, `make -C experiments/rq3a-explicit-correlates`):
     .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data adversarial --quick
-    .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data empirical   # -> results/frontier-empirical
-    .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-empirical
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data empirical   # results/frontier-empirical
+then analyzeFrontier.py on the output directory.
 """
 
 import argparse
@@ -36,9 +36,10 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, withMonteCarloSe
-from attackTrials import drawTrials
+from attackTrials import drawTrials, trialRng
 from bvnSampler import BvnSampler
-from evaluation import ALL_DESIDERATA, ALL_SAMPLED, CORRELATES, exactDesiderata, optimalTrueQuality, sampledDesiderata
+from evaluation import (ALL_DESIDERATA, ALL_SAMPLED, CORRELATES, exactDesiderata, optimalTrueQuality,
+                        sampledDesiderata)
 from families import addFamilyArguments, configs, solve
 from instances import KINDS, suite
 from pmBridge import pmCorrelates, runPm
@@ -51,7 +52,7 @@ FIELDS = (["instance", "kind", "similarityModel", "seed", "family", "param", "ma
           + [f"{k}Se" for k in ALL_SAMPLED])
 
 
-def runInstance(args, index, instance, writer):
+def runInstance(args, instance, writer):
     conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
     heavy = instance.name in args.heavyDatasets
     numTrials, numGroupTrials = (args.heavyTrials, args.heavyTrials) if heavy else (args.trials, args.groupTrials)
@@ -59,7 +60,7 @@ def runInstance(args, index, instance, writer):
     excluded = conflicts.copy()
     excluded[:, sorted(instance.ringReviewers())] = True  # attackers are honest reviewers
     single, group = drawTrials(reported, excluded, numTrials, numGroupTrials, args.groupSize,
-                               np.random.default_rng(args.seed + index))
+                               trialRng(args.seed, instance))
     default = runPm("PLRA", reported, ellp, ellr, 1.0)
     defaultQuality = float((reported * default).sum())
     scale = defaultQuality / default.sum()  # mean reported similarity of Default's assigned pairs
@@ -133,8 +134,8 @@ def main(argv=None):
     with open(args.out / "frontier.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, restval="")
         writer.writeheader()
-        for index, instance in enumerate(suite(args.data, quick=args.quick, datasets=args.datasets)):
-            runInstance(args, index, instance, writer)
+        for instance in suite(args.data, quick=args.quick, datasets=args.datasets):
+            runInstance(args, instance, writer)
             handle.flush()
     print(f"wrote {args.out / 'frontier.csv'}")
 

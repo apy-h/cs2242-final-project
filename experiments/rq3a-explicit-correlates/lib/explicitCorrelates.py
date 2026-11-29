@@ -29,8 +29,7 @@ from pathlib import Path
 import gurobipy as gp
 import numpy as np
 
-import experimentPaths  # noqa: F401
-from common.model import _pwl_grid  # RAMP/common/model.py
+from common.model import _pwl_grid  # RAMP/common/model.py (RAMP/ is on sys.path via repoPaths)
 
 CORRELATES = ("avgMaxProb", "l2", "entropy", "support")
 METHODS = {"avgMaxProb": ("exact",), "l2": ("exact", "pwl", "flow"), "entropy": ("exact", "pwl", "flow"),
@@ -110,7 +109,8 @@ def _gurobi(correlate, method, similarity, ellp, ellr, maxprob, lam, conflicts, 
                     grids[ub[p, r]] = (np.array(_pwl_grid(ub[p, r])) if method == "pwl"
                                        else np.unique(np.append(np.arange(0.0, ub[p, r], FINE_STEP), ub[p, r])))
                 points = grids[ub[p, r]]
-                model.setPWLObj(x[p, r].item(), points.tolist(), (similarity[p, r] * points + lam * g(points)).tolist())
+                values = similarity[p, r] * points + lam * g(points)
+                model.setPWLObj(x[p, r].item(), points.tolist(), values.tolist())
     model.optimize()
     if model.SolCount == 0:
         raise RuntimeError(f"{correlate}/{method}: Gurobi status {model.Status}, no solution")

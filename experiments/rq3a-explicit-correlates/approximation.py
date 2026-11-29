@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
+from figureStyle import instanceDataset
 from instances import KINDS, suite
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
@@ -33,15 +34,6 @@ from reporting import writeConfig
 FIELDS = ["dataset", "instance", "kind", "similarityModel", "seed", "numPapers", "numReviewers", "correlate",
           "lambdaScale", "lam", "method", "status", "seconds", "objective", "gapToBest",
           "correlateValue", "quality", "maxDiffFromExact"]
-
-
-def datasetOf(instance):
-    """The instance's name in the shared data order: adversarial, benchmark <model>, or the dataset."""
-    if instance.kind == "adversarial":
-        return "adversarial"
-    if instance.kind == "benchmark":
-        return f"benchmark {instance.similarityModel}"
-    return instance.name
 
 
 def instances(args):
@@ -55,7 +47,8 @@ def parseArgs(argv=None):
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "approximation")
     parser.add_argument("--data", nargs="+", default=list(KINDS), choices=KINDS,
                         help="instance kinds (shared/instances.suite)")
-    parser.add_argument("--seeds", type=int, help="first N seeds of each synthetic kind (default: the whole suite)")
+    parser.add_argument("--seeds", type=int,
+                        help="first N seeds of each synthetic kind (default: the whole suite)")
     parser.add_argument("--datasets", nargs="+", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS,
                         help="which empirical datasets")
     parser.add_argument("--lambda-scales", dest="lambdaScales", type=float, nargs="+", default=[0.1, 0.5])
@@ -91,11 +84,13 @@ def main(argv=None):
                         results[method] = (x, info)
                         print(f"{name} {correlate} lam={lambdaScale:g} {method}: {info['seconds']:.1f}s "
                               f"objective={info['objective']:.4f}", flush=True)
+                    if not results:  # every method of this correlate skipped (--skip)
+                        continue
                     best = max(info["objective"] for _, info in results.values())
                     exact = results.get("exact", (None,))[0]
                     for method, (x, info) in results.items():
                         writer.writerow({
-                            "dataset": datasetOf(instance), "instance": name, "kind": instance.kind,
+                            "dataset": instanceDataset(instance), "instance": name, "kind": instance.kind,
                             "similarityModel": instance.similarityModel, "seed": instance.seed,
                             "numPapers": similarity.shape[0], "numReviewers": similarity.shape[1],
                             "correlate": correlate, "lambdaScale": lambdaScale, "lam": lam, "method": method,

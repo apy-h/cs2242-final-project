@@ -53,8 +53,8 @@ from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
 from instances import KINDS, suite
 from pmDatasets import EMPIRICAL_DATASETS
-from attackTrials import drawTrials
-from figureStyle import dataKey, dataLabel, orderData
+from attackTrials import drawTrials, trialRng
+from figureStyle import dataKey, dataLabel, instanceDataset, orderData
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
@@ -82,12 +82,6 @@ class Dataset:
     ringPapers: list                # (paper, colluders); empty without planted rings
 
 
-def datasetKey(instance):
-    """The shared dataset key (figureStyle.DATA_ORDER) of an instance."""
-    return {"adversarial": "adversarial",
-            "benchmark": f"benchmark {instance.similarityModel}"}.get(instance.kind, instance.name)
-
-
 def prepare(args, instance):
     """
     The Dataset of one instance: reported similarity with conflicts zeroed, and its attacks. Attackers
@@ -100,8 +94,8 @@ def prepare(args, instance):
     heavy = instance.name in args.heavyDatasets
     single, group = drawTrials(similarity, excluded, args.heavySingle if heavy else args.singleAttacks,
                                args.heavyGroup if heavy else args.groupAttacks, GROUP_SIZE,
-                               np.random.default_rng([args.seed, instance.seed or 0]))
-    return Dataset(datasetKey(instance), instance.kind, instance.name, similarity, conflicts, instance.ellp,
+                               trialRng(args.seed, instance))
+    return Dataset(instanceDataset(instance), instance.kind, instance.name, similarity, conflicts, instance.ellp,
                    instance.ellr, single + group, instance.ringPapers())
 
 

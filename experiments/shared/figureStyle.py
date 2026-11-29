@@ -88,6 +88,28 @@ def dataKey(name):
     return DATA_ALIASES.get(name, name)
 
 
+def datasetOf(kind, similarityModel, name):
+    """The DATA_ORDER key of an instance: 'adversarial', 'benchmark <model>', or the empirical dataset's name."""
+    if kind == "adversarial":
+        return "adversarial"
+    if kind == "benchmark":
+        return f"benchmark {similarityModel}"
+    return name
+
+
+def instanceDataset(instance):
+    """The DATA_ORDER key of an instances.Instance."""
+    return datasetOf(instance.kind, instance.similarityModel, instance.name)
+
+
+def rowDataset(row, kind=None):
+    """
+    The DATA_ORDER key of a result row (a CSV dict with instance, kind, similarityModel and possibly
+    dataset). kind is the fallback for rows written before the kind column existed.
+    """
+    return datasetOf(row.get("kind") or kind, row.get("similarityModel"), row.get("dataset") or row["instance"])
+
+
 def dataColor(name):
     """The color of any dataset (DATASET_COLORS)."""
     return DATASET_COLORS[dataKey(name)]

@@ -143,3 +143,28 @@ def testQuickSuiteNeverLoadsLargeEmpiricalDatasets():
     assert [i.name for i in suite("empirical", quick=True)] == list(QUICK_DATASETS)
     assert list(suite("empirical", quick=True, datasets=("iclr2018",))) == []
     assert [i.name for i in suite("empirical", quick=True, datasets=("preflib2", "iclr2018"))] == ["preflib2"]
+
+
+def testTrialsDependOnTheInstanceNotItsPositionInTheRun():
+    """trialRng keys on the instance's name: the same attacks in a full run and a partial rerun."""
+    from attackTrials import drawTrials, trialRng
+    from instances import generateBenchmark
+
+    a, b = (generateBenchmark("text", numPapers=20, numReviewers=15, seed=s) for s in (0, 1))
+    draw = lambda inst: drawTrials(inst.similarity, inst.conflicts(), 3, 2, 3, trialRng(0, inst))  # noqa: E731
+    assert draw(a) == draw(a)
+    assert draw(a) != draw(b)
+
+
+def testDatasetKeysForInstancesAndRows():
+    from figureStyle import datasetOf, instanceDataset, rowDataset
+    from instances import generateAdversarial, generateBenchmark
+    from reporting import runKind
+
+    assert instanceDataset(generateAdversarial(numPapers=12, numReviewers=10, numRings=1, seed=0)) == "adversarial"
+    assert instanceDataset(generateBenchmark("bids", numPapers=12, numReviewers=10, seed=0)) == "benchmark bids"
+    assert datasetOf("empirical", "bids", "aamas2015") == "aamas2015"
+    assert rowDataset({"instance": "benchmark-text-1", "kind": "benchmark", "similarityModel": "text"}) == "benchmark text"
+    assert rowDataset({"instance": "3", "dataset": "preflib2"}, kind="empirical") == "preflib2"  # older runs
+    assert runKind({"data": "benchmark"}) == "benchmark"
+    assert runKind({"datasets": ["preflib1"]}) == "empirical" and runKind({}) == "adversarial"
