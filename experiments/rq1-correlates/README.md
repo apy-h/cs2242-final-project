@@ -80,9 +80,9 @@ Full tables are in `results/synthetic/report.md` (regenerate with the commands b
 size are not: optimized at a fixed quality, they spread probability in ways that can help colluders.
 Caveats: synthetic data, same-topic rings, single-pair manipulation.
 
-## Real data (`sweepEmpirical.py`)
+## Empirical data (`sweepEmpirical.py`)
 
-The same sweep, run on the six real datasets, each built by `shared/instances.realInstance` exactly
+The same sweep, run on the six empirical datasets, each built by `shared/instances.empiricalInstance` exactly
 as in every other experiment:
 
 | Attribute | AAMAS 2015/2016, PrefLib 1–3 | ICLR 2018 |
@@ -94,8 +94,8 @@ as in every other experiment:
 The ICLR file's two other fields, `author_idx` and `paper_idx`, are not authorship: they map reviewer
 names and OpenReview paper IDs to matrix rows and columns.
 
-So the synthetic desiderata that need planted rings, regions or seniority are dropped. The real-data
-run uses `REAL_DESIDERATA`: measures that need only the similarity matrix.
+So the synthetic desiderata that need planted rings, regions or seniority are dropped. The empirical-data
+run uses `ATTACK_DESIDERATA`: measures that need only the similarity matrix.
 - `trueQuality`: quality on the real scores, relative to Default.
 - `manipulationGain`: one reviewer raises a mid-ranked score to 1; the increase in their probability
   after re-solving.
@@ -130,7 +130,7 @@ cd experiments/rq1-correlates && ../../.venv/bin/python -m pytest -q            
 manipulation trials. Results go under `results/` and are committed, so the whole team has the same numbers.
 
 `correlationFigures.py` draws the Spearman correlations of the four correlates and the desiderata,
-synthetic and real side by side, as plain and as partial correlations (controlling for Q and quality),
+synthetic and empirical side by side, as plain and as partial correlations (controlling for Q and quality),
 each in a raw version (`rq1CorrelationRaw.png`, `rq1PartialCorrelationRaw.png`) and an oriented one where
 blue means "both better together" (`rq1CorrelationOriented.png`, `rq1PartialCorrelationOriented.png`), plus
 the oriented correlates × desiderata summary (`rq1PartialCorrelation.png`). `goodhartTable.py` writes the

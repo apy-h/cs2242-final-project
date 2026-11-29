@@ -1,13 +1,13 @@
 # TODO: rerun the experiments with consistent datasets (needs the full Gurobi license)
 
 **For:** whoever has the full Gurobi academic license (`~/gurobi.lic`; the pip-bundled license cannot
-solve these sizes). **Why:** commit `249cb70` made every experiment build and treat the real datasets the
+solve these sizes). **Why:** commit `249cb70` made every experiment build and treat the empirical datasets the
 same way. The committed results listed below predate it and are stale until rerun.
 
 ## What changed in the code (no action needed, for context)
 
-1. **One canonical real instance.** `experiments/shared/instances.realInstance(name)` is now the only
-   way any experiment builds a real dataset: the data plus synthetic metadata with a fixed seed (0) and
+1. **One canonical empirical instance.** `experiments/shared/instances.empiricalInstance(name)` is now the only
+   way any experiment builds an empirical dataset: the data plus synthetic metadata with a fixed seed (0) and
    8 regions. So every experiment sees the same conflicts on the same dataset:
    - ICLR 2018: its real conflicts (PLRA's `mask_matrix`, 3,135 pairs), read as authorship.
    - AAMAS 2015/2016, PrefLib 1–3: synthetic authors' own papers (before, RQ1/RQ3 gave them no conflicts
@@ -15,19 +15,19 @@ same way. The committed results listed below predate it and are stale until reru
 2. **Same conflict treatment everywhere.** PM's algorithms cannot forbid a pair, so conflicted pairs get
    similarity 0 and leftover probability is reported as `conflictMass`; every optimization we wrote
    forbids conflicted pairs outright (RQ1's Goodhart programs now do, like RQ3(a)'s explicit programs).
-3. **Same datasets everywhere:** all six real datasets in every experiment, except RQ3(d) (quantization),
+3. **Same datasets everywhere:** all six empirical datasets in every experiment, except RQ3(d) (quantization),
    which needs continuous scores and so uses ICLR only.
 4. **8 synthetic regions everywhere** (RQ2 used 5; RQ4's guarantee is stated for 8).
 5. **One seniority definition:** integer levels 0–3, senior = level ≥ 2, everywhere
    (`shared/assignmentMetrics.py`). RQ1's synthetic instances used a yes/no flag (30% senior); they now
    draw levels from the same random numbers (50% senior). Every other part of those instances is
    unchanged, but RQ1, RQ3(a) and RQ3(d) report senior coverage on them.
-6. **Gap fixes:** RQ1's real-data run never finished ICLR; RQ3(d) and RQ3(a)'s approximation study ignored
+6. **Gap fixes:** RQ1's empirical-data run never finished ICLR; RQ3(d) and RQ3(a)'s approximation study ignored
    ICLR's conflicts; RQ3(d) gave conflicted pairs a nonzero score after quantizing.
 7. **Confidence intervals:** reports show mean ± 95% CI wherever they average over instances, seeds or runs.
    RQ4's `run.py` now also records `sdQuality`, so its rerun gives intervals for FIRM and BvN. Every
    BvN-sampled metric (RQ1, RQ2, RQ3(a), RQ3(d)) now also records its Monte Carlo standard error
-   (`<metric>Se` columns), so a single run on a real dataset gets an interval too.
+   (`<metric>Se` columns), so a single run on an empirical dataset gets an interval too.
 
 ## Before you start
 
@@ -50,7 +50,7 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   .venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --out experiments/rq1-correlates/results/synthetic
   .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic
   ```
-- [ ] **RQ1 real data** (~2–3 h; ICLR alone ~1.5 h). All six datasets with the canonical conflicts.
+- [ ] **RQ1 empirical data** (~2–3 h; ICLR alone ~1.5 h). All six datasets with the canonical conflicts.
   Check that `results/empirical/assignments.csv` ends up with `iclr2018` rows (the last run never finished them).
   ```bash
   .venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --out experiments/rq1-correlates/results/empirical
@@ -72,7 +72,7 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000 --jobs 3
   .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py
   ```
-- [ ] **RQ3(a) real frontier** (runtime unknown, likely several hours: it adds AAMAS 2015/2016 and
+- [ ] **RQ3(a) empirical frontier** (runtime unknown, likely several hours: it adds AAMAS 2015/2016 and
   ICLR to PrefLib 1–3; ICLR uses fewer attack trials). If ICLR is too slow, run the five smaller
   datasets first with `--datasets preflib1 preflib2 preflib3 aamas2016 aamas2015`, commit, then report how
   long ICLR takes before continuing.
@@ -104,9 +104,9 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   ```bash
   .venv/bin/python experiments/rq3d-quantization/quantization.py --out experiments/rq3d-quantization/results/main
   ```
-- [ ] **RQ4** (runtime unknown; previously the slowest part was ICLR). One run: the defaults are every
-  synthetic model plus all six real datasets, into `results/main`. Then delete the two folders it
-  replaces:
+- [ ] **RQ4** (runtime unknown; previously the slowest part was ICLR). One run: the defaults are the
+  canonical suite of every kind (10 adversarial, 9 benchmark, 6 empirical instances; `--data` picks
+  kinds), into `results/main`. Then delete the two folders it replaces:
   ```bash
   .venv/bin/python experiments/rq4-candidate-graph/run.py
   git rm -r experiments/rq4-candidate-graph/results/{document,preflib}

@@ -2,7 +2,7 @@
 RQ2 report: read <run>/benchmark.csv from benchmark.py and write <run>/report.md.
 
 1. How each method's quality loss (1 - trueQuality) shifts across dataset groups.
-2. One table per dataset group (each real dataset; each synthetic similarity model, averaged over
+2. One table per dataset group (each empirical dataset; each synthetic similarity model, averaged over
    seeds): every metric for every method and cap Q.
 
 Usage: .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7
@@ -22,7 +22,7 @@ TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
 
 
 def groupKey(row):
-    return row["instance"] if row["source"] == "real" else f"synthetic {row['similarityModel']}"
+    return row["instance"] if row["source"] in ("empirical", "real") else f"synthetic {row['similarityModel']}"
 
 
 def methodKey(row):
@@ -62,7 +62,7 @@ def qualityShiftTable(rows):
 def buildReport(runDir):
     rows = loadRows(runDir / "benchmark.csv", TEXT_FIELDS)
     sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(BENCHMARK_METRICS)}.",
-                "Synthetic groups: mean ± 95% CI over seeds; real datasets (one run each): BvN-sampled metrics show "
+                "Synthetic groups: mean ± 95% CI over seeds; empirical datasets (one run each): BvN-sampled metrics show "
                 "their Monte Carlo 95% interval over draws.",
                 "## Quality loss (1 - trueQuality) by dataset group",
                 "How much true quality each method gives up relative to the best possible assignment.",

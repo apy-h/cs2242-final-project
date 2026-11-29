@@ -8,7 +8,7 @@ similarities are quantized to k levels before running PM, and everything is scor
 - quantize(): k bins, either equal-mass ("quantile") or equal-width ("uniform") over the score
   range; each entry is replaced by its bin's mean, so the average similarity is preserved.
 - Datasets:
-  - iclr2018: the canonical real instance (continuous text scores, real conflicts); quality on those
+  - iclr2018: the canonical empirical instance (continuous text scores, real conflicts); quality on those
     scores.
   - synthetic-text: benchmark text observation model, shared/instances.py (continuous); quality on the latent similarity.
   - adversarial: experiments/rq1-correlates instances with collusion rings; quality plus RQ1's robustness
@@ -33,7 +33,7 @@ from bvnSampler import BvnSampler
 from assignmentMetrics import withMonteCarloSe
 from evaluation import CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
-from instances import generateBenchmark, generateAdversarial, manipulationTrials, realInstance
+from instances import generateBenchmark, generateAdversarial, manipulationTrials, empiricalInstance
 from reporting import fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
@@ -70,7 +70,7 @@ def datasets(args):
     """
     for name in args.datasets:
         if name == "iclr2018":
-            inst = realInstance("iclr2018")
+            inst = empiricalInstance("iclr2018")
             observed, true, rq1Instance = inst.similarity, inst.similarity, None
             items = [(0, inst, observed, true, rq1Instance)]
         elif name == "synthetic-text":

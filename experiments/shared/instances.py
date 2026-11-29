@@ -3,11 +3,11 @@ The one instance format every experiment uses, and the only ways to build one. T
 data:
 
 - adversarial (generateAdversarial): synthetic, with planted collusion rings and noisy observed
-  similarity. Built to test robustness: it has ground truth real data never has (who colludes, and the
+  similarity. Built to test robustness: it has ground truth empirical data never has (who colludes, and the
   honest trueSimilarity behind the inflated observed similarity).
 - benchmark (generateBenchmark): synthetic, observed through a realistic similarity model (text, bids or
   mixed), with no attackers. Built to compare algorithms on quality and rules.
-- empirical (realInstance): the six real datasets (pmDatasets.py).
+- empirical (empiricalInstance): the six empirical datasets (pmDatasets.py).
 
 generateSynthetic(kind, ...) dispatches to the two generators. Both draw papers' and reviewers' topic
 mixtures the same way, and quality is judged on the latent similarity (their cosine).
@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from pmDatasets import REAL_DATASETS, iclrConflicts, isBids, readSimilarity
+from pmDatasets import EMPIRICAL_DATASETS, iclrConflicts, isBids, readSimilarity
 
 NUM_REGIONS = 8     # synthetic regions per instance (FIRM's guarantee is stated for 8)
 METADATA_SEED = 0   # seed of the synthetic metadata on the empirical datasets
@@ -148,8 +148,8 @@ def attachMetadata(instance, seed=METADATA_SEED, numRegions=NUM_REGIONS, regionA
 
 # --- empirical ------------------------------------------------------------------------------------------
 
-def loadRealInstance(name):
-    """A real dataset without metadata (bids where the data is bids; ICLR's real authorship)."""
+def loadEmpiricalInstance(name):
+    """An empirical dataset without metadata (bids where the data is bids; ICLR's real authorship)."""
     similarity, ellp, ellr = readSimilarity(name)
     bids = isBids(similarity)
     instance = Instance(name=name, kind="empirical", similarityModel="bids" if bids else "text",
@@ -161,9 +161,9 @@ def loadRealInstance(name):
     return instance
 
 
-def realInstance(name, seed=METADATA_SEED, numRegions=NUM_REGIONS):
+def empiricalInstance(name, seed=METADATA_SEED, numRegions=NUM_REGIONS):
     """The canonical empirical instance: the dataset plus attachMetadata(seed, numRegions)."""
-    instance = attachMetadata(loadRealInstance(name), seed=seed, numRegions=numRegions)
+    instance = attachMetadata(loadEmpiricalInstance(name), seed=seed, numRegions=numRegions)
     instance.seed = seed
     return instance
 
@@ -292,7 +292,7 @@ def generateSynthetic(kind, observation=None, **kwargs):
     raise ValueError(f"unknown synthetic kind {kind!r}; expected 'adversarial' or 'benchmark'")
 
 
-def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, datasets=REAL_DATASETS):
+def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, datasets=EMPIRICAL_DATASETS):
     """
     The canonical instances of one kind, which every experiment runs on:
     - adversarial: seeds 0..9, 100 papers x 60 reviewers;
@@ -302,9 +302,9 @@ def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, da
     datasets narrow the set (an experiment that needs, e.g., continuous scores passes observations).
     """
     if kind == "empirical":
-        names = [d for d in REAL_DATASETS if d in datasets]
+        names = [d for d in EMPIRICAL_DATASETS if d in datasets]
         for name in names[:2] if quick else names:
-            yield realInstance(name)
+            yield empiricalInstance(name)
         return
     if kind not in SUITE_SIZE:
         raise ValueError(f"unknown kind {kind!r}; expected one of {KINDS}")

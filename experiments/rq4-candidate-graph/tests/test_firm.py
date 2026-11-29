@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
-from instances import attachMetadata, generateBenchmark, loadRealInstance
+from instances import attachMetadata, generateBenchmark, loadEmpiricalInstance
 from assignmentMetrics import isSenior
 from firm import listAccepted, pivotalSample, runFirm, twoCyclePairs
 from rules import ruleViolations
 from run import pairMasses, rejectionBound
-from stageA import autoC, solveStageA
+from marginals import autoC, solveMarginals
 
 
 @pytest.fixture(scope="module")
@@ -16,10 +16,10 @@ def instance():
 
 def testAutoCKeepsCUnlessPapersLackReviewers(instance):
     assert autoC(instance, 4, 0.5) == 4
-    preflib1 = attachMetadata(loadRealInstance("preflib1"), seed=0, numRegions=8)
+    preflib1 = attachMetadata(loadEmpiricalInstance("preflib1"), seed=0, numRegions=8)
     assert autoC(preflib1, 4, 0.5) == 4
     # PrefLib 2: 24 reviewers, so with author conflicts some paper has < 24 = ellp * c / Q0 eligible.
-    preflib2 = attachMetadata(loadRealInstance("preflib2"), seed=0, numRegions=8)
+    preflib2 = attachMetadata(loadEmpiricalInstance("preflib2"), seed=0, numRegions=8)
     c = autoC(preflib2, 4, 0.5)
     assert c < 4
     eligible = (~preflib2.conflicts()).sum(axis=1)
@@ -40,8 +40,8 @@ def testPivotalSamplingHasExactSizeAndMarginals():
 
 
 @pytest.mark.parametrize("objective", ["PLRA", "PM", "RAMP"])
-def testStageAHasFirmsRows(instance, objective):
-    x, _ = solveStageA(instance, objective, q=0.125, rho=0.5)
+def testStep1HasFirmsRows(instance, objective):
+    x, _ = solveMarginals(instance, objective, q=0.125, rho=0.5)
     assert x.max() <= 0.125 + 1e-6
     assert np.allclose(x.sum(axis=1), instance.ellp, atol=1e-5)
     assert np.all(x.sum(axis=0) <= 0.5 * instance.ellr + 1e-5)
@@ -52,7 +52,7 @@ def testStageAHasFirmsRows(instance, objective):
 
 
 def testPipelineOutputObeysEveryRuleAndUsesOnlyListedPairs(instance):
-    x, _ = solveStageA(instance, "PLRA", q=0.125, rho=0.5)
+    x, _ = solveMarginals(instance, "PLRA", q=0.125, rho=0.5)
     assignment, info = runFirm(instance, x, 4, np.random.default_rng(1))
     assert all(v == 0 for v in ruleViolations(instance, assignment).values())
     listed = np.zeros_like(assignment)

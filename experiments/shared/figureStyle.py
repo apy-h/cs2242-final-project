@@ -3,8 +3,8 @@ Figure conventions shared by every experiment, so a variable, dataset or method 
 figure. Figures are PNG only (savePng).
 
 - METRIC_SLOTS: one display order for every metric, grouped as quality, PM's structural correlates,
-  robustness, predictability, diversity and rules, then feasibility. A synthetic metric and its real-data
-  counterpart (colluderMass / groupMass, ...) share a slot, so real-data panels line up with synthetic ones.
+  robustness, predictability, diversity and rules, then feasibility. A synthetic metric and its empirical-data
+  counterpart (colluderMass / groupMass, ...) share a slot, so empirical-data panels line up with synthetic ones.
 - DATASETS and METHODS: one order, display label and color each.
 - Color meanings: on ORIENTED_CMAP (red-white-blue), blue (GOOD) = in the expected direction (e.g. a better
   correlate goes with a better desideratum, or a program wins) and red (BAD) = against it. Raw, un-oriented
@@ -14,7 +14,7 @@ figure. Figures are PNG only (savePng).
 
 import numpy as np
 
-from pmDatasets import REAL_DATASETS
+from pmDatasets import EMPIRICAL_DATASETS
 
 METRIC_SLOTS = [
     ("trueQuality",), ("reportedQuality",),
@@ -41,8 +41,8 @@ CORRELATE_KEYS = ("avgMaxProb", "supportSize", "entropy", "l2Norm")
 
 DATASET_LABELS = {"preflib1": "PrefLib 1", "preflib2": "PrefLib 2", "preflib3": "PrefLib 3",
                   "aamas2016": "AAMAS 2016", "aamas2015": "AAMAS 2015", "iclr2018": "ICLR 2018"}
-DATASET_KIND = {name: "text" if name == "iclr2018" else "bids" for name in REAL_DATASETS}
-DATASET_COLORS = dict(zip(REAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))
+DATASET_KIND = {name: "text" if name == "iclr2018" else "bids" for name in EMPIRICAL_DATASETS}
+DATASET_COLORS = dict(zip(EMPIRICAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))
 
 METHODS = ("Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP",
            "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support")

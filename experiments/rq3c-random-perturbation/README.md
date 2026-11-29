@@ -54,7 +54,7 @@ Each random arm is compared with the fixed-β and PLRA frontiers, interpolated a
 
 **Data:**
 - adversarial instances (100 × 60, 5 seeds, planted rings);
-- every real dataset from RQ1's real-data run: PrefLib 1–3, AAMAS 2016, AAMAS 2015, and ICLR 2018 with
+- every empirical dataset from RQ1's empirical-data run: PrefLib 1–3, AAMAS 2016, AAMAS 2015, and ICLR 2018 with
   PLRA's conflicts.
 
 ## Running
@@ -62,12 +62,13 @@ Each random arm is compared with the fixed-β and PLRA frontiers, interpolated a
 ```bash
 .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py --quick                            # ~10 s
 .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py --out experiments/rq3c-random-perturbation/results/main
+.venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py                                         # value of hiding f -> results/main/rq3cHiding.png
 cd experiments/rq3c-random-perturbation && ../../.venv/bin/python -m pytest -q
 ```
 
 ## Results
 
-Full run: 5 synthetic seeds plus all 6 real datasets. Full tables are in `results/main/report.md`. Gains count expected attackers on the target paper; lower is more robust. "Same quality"
+Full run: 5 synthetic seeds plus all 6 empirical datasets. Full tables are in `results/main/report.md`. Gains count expected attackers on the target paper; lower is more robust. "Same quality"
 means the fixed-β or PLRA frontier interpolated at the random arm's own quality.
 
 ICLR's per-pair-β row was recomputed separately with the same seed, after a dropped connection to Gurobi's
@@ -96,7 +97,7 @@ license server cut off the end of the full run.
    - relative to fixed β at the same quality.
 
    Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group. Rounding
-   the average never does. The effect is small on real data (0.01–0.05), and planted collusion rings do
+   the average never does. The effect is small on empirical data (0.01–0.05), and planted collusion rings do
    not benefit (0.78 vs fixed β 0.78).
 4. **Hiding f is worth almost nothing.** An attacker who sees the drawn β gains only 0.00–0.03 more than one
    who doesn't, because the most profitable attack is the same under every β. Per-pair β hides more

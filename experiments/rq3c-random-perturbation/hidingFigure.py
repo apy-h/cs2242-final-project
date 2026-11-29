@@ -1,0 +1,65 @@
+"""
+RQ3(c) figure: is hiding the random perturbation function worth anything? For random β and per-pair β, one
+row per dataset with the attacker's worst-case expected gain when they do not see the draw (worstGain, hollow)
+and when they do (awareWorstGain, filled); the gap is valueOfHidingF, the hashing benefit. Synthetic rows
+average the instances.
+
+Usage (repo root, after randomPerturbation.py):
+    .venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py [--run <run dir>]
+Writes rq3cHiding.png to the run directory.
+"""
+
+import argparse
+import csv
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+import experimentPaths  # noqa: E402,F401
+from figureStyle import datasetLabel, methodColor, savePng  # noqa: E402
+from pmDatasets import EMPIRICAL_DATASETS  # noqa: E402
+
+ARMS = [("random beta", "Random global β"), ("per-pair beta", "Per-pair random β")]
+DATASETS = [("synthetic", "Synthetic (adversarial)")] + [(name, datasetLabel(name)) for name in EMPIRICAL_DATASETS]
+
+
+def loadGains(path):
+    """{(dataset, arm): (worstGain, awareWorstGain)}, averaged over instances."""
+    rows = {}
+    with open(path) as handle:
+        for row in csv.DictReader(handle):
+            if row["arm"] in dict(ARMS):
+                rows.setdefault((row["dataset"], row["arm"]), []).append(
+                    (float(row["worstGain"]), float(row["awareWorstGain"])))
+    return {key: tuple(np.mean(values, axis=0)) for key, values in rows.items()}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--run", type=Path, default=Path("experiments/rq3c-random-perturbation/results/main"))
+    args = parser.parse_args(argv)
+    gains = loadGains(args.run / "rq3c.csv")
+    datasets = [(d, label) for d, label in DATASETS if all((d, arm) in gains for arm, _ in ARMS)]
+
+    color = methodColor("PM-Q")  # both arms are PM-Q with a random β
+    fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, 2.6), sharey=True, sharex=True, layout="constrained")
+    rows = np.arange(len(datasets))[::-1]  # first dataset on top
+    for ax, (arm, title) in zip(axes, ARMS):
+        hidden, seen = np.array([gains[d, arm] for d, _ in datasets]).T
+        ax.hlines(rows, hidden, seen, color=color, linewidth=1.5)
+        ax.scatter(hidden, rows, s=28, facecolors="white", edgecolors=color, zorder=3, label="$f$ hidden")
+        ax.scatter(seen, rows, s=28, color=color, zorder=3, label="$f$ seen by attacker")
+        ax.set_title(title, fontsize=9)
+        ax.grid(axis="x", linewidth=0.4, alpha=0.5)
+    axes[0].set_yticks(rows, [label for _, label in datasets], fontsize=8)
+    fig.supxlabel("Worst-case expected gain (attackers on target)", fontsize=8)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7, frameon=False)
+    savePng(fig, args.run / "rq3cHiding.png")
+
+
+if __name__ == "__main__":
+    main()

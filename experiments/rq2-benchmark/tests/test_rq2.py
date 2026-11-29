@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from instances import Instance, attachMetadata, generateBenchmark, loadRealInstance
+from instances import Instance, attachMetadata, generateBenchmark, loadEmpiricalInstance
 from evaluation import BENCHMARK_METRICS, DrawMetrics
 from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp,
                      runPlra, runPme, runPmq, runRamp, writeRampDataset)
@@ -14,7 +14,7 @@ def instance():
 
 
 def testAamasIsBidsWithPmLoads():
-    aamas = loadRealInstance("aamas2015")
+    aamas = loadEmpiricalInstance("aamas2015")
     assert aamas.similarity.shape == (613, 201)
     assert aamas.similarityModel == "bids" and aamas.bids is not None
     assert (aamas.ellp, aamas.ellr) == (3, 12)  # PM/python/classes.py: ellr = 6 + 6 for AAMAS
@@ -23,14 +23,14 @@ def testAamasIsBidsWithPmLoads():
 @pytest.mark.parametrize("name, shape, ellr", [("preflib1", (54, 31), 6), ("preflib2", (52, 24), 7),
                                                ("Preflib2", (52, 24), 7), ("preflib3", (176, 146), 6)])
 def testPreflibIsBidsWithPmLoads(name, shape, ellr):
-    preflib = loadRealInstance(name)
+    preflib = loadEmpiricalInstance(name)
     assert preflib.similarity.shape == shape
     assert preflib.similarityModel == "bids" and preflib.bids is not None
     assert (preflib.ellp, preflib.ellr) == (3, ellr)  # PM/python/classes.py: ellr = 6 + 1 for Preflib2
 
 
 def testIclrAuthorsArePlrasConflicts():
-    iclr = loadRealInstance("iclr2018")
+    iclr = loadEmpiricalInstance("iclr2018")
     assert iclr.realAuthorship and iclr.similarityModel == "text" and iclr.bids is None
     assert len(iclr.authors) == 911  # papers, in PM's P x R order
     assert iclr.conflicts().sum() == 3135  # PLRA's mask_matrix
@@ -52,8 +52,8 @@ def testSyntheticInstancesStillGetSyntheticAuthors(instance):
 
 
 def testPreflib2StaysFeasibleWithSyntheticConflicts():
-    # 52 papers x 3 = 156 reviews vs 24 reviewers x 7 = 168 slots: the tightest real instance.
-    preflib2 = attachMetadata(loadRealInstance("preflib2"), seed=0)
+    # 52 papers x 3 = 156 reviews vs 24 reviewers x 7 = 168 slots: the tightest empirical instance.
+    preflib2 = attachMetadata(loadEmpiricalInstance("preflib2"), seed=0)
     x = runDefault(preflib2).x
     assert np.allclose(x.sum(axis=1), preflib2.ellp, atol=1e-6)
     assert np.all(x.sum(axis=0) <= preflib2.ellr + 1e-6)

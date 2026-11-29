@@ -1,5 +1,5 @@
 """
-Many-draw rerun of RQ2's randomized methods (PLRA, PM-Q, PM-E, RAMP) on the real datasets, for confidence
+Many-draw rerun of RQ2's randomized methods (PLRA, PM-Q, PM-E, RAMP) on the empirical datasets, for confidence
 intervals. Each method is solved once at cap Q exactly as benchmark.py does; then the sampler is run
 --draws times and every draw's desiderata are recorded: realized true quality (sum of true similarity
 over the drawn pairs / the best achievable) plus evaluation's per-draw metrics.
@@ -21,11 +21,11 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from instances import realInstance
+from instances import empiricalInstance
 from evaluation import DrawMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from methods import RANDOMIZED_RUNNERS
-from pmDatasets import REAL_DATASETS
+from pmDatasets import EMPIRICAL_DATASETS
 from reporting import writeConfig
 
 DRAW_METRICS = ["trueQuality", "coauthorCoReviews", "twoCycles", "regionDiversity", "seniorCoverage"]
@@ -36,7 +36,7 @@ def drawRun(job):
     """Per-draw values {metric: array} for one (dataset, method)."""
     dataset, method, maxprob, numDraws, seed = job
     start = time.time()
-    instance = realInstance(dataset, seed=seed)
+    instance = empiricalInstance(dataset, seed=seed)
     bestTrueQuality = optimalTrueQuality(instance)
     result = RANDOMIZED_RUNNERS[method](instance, maxprob)
     sampler = BvnSampler(result.x, instance.ellr, maxprob, region=instance.region,
@@ -55,7 +55,7 @@ def drawRun(job):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/draws-empirical"))
-    parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="+", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
     parser.add_argument("--methods", nargs="+", default=list(RANDOMIZED_RUNNERS),
                         choices=list(RANDOMIZED_RUNNERS))
     parser.add_argument("--maxprob", type=float, default=0.9)

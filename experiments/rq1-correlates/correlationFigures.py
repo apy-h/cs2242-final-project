@@ -1,16 +1,16 @@
 """
 RQ1 figures: Spearman correlations between PM's four structural correlates and the desiderata, synthetic
-and real side by side. Plain correlations and partial ones (controlling for the cap Q and reported
+and empirical side by side. Plain correlations and partial ones (controlling for the cap Q and reported
 quality), each drawn twice:
 - raw: the correlation itself (RAW_CMAP: orange = negative, purple = positive; not good or bad);
 - oriented: every metric's sign set so that higher = better, so blue = the two improve together (the
   correlate tracks the desideratum) and red = one improves while the other worsens.
 Plus the oriented partial block (correlates x desiderata), the compact summary.
 
-Within each synthetic instance or real dataset, over the PM-paper assignments (PLRA, PM-Q, PM-E at every
+Within each synthetic instance or empirical dataset, over the PM-paper assignments (PLRA, PM-Q, PM-E at every
 Q; the rows of analyze.py sections 2-3), every metric is ranked; partial correlations first regress the
 ranks on the ranks of Q and reported quality. The matrices are averaged across instances or datasets with
-a 95% t-interval; * = the interval excludes 0. The real panel uses the synthetic panel's order (its
+a 95% t-interval; * = the interval excludes 0. The empirical panel uses the synthetic panel's order (its
 group-attack metrics take the ring metrics' places; it has no region or seniority measures). Quality is a
 control of the partial correlations, so it is left out of those.
 
@@ -66,15 +66,15 @@ def correlationMatrices(groups, keys, partial):
 
 
 def panels(args):
-    """(name, groups, metric keys, unit) for the synthetic and real runs, in the shared metric order."""
+    """(name, groups, metric keys, unit) for the synthetic and empirical runs, in the shared metric order."""
     return [("Synthetic", loadGroups(args.synthetic, "instance"), orderMetrics({**CORRELATES, **RING_DESIDERATA}),
              "instances"),
-            ("Real", loadGroups(args.real, "dataset"), orderMetrics({**CORRELATES, **ATTACK_DESIDERATA}),
+            ("Empirical", loadGroups(args.empirical, "dataset"), orderMetrics({**CORRELATES, **ATTACK_DESIDERATA}),
              "datasets")]
 
 
 def drawPair(data, partial, oriented, path):
-    """One figure: synthetic and real staircases of the (partial) correlation, raw or oriented."""
+    """One figure: synthetic and empirical staircases of the (partial) correlation, raw or oriented."""
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3), layout="constrained",
                              gridspec_kw={"width_ratios": [len(keys) for _, _, keys, _ in data], "wspace": 0.08})
     for ax, (name, groups, keys, unit) in zip(axes, data):
@@ -139,7 +139,7 @@ def writeRawCsv(data, csvDir):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--synthetic", type=Path, default=Path("experiments/rq1-correlates/results/synthetic"))
-    parser.add_argument("--real", type=Path, default=Path("experiments/rq1-correlates/results/empirical"))
+    parser.add_argument("--empirical", type=Path, default=Path("experiments/rq1-correlates/results/empirical"))
     parser.add_argument("--out", type=Path, default=Path("experiments/rq1-correlates/results/figures"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)

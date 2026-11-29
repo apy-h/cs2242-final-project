@@ -115,13 +115,13 @@ def buildReport(runDir):
     config = json.loads((runDir / "config.json").read_text())
     goodhartBeta = config.get("goodhartBeta", 0.5)
     numInstances = len({r["instance"] for r in rows})
-    # Real-data runs (sweepEmpirical.py) measure a different set of desiderata; use whichever are present.
+    # Empirical-data runs (sweepEmpirical.py) measure a different set of desiderata; use whichever are present.
     desiderata = {k: v for k, v in ALL_DESIDERATA.items() if k in rows[0]}
     metrics = {**CORRELATES, **desiderata}
     c = config
     if "datasets" in c:
         present = dict.fromkeys(r["dataset"] for r in rows)  # a dataset whose run did not finish is absent
-        setting = (f"{numInstances} real datasets ({', '.join(present)}), Q in {c['maxprobs']}, "
+        setting = (f"{numInstances} empirical datasets ({', '.join(present)}), Q in {c['maxprobs']}, "
                    f"{c['samples']} BvN samples, {c['trials']} single and {c['groupTrials']} coordinated "
                    f"manipulation trials (groups of {c['groupSize']}) per assignment.")
     else:
@@ -133,10 +133,10 @@ def buildReport(runDir):
         setting,
         f"Directions: correlates {directions(CORRELATES)}; desiderata {directions(desiderata)}.",
         "## 1. Means per method and Q",
-        "Mean ± 95% CI over instances; on a real dataset (one run), BvN-sampled metrics show their Monte Carlo "
+        "Mean ± 95% CI over instances; on an empirical dataset (one run), BvN-sampled metrics show their Monte Carlo "
         "95% interval over draws.",
     ]
-    if "dataset" in rows[0]:  # sizes differ across real datasets, so show each one separately
+    if "dataset" in rows[0]:  # sizes differ across empirical datasets, so show each one separately
         for name in dict.fromkeys(r["dataset"] for r in rows):
             sections += [f"### {name}", meansTable([r for r in rows if r["dataset"] == name], metrics)]
     else:
@@ -148,7 +148,7 @@ def buildReport(runDir):
         correlationTable(rows, False, desiderata),
         "## 3. Partial Spearman correlation, controlling for Q and reported quality",
         "– = undefined: the controls explain that metric's ranking completely (e.g. trueQuality "
-        "when it ranks exactly like reported quality, as on real data where they are the same).",
+        "when it ranks exactly like reported quality, as on empirical data where they are the same).",
         correlationTable(rows, True, desiderata),
         "## 4. PM vs PLRA at the same Q",
         "Mean oriented difference ± 95% CI (positive = PM better) and [share of (instance, Q) pairs where "

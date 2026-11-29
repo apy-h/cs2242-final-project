@@ -70,7 +70,7 @@ def testSeniorityLevelsAreUniform(instance):
     assert set(np.unique(instance.seniority)) <= {0, 1, 2, 3}
 
 
-def testRealTrialsAvoidConflictsAndUseDistinctReviewers():
+def testEmpiricalTrialsAvoidConflictsAndUseDistinctReviewers():
     from attackTrials import drawTrials
 
     rng = np.random.default_rng(0)

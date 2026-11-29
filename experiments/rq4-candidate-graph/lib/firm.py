@@ -1,5 +1,5 @@
 """
-FIRM (Feasible Independent Randomized Matching), Steps 2-4: from the Stage-A marginals x (stageA.py), draw
+FIRM (Feasible Independent Randomized Matching), Steps 2-4: from the Step-1 marginals x (marginals.py), draw
 an independent random candidate list per paper, then choose the assignment among the listed pairs only.
 
 Step 2  drawLists: for each paper independently, a raw list of k = c * ellp reviewers by pivotal

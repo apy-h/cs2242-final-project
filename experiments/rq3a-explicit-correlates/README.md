@@ -106,10 +106,10 @@ cap remains hard to beat on collusion.
   linearization is 10–20× faster than PM's network flow, and every correlate solves in under 75 s.
   Peak memory was 5.4 GB.
 
-### Frontier on real data: PrefLib 1–3 (`frontierEmpirical.py`, `results/frontier-empirical`)
+### Frontier on empirical data: PrefLib 1–3 (`frontierEmpirical.py`, `results/frontier-empirical`)
 
 The same sweep runs on the three PrefLib bid datasets. They have no planted rings, so every assignment is
-scored on RQ1's real-data desiderata:
+scored on RQ1's empirical-data desiderata:
 - single-reviewer manipulation gain;
 - a 3-reviewer group raising its bids on one paper: P(≥ 1 of them lands on it), from 100 BvN draws;
 - reviewer-set predictability.
@@ -135,10 +135,10 @@ Each dataset is reported separately.
    set repeats 2–5× more often than under PM. It does not help on PrefLib 3, where plain PLRA is best.
 3. **Explicit entropy and support mostly cannot even reach 90% quality.** Where they can, they are no
    better than PM, except at the edges (e.g. explicit support at 0.95 on PrefLib 3). Their synthetic
-   backfire is about collusion rings, which the real data does not have.
+   backfire is about collusion rings, which the empirical data does not have.
 4. **Explicit L2 ≈ PM-Q,** as on synthetic data.
 
-**On real data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
+**On empirical data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
 The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
 reviewer sets.
 

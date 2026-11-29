@@ -1,5 +1,5 @@
 """
-FIRM, Step 1: the Stage-A marginal matrix x, from PLRA's, PM's or RAMP's objective, with FIRM's extra
+FIRM, Step 1: the marginal matrix x, from PLRA's, PM's or RAMP's objective, with FIRM's extra
 rows
 
     sum_r x[p,r] = ellp                       (demand)
@@ -62,7 +62,7 @@ def autoRho(instance, rho):
     return float(min(1.0, max(rho, 1.1 * needed)))
 
 
-def _gurobiStageA(instance, objective, q, rho, beta, allowed):
+def _gurobiMarginals(instance, objective, q, rho, beta, allowed):
     s = feasibleSimilarity(instance)
     model = gp.Model()
     model.Params.OutputFlag = 0
@@ -76,11 +76,11 @@ def _gurobiStageA(instance, objective, q, rho, beta, allowed):
     model.setObjective(linear if objective == "PLRA" else linear - beta * (s * x * x).sum(), gp.GRB.MAXIMIZE)
     model.optimize()
     if model.Status != gp.GRB.OPTIMAL:
-        raise RuntimeError(f"Stage-A {objective} LP status {model.Status} (infeasible rows or cap?)")
+        raise RuntimeError(f"Step-1 {objective} LP status {model.Status} (infeasible rows or cap?)")
     return np.asarray(x.X)
 
 
-def _rampStageA(instance, q, rho):
+def _rampMarginals(instance, q, rho):
     """RAMP's own solve with FIRM's rows added right before Gurobi optimizes."""
     import ramp.algorithm as rampModule  # RAMP/ramp, verbatim upstream
 
@@ -110,15 +110,15 @@ def _rampStageA(instance, q, rho):
         rampModule._optimize_and_extract = original
 
 
-def solveStageA(instance, objective, q, rho, beta=0.5, topK=None):
-    """Return (x, seconds). x is the P x R Stage-A marginal matrix with every entry <= q."""
+def solveMarginals(instance, objective, q, rho, beta=0.5, topK=None):
+    """Return (x, seconds). x is the P x R Step-1 marginal matrix with every entry <= q."""
     if objective not in OBJECTIVES:
         raise ValueError(f"unknown objective {objective!r}; expected one of {OBJECTIVES}")
     start = time.time()
     if objective == "RAMP":
         if topK:
             raise ValueError("top-K sparsification is not wired into RAMP's loader")
-        x = _rampStageA(instance, q, rho)
+        x = _rampMarginals(instance, q, rho)
     else:
-        x = _gurobiStageA(instance, objective, q, rho, beta, allowedPairs(instance, topK))
+        x = _gurobiMarginals(instance, objective, q, rho, beta, allowedPairs(instance, topK))
     return np.clip(x, 0.0, q), time.time() - start

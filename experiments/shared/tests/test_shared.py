@@ -8,8 +8,8 @@ from bvnSampler import BvnSampler, repairMarginals
 from pmBridge import pmCorrelates, runPm
 from assignmentMetrics import (groupHitProbabilities, isSenior, meanOfProportionsSe, regionDiversity,
                                reviewerSetCollision, seniorCoverage, withMonteCarloSe)
-from instances import NUM_REGIONS, generateSynthetic, realInstance
-from pmDatasets import REAL_DATASETS, isBids, readSimilarity
+from instances import NUM_REGIONS, generateSynthetic, empiricalInstance
+from pmDatasets import EMPIRICAL_DATASETS, isBids, readSimilarity
 from reporting import directions, fmt, loadRows, table, writeConfig
 
 
@@ -22,14 +22,14 @@ def testReadPmDatasetFollowsPmLoads(name, shape, ellr):
     assert isBids(similarity) == (name != "iclr2018")
 
 
-def testRealInstanceIsTheSameEverywhere():
-    iclr = realInstance("iclr2018")
+def testEmpiricalInstanceIsTheSameEverywhere():
+    iclr = empiricalInstance("iclr2018")
     assert iclr.realAuthorship and iclr.conflicts().sum() == 3135  # PLRA's mask_matrix, read as authorship
     assert iclr.numRegions == NUM_REGIONS == 8
-    for name in REAL_DATASETS:
+    for name in EMPIRICAL_DATASETS:
         if name == "iclr2018":
             continue
-        first, second = realInstance(name), realInstance(name)
+        first, second = empiricalInstance(name), empiricalInstance(name)
         assert not first.realAuthorship and first.conflicts().any()  # synthetic authors' own papers
         assert np.array_equal(first.conflicts(), second.conflicts())  # fixed seed: every experiment agrees
         assert np.array_equal(first.region, second.region)

@@ -1,8 +1,8 @@
 """
-RQ3(a) frontier on real data: the same family sweep as frontierSynthetic.py (PLRA over Q, PM-Q over beta, PM-E over
-alpha, and the explicit-correlate programs over lambda), on the real datasets in PM/datasets.
+RQ3(a) frontier on empirical data: the same family sweep as frontierSynthetic.py (PLRA over Q, PM-Q over beta, PM-E over
+alpha, and the explicit-correlate programs over lambda), on the empirical datasets in PM/datasets.
 
-The real datasets have no planted rings, regions or seniority, so every assignment is scored on RQ1's
+The empirical datasets have no planted rings, regions or seniority, so every assignment is scored on RQ1's
 evaluation.ATTACK_DESIDERATA, computed as in experiments/rq1-correlates/sweepEmpirical.py:
 - quality on the real scores;
 - single-reviewer manipulation gain;
@@ -31,8 +31,8 @@ from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, review
 from evaluation import ATTACK_DESIDERATA, ATTACK_SAMPLED, CORRELATES
 from families import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
-from instances import realInstance
-from pmDatasets import REAL_DATASETS
+from instances import empiricalInstance
+from pmDatasets import EMPIRICAL_DATASETS
 from attackTrials import drawTrials
 from reporting import writeConfig
 
@@ -42,7 +42,7 @@ FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reporte
 
 
 def runDataset(args, index, name, writer):
-    instance = realInstance(name)
+    instance = empiricalInstance(name)
     conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
     reported = np.where(conflicts, 0.0, instance.similarity)
     heavy = name in args.heavyDatasets
@@ -91,7 +91,7 @@ def runDataset(args, index, name, writer):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-empirical")
-    parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="+", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
     addFamilyArguments(parser)
     parser.add_argument("--samples", type=int, default=200, help="BvN draws for reviewer-set predictability")

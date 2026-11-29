@@ -19,7 +19,7 @@ and ICLR 2018 (text), plus PrefLib 1–3 (bids).
 All but HotCRP use Gurobi. HotCRP needs only scipy (HiGHS). The four randomized methods run at
 Q ∈ {0.5, 0.9} by default.
 - PLRA uses PM's copy of the PLRA LP (as in RQ1), not `PLRA/`'s CLI scripts. It is the same LP.
-- PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the real data (RQ1).
+- PM-E's α = 1 gives about the same quality as PM-Q's β = 0.5 on the empirical data (RQ1).
 - `--methods` takes the names in this table (`PM-Q`, `PM-E`, ...).
 
 ## Data
@@ -32,7 +32,7 @@ Q ∈ {0.5, 0.9} by default.
 | ICLR 2018 | `PM/datasets/iclr2018.in` | text, continuous | 911 × 2435, ℓp = 3, ℓr = 6 |
 | synthetic text / bids / mixed | `shared/instances.py` (`generateBenchmark`) | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
 
-All six real datasets are in the default run. The loads follow PM's `classes.py` (PrefLib 2 needs
+All six empirical datasets are in the default run. The loads follow PM's `classes.py` (PrefLib 2 needs
 ℓr = 7, or it is infeasible). Like AAMAS, PrefLib is bids only; its "no" bids are 0.25 too, and they make
 up 80–90% of pairs.
 
@@ -43,7 +43,7 @@ is observed three ways. Quality is always judged on the latent similarity.
   willing 0.5, in a pinch 0.25. Sparse and discrete, like AAMAS.
 - **mixed:** the average of the two.
 
-**Synthetic metadata** (`instances.attachMetadata`), attached to every instance, real ones included:
+**Synthetic metadata** (`instances.attachMetadata`), attached to every instance, empirical ones included:
 - regions follow reviewer clusters (top singular vectors of the similarity matrix);
 - seniority is uniform over 0–3, with ≥ 2 counting as "senior";
 - half the papers are written by 1–3 of their 15 most similar reviewers (conflicts of interest);
@@ -51,7 +51,7 @@ is observed three ways. Quality is always judged on the latent similarity.
 
 **Exception: ICLR 2018 uses its real conflicts.** PLRA's `mask_matrix` (3,135 pairs on 886 of 911 papers,
 the same conflicts every experiment uses) replaces the synthetic authorship. So ICLR's conflicts,
-2-cycles and authorship-based coauthor pairs (6,450) all come from the real data. Only regions,
+2-cycles and authorship-based coauthor pairs (6,450) all come from the empirical data. Only regions,
 seniority and the few random coauthor pairs are synthetic. The real conflicts are much harsher: they
 hit 97% of papers, and for 696 papers they remove the single best-matching reviewer. True quality is
 measured against the best conflict-free assignment, so this lowers the bar every method is compared to.
@@ -112,7 +112,7 @@ data, not a label in the file.
   - `coverage`;
   - `conflictMass`;
   - PM's correlates: `avgMaxProb`, `supportSize`, `entropy`, `l2Norm`.
-- Averaged over draws (100 per randomized synthetic run, 30 on real data):
+- Averaged over draws (100 per randomized synthetic run, 30 on empirical data):
   - `regionDiversity`;
   - `seniorCoverage`;
   - `coauthorCoReviews`;
@@ -147,8 +147,8 @@ everywhere.
 1. **At the same cap Q, quality mostly tracks how random each method chooses to be.**
    - The cap is only an upper limit. At Q = 0.9:
      - PLRA uses all of it (AvgMaxProb 0.9) and is close to deterministic, so it keeps the most quality
-       (1–3% loss on real data).
-     - PM-Q spreads probability the most (AvgMaxProb 0.41–0.63 on real data) and loses the most (9–13%).
+       (1–3% loss on empirical data).
+     - PM-Q spreads probability the most (AvgMaxProb 0.41–0.63 on empirical data) and loses the most (9–13%).
      - PM-E (0.51–0.76) and RAMP (0.77–0.85) fall in between.
    - At Q = 0.5 the cap binds for nearly everyone, so all four lose about the same on bid data (within 3
      points). On ICLR they spread wider (9–14%).
@@ -204,7 +204,7 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requi
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --quick                                # ~10 s
 .venv/bin/python experiments/rq2-benchmark/benchmark.py                                      # full run (defaults): all 7 methods, six datasets -> results/all7
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7              # writes report.md
-.venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000                      # randomized methods, real data, 95% CIs (~45 min)
+.venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000                      # randomized methods, empirical data, 95% CIs (~45 min)
 .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                                        # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                            # tests
 ```

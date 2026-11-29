@@ -1,6 +1,6 @@
 """
-The raw real datasets: the PM paper's copies in PM/datasets/<name>.in, plus ICLR 2018's conflicts from
-PLRA's copy of the same data. Experiments build them through instances.realInstance.
+The raw empirical datasets: the PM paper's copies in PM/datasets/<name>.in, plus ICLR 2018's conflicts from
+PLRA's copy of the same data. Experiments build them through instances.empiricalInstance.
 
 - Format: first line "numPapers numReviewers", then one row of similarities per paper (P x R).
 - Loads follow PM/python/classes.py InputInstance: ellp = 3, ellr = 6, plus 6 for AAMAS, plus 1 for
@@ -17,7 +17,7 @@ from repoPaths import REPO_ROOT
 
 PM_DATASETS = REPO_ROOT / "PM" / "datasets"
 ICLR_NPZ = REPO_ROOT / "PLRA" / "experiments" / "data" / "iclr2018.npz"
-REAL_DATASETS = ("preflib1", "preflib2", "preflib3", "aamas2016", "aamas2015", "iclr2018")  # smallest first
+EMPIRICAL_DATASETS = ("preflib1", "preflib2", "preflib3", "aamas2016", "aamas2015", "iclr2018")  # smallest first
 BID_LEVELS = {0.0, 0.25, 0.5, 1.0}
 
 

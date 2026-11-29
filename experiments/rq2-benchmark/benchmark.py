@@ -1,5 +1,5 @@
 """
-RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the six real datasets
+RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the six empirical datasets
 (AAMAS 2015/2016 and PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
 (text, bids, mixed), with synthetic metadata attached, and score them all with evaluation.BENCHMARK_METRICS.
 
@@ -21,10 +21,10 @@ import time
 from pathlib import Path
 
 import experimentPaths  # noqa: F401
-from instances import BENCHMARK_OBSERVATIONS, generateBenchmark, realInstance
+from instances import BENCHMARK_OBSERVATIONS, generateBenchmark, empiricalInstance
 from evaluation import BENCHMARK_METRICS, DRAW_METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
-from pmDatasets import REAL_DATASETS
+from pmDatasets import EMPIRICAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
 
@@ -33,14 +33,14 @@ FIELDS = (["instance", "source", "similarityModel", "seed", "numPapers", "numRev
 
 
 def instances(args):
-    """Synthetic instances first (small and fast), then the real datasets."""
+    """Synthetic instances first (small and fast), then the empirical datasets."""
     for model in args.syntheticModels:
         for seed in range(args.seed, args.seed + args.seeds):
             instance = generateBenchmark(model, numPapers=args.papers, numReviewers=args.reviewers,
                                              seed=seed)
             yield "synthetic", instance, args.samples
     for name in args.datasets:
-        yield "real", realInstance(name, seed=args.seed), args.realSamples
+        yield "empirical", empiricalInstance(name, seed=args.seed), args.empiricalSamples
 
 
 def scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQuality, optimizeSampling=False):
@@ -63,7 +63,7 @@ def runInstance(args, source, instance, numDraws, writer):
     default = runDefault(instance)
     defaultReportedQuality = float((instance.similarity * default.x).sum())
     base = {"instance": instance.name, "source": source, "similarityModel": instance.similarityModel,
-            "seed": args.seed if source == "real" else int(instance.name.rsplit("-", 1)[1]),
+            "seed": args.seed if source in ("empirical", "real") else int(instance.name.rsplit("-", 1)[1]),
             "numPapers": instance.numPapers, "numReviewers": instance.numReviewers}
 
     def emit(result, optimizeSampling=False):
@@ -92,7 +92,7 @@ def runInstance(args, source, instance, numDraws, writer):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "all7")
-    parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="*", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
                         default=list(BENCHMARK_OBSERVATIONS), choices=BENCHMARK_OBSERVATIONS)
     parser.add_argument("--seeds", type=int, default=3, help="synthetic instances per similarity model")
@@ -103,10 +103,10 @@ def parseArgs(argv=None):
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.5, 0.9])
     parser.add_argument("--beta", type=float, default=0.5, help="PM-Q beta (PM paper default)")
     parser.add_argument("--alpha", type=float, default=1.0,
-                        help="PM-E alpha (gives about PM-Q beta = 0.5's quality on the real data, see RQ1)")
+                        help="PM-E alpha (gives about PM-Q beta = 0.5's quality on the empirical data, see RQ1)")
     parser.add_argument("--samples", type=int, default=100, help="BvN draws per randomized synthetic run")
-    parser.add_argument("--real-samples", dest="realSamples", type=int, default=30,
-                        help="BvN draws per randomized run on the (larger) real datasets")
+    parser.add_argument("--empirical-samples", dest="empiricalSamples", type=int, default=30,
+                        help="BvN draws per randomized run on the (larger) empirical datasets")
     parser.add_argument("--milp-max-iter", dest="milpMaxIter", type=int, default=10,
                         help="MILP row-generation rounds")
     parser.add_argument("--quick", action="store_true", help="tiny smoke run: synthetic only, small")

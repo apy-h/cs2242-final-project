@@ -50,7 +50,7 @@ How the randomized methods differ:
 | `PLRA/` | PLRA (plus fairness and institution variants) | Jecmen et al., NeurIPS 2020 | [theryanl/mitigating_manipulation_via_randomized_reviewer_assignment](https://github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment) @ `f1f382b` | Gurobi |
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), **our Python port** | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
-| `experiments/shared/` | Our code shared by every experiment: `pmBridge.py` (runs `PM/python` unmodified), `bvnSampler.py` (RAMP's C++ BvN sampler), `pmDatasets.py` (the real datasets), `reporting.py` | — | — | Gurobi |
+| `experiments/shared/` | Our code shared by every experiment: `pmBridge.py` (runs `PM/python` unmodified), `bvnSampler.py` (RAMP's C++ BvN sampler), `pmDatasets.py` (the empirical datasets), `reporting.py` | — | — | Gurobi |
 | `experiments/rq1-correlates/` | **RQ1 experiment** (our code): do PM's structural correlates track real robustness and diversity? Uses `PM/` unmodified. See [`experiments/rq1-correlates/README.md`](experiments/rq1-correlates/README.md) | — | — | Gurobi |
 | `experiments/rq2-benchmark/` | **RQ2 benchmark** (our code): Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015, ICLR 2018 and PrefLib 1–3. Runs MILP on Gurobi. See [`experiments/rq2-benchmark/README.md`](experiments/rq2-benchmark/README.md) | — | — | Gurobi |
 | `experiments/rq3a-explicit-correlates/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3a-explicit-correlates/README.md`](experiments/rq3a-explicit-correlates/README.md) | — | — | Gurobi + C++ |
@@ -127,7 +127,7 @@ The optimization model (objective and constraints) is the same in both.
 
 - **Solvers and licenses.** Everything except `MILP/` needs Gurobi. The license bundled with
   `pip install gurobipy` is limited to about 2000 variables/constraints: enough for most tests, not for
-  the real datasets. To get a free academic license:
+  the empirical datasets. To get a free academic license:
   1. Register at <https://portal.gurobi.com> with a university email, choosing **Academic**.
   2. Under **Licenses → Request**, choose **Academic WLS License** (it works with plain
      `pip install gurobipy` on any machine). In the [Web License Manager](https://license.gurobi.com),

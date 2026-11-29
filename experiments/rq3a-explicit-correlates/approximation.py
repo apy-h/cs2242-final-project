@@ -1,7 +1,7 @@
 """
 RQ3(a) runtime / accuracy study: for each separable correlate (l2, entropy, support), compare the
 exact solve with RAMP's piecewise linearization ("pwl") and PM's network-flow approximation ("flow")
-on the six real datasets (shared/instances.realInstance; conflicts forbidden) and a synthetic
+on the six empirical datasets (shared/instances.empiricalInstance; conflicts forbidden) and a synthetic
 instance.
 avgMaxProb is included with its exact LP for its runtime.
 
@@ -19,10 +19,10 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from instances import generateAdversarial, realInstance
+from instances import generateAdversarial, empiricalInstance
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
-from pmDatasets import REAL_DATASETS
+from pmDatasets import EMPIRICAL_DATASETS
 from reporting import writeConfig
 
 FIELDS = ["dataset", "numPapers", "numReviewers", "correlate", "lambdaScale", "lam", "method", "status", "seconds",
@@ -36,7 +36,7 @@ def datasets(names, seed):
             inst = generateAdversarial(seed=seed)
             similarity, conflicts = inst.similarity, inst.conflicts()
         else:
-            inst = realInstance(name)
+            inst = empiricalInstance(name)
             similarity, conflicts = inst.similarity, inst.conflicts()
         yield name, np.where(conflicts, 0.0, similarity), conflicts, inst.ellp, inst.ellr
 
@@ -44,8 +44,8 @@ def datasets(names, seed):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "approximation")
-    parser.add_argument("--datasets", nargs="+", default=["synthetic", *REAL_DATASETS],
-                        choices=["synthetic", *REAL_DATASETS])
+    parser.add_argument("--datasets", nargs="+", default=["synthetic", *EMPIRICAL_DATASETS],
+                        choices=["synthetic", *EMPIRICAL_DATASETS])
     parser.add_argument("--lambda-scales", dest="lambdaScales", type=float, nargs="+", default=[0.1, 0.5])
     parser.add_argument("--maxprob", type=float, default=1.0)
     parser.add_argument("--time-limit", dest="timeLimit", type=float, default=600,

@@ -1,8 +1,8 @@
 """
-RQ1 on real data: the same sweep as sweepSynthetic.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
-the Goodhart programs), run on the real datasets in PM/datasets, using only what those datasets contain.
+RQ1 on empirical data: the same sweep as sweepSynthetic.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
+the Goodhart programs), run on the empirical datasets in PM/datasets, using only what those datasets contain.
 
-Each dataset is the canonical real instance (shared/instances.realInstance), so its conflicts are
+Each dataset is the canonical empirical instance (shared/instances.empiricalInstance), so its conflicts are
 the same as in every other experiment: ICLR 2018's real conflicts, synthetic authors' own papers on the
 others. PM cannot forbid pairs, so conflicted pairs get similarity 0 (the Goodhart programs forbid
 them) and any leftover mass is reported as conflictMass.
@@ -30,8 +30,8 @@ from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, review
 from evaluation import ATTACK_DESIDERATA, ATTACK_SAMPLED, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
-from instances import realInstance
-from pmDatasets import REAL_DATASETS
+from instances import empiricalInstance
+from pmDatasets import EMPIRICAL_DATASETS
 from reporting import writeConfig
 from attackTrials import drawTrials
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
@@ -42,7 +42,7 @@ FIELDS = (["dataset", "instance", "seed", "maxprob", "algorithm", "param", "labe
 
 
 def runDataset(args, index, name, writer):
-    instance = realInstance(name)
+    instance = empiricalInstance(name)
     conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
     heavy = name in args.heavyDatasets
     numTrials, numGroupTrials = ((args.heavyTrials, args.heavyTrials) if heavy
@@ -114,7 +114,7 @@ def runDataset(args, index, name, writer):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "empirical")
-    parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="+", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.3, 0.5, 0.7, 1.0])
     parser.add_argument("--betas", type=float, nargs="+", default=[0.25, 0.5, 1.0])

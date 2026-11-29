@@ -26,8 +26,8 @@ gain = expected number of attackers on the target after re-solving minus before.
 - ringHitProb, colluderMass (synthetic only): RQ1's planted collusion rings.
 Each random arm is compared with the fixed-beta and PLRA frontiers interpolated at its own quality.
 
-Data: adversarial instances (shared/instances.generateAdversarial) and every real dataset
-(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/instances.realInstance as everywhere.
+Data: adversarial instances (shared/instances.generateAdversarial) and every empirical dataset
+(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/instances.empiricalInstance as everywhere.
 
 Usage (repo root): .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--out DIR]
 """
@@ -46,8 +46,8 @@ from bvnSampler import BvnSampler
 from evaluation import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
-from instances import generateAdversarial, manipulationTrials, realInstance
-from pmDatasets import REAL_DATASETS
+from instances import generateAdversarial, manipulationTrials, empiricalInstance
+from pmDatasets import EMPIRICAL_DATASETS
 from attackTrials import drawTrials
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 
@@ -65,13 +65,13 @@ FIELDS = (["dataset", "instance", "arm", "param", "quality", "awareWorstGain", "
 class Dataset:
     """Reported similarity (conflicts zeroed), loads, attacks, and planted rings when there are any."""
     name: str
-    instance: int                   # synthetic seed, or 0 for a real dataset
+    instance: int                   # synthetic seed, or 0 for an empirical dataset
     similarity: np.ndarray
     conflicts: np.ndarray           # (P x R) bool
     ellp: int
     ellr: int
     attacks: list                   # (target paper, [attacking reviewers])
-    ringPapers: list                # (paper, colluders); empty on real data
+    ringPapers: list                # (paper, colluders); empty on empirical data
 
 
 def datasets(args):
@@ -85,7 +85,7 @@ def datasets(args):
         yield Dataset("synthetic", seed, similarity, conflicts, inst.ellp, inst.ellr, single + group,
                       inst.ringPapers())
     for name in args.datasets:
-        inst = realInstance(name)
+        inst = empiricalInstance(name)
         conflicts, ellp, ellr = inst.conflicts(), inst.ellp, inst.ellr
         similarity = np.where(conflicts, 0.0, inst.similarity)
         heavy = name in args.heavyDatasets
@@ -263,7 +263,7 @@ def buildReport(runDir):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
-    parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="*", default=list(EMPIRICAL_DATASETS), choices=EMPIRICAL_DATASETS)
     parser.add_argument("--synthetic-seeds", dest="syntheticSeeds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=100)

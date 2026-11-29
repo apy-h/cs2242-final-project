@@ -10,7 +10,7 @@ then averaged over instances. A family that never reaches a target level gets "â
 2. Per target and desideratum: which family is best, and whether the best explicit program beats
    the best PM variant (PM-Q / PM-E).
 
-Runs from frontierEmpirical.py (real datasets, with a "dataset" column) are scored on RQ1's ATTACK_DESIDERATA
+Runs from frontierEmpirical.py (empirical datasets, with a "dataset" column) are scored on RQ1's ATTACK_DESIDERATA
 and reported per dataset, since datasets are not interchangeable instances.
 
 Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
@@ -72,7 +72,7 @@ def buildReport(runDir):
     rows = loadRows(runDir / "frontier.csv", TEXT_FIELDS)
     if "dataset" not in rows[0]:
         return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", RING_DESIDERATA, "##")
-    sections = [f"# RQ3(a) frontier report on real data: {runDir.name}",
+    sections = [f"# RQ3(a) frontier report on empirical data: {runDir.name}",
                 "trueQuality = quality on the real scores, relative to Default."]
     for dataset in dict.fromkeys(r["dataset"] for r in rows):
         sections.append(reportSections([r for r in rows if r["dataset"] == dataset], f"## {dataset}",
