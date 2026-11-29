@@ -1,4 +1,4 @@
-# RQ1 report: real-quick
+# RQ1 report: empirical-quick
 
 2 real datasets (preflib1, preflib2), Q in [0.5, 1.0], 30 BvN samples, 2 single and 2 coordinated manipulation trials (groups of 3) per assignment.
 

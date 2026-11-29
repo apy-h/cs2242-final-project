@@ -6,7 +6,7 @@ from assignmentMetrics import isSenior
 from candidateGraph import listAccepted, pivotalSample, runPipeline, twoCyclePairs
 from rules import ruleViolations
 from run import pairMasses, rejectionBound
-from similarityModels import generateBenchInstance
+from similarityModelsSynthetic import generateBenchInstance
 from stageA import autoC, solveStageA
 
 

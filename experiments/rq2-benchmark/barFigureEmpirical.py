@@ -1,12 +1,12 @@
 """
 RQ2 figure: one bar chart per desideratum, comparing the seven methods on the six real datasets
 (AAMAS 2015/2016 and PrefLib 1-3 are bids, ICLR 2018 is text). The randomized methods (PLRA, PM-Q, PM-E, RAMP) are shown at
-one cap Q, as the mean over drawIntervals.py's draws with a 95% confidence interval of that mean; the
+one cap Q, as the mean over drawIntervalsEmpirical.py's draws with a 95% confidence interval of that mean; the
 deterministic ones (Default, MILP, HotCRP) have no cap and come from benchmark.csv. Rule violations are
 per 100 papers, so datasets of different sizes share an axis.
 
-Usage (repo root, after drawIntervals.py):
-    .venv/bin/python experiments/rq2-benchmark/barFigure.py [--maxprob 0.9]
+Usage (repo root, after drawIntervalsEmpirical.py):
+    .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py [--maxprob 0.9]
 Writes rq2Bars.png to --out.
 """
 
@@ -63,7 +63,7 @@ def loadValues(benchmarkPath, intervalsPath, maxprob):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--run", type=Path, default=Path("experiments/rq2-benchmark/results/all7"))
-    parser.add_argument("--draws", type=Path, default=Path("experiments/rq2-benchmark/results/draws"))
+    parser.add_argument("--draws", type=Path, default=Path("experiments/rq2-benchmark/results/draws-empirical"))
     parser.add_argument("--maxprob", type=float, default=0.9)
     parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/figures"))
     args = parser.parse_args(argv)

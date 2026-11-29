@@ -45,14 +45,14 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
 
 - [ ] **RQ1 synthetic** (~15 min). The Goodhart programs now forbid conflicts.
   ```bash
-  .venv/bin/python experiments/rq1-correlates/sweep.py --out experiments/rq1-correlates/results/main
-  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/main
+  .venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --out experiments/rq1-correlates/results/synthetic
+  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic
   ```
 - [ ] **RQ1 real data** (~2–3 h; ICLR alone ~1.5 h). All six datasets with the canonical conflicts.
-  Check that `results/real/assignments.csv` ends up with `iclr2018` rows (the last run never finished them).
+  Check that `results/empirical/assignments.csv` ends up with `iclr2018` rows (the last run never finished them).
   ```bash
-  .venv/bin/python experiments/rq1-correlates/realSweep.py --out experiments/rq1-correlates/results/real
-  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/real
+  .venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --out experiments/rq1-correlates/results/empirical
+  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/empirical
   ```
 - [ ] **RQ1 figures and table** (seconds, after both RQ1 runs).
   ```bash
@@ -67,23 +67,23 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   ```
 - [ ] **RQ2 confidence intervals and bar figure** (~1 h for the intervals).
   ```bash
-  .venv/bin/python experiments/rq2-benchmark/drawIntervals.py --draws 10000 --jobs 3
-  .venv/bin/python experiments/rq2-benchmark/barFigure.py
+  .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000 --jobs 3
+  .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py
   ```
 - [ ] **RQ3(a) real frontier** (runtime unknown, likely several hours: it adds AAMAS 2015/2016 and
   ICLR to PrefLib 1–3; ICLR uses fewer attack trials). If ICLR is too slow, run the five smaller
   datasets first with `--datasets preflib1 preflib2 preflib3 aamas2016 aamas2015`, commit, then report how
   long ICLR takes before continuing.
   ```bash
-  .venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --out experiments/rq3a-explicit-correlates/results/frontier-real
-  .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-real
+  .venv/bin/python experiments/rq3a-explicit-correlates/frontierEmpirical.py --out experiments/rq3a-explicit-correlates/results/frontier-empirical
+  .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-empirical
   ```
 - [ ] **RQ3(a) synthetic frontier** (runtime unknown; 10 instances). Only its senior coverage changes
   (seniority levels), but rerun it so the committed CSV matches the code.
   ```bash
-  .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --out experiments/rq3a-explicit-correlates/results/frontier
-  .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier
-  .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py
+  .venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --out experiments/rq3a-explicit-correlates/results/frontier-synthetic
+  .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
+  .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigureSynthetic.py
   ```
 - [ ] **RQ3(a) approximation study** (runtime unknown; the exact support MIP is capped at 600 s per solve).
   Conflicts are now forbidden in every solve. Keep the existing three folders:
@@ -111,8 +111,8 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   (an old partial run no README cites): `git rm -r experiments/rq4-candidate-graph/results/{preflib,partial}`.
 - [ ] **Smoke runs** (seconds each; keeps the committed `results/quick*` folders current):
   ```bash
-  for s in rq1-correlates/sweep rq1-correlates/realSweep rq2-benchmark/benchmark rq3a-explicit-correlates/frontier \
-           rq3a-explicit-correlates/realFrontier rq3c-random-perturbation/randomPerturbation \
+  for s in rq1-correlates/sweep rq1-correlates/sweepEmpirical rq2-benchmark/benchmark rq3a-explicit-correlates/frontier \
+           rq3a-explicit-correlates/frontierEmpirical rq3c-random-perturbation/randomPerturbation \
            rq3d-quantization/quantization rq4-candidate-graph/run; do
       .venv/bin/python experiments/$s.py --quick || echo "FAILED: $s"
   done

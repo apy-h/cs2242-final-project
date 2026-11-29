@@ -1,5 +1,5 @@
 """
-RQ1 analysis: read <run>/assignments.csv from sweep.py and write <run>/report.md.
+RQ1 analysis: read <run>/assignments.csv from sweepSynthetic.py and write <run>/report.md.
 
 Every correlation and difference is oriented so that a POSITIVE number means "a better structural
 correlate goes with a better desideratum" (or "the first method is better"), using the directions in
@@ -13,7 +13,7 @@ desiderata.CORRELATES and desiderata.DESIDERATA.
 4. PM vs PLRA at the same Q (same max probability): paired differences per (instance, Q).
 5. Goodhart: correlate-targeted programs vs PMQ(goodhartBeta) at matched quality.
 
-Usage: .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/main
+Usage: .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic
 """
 
 import json
@@ -116,7 +116,7 @@ def buildReport(runDir):
     config = json.loads((runDir / "config.json").read_text())
     goodhartBeta = config.get("goodhartBeta", 0.5)
     numInstances = len({r["instance"] for r in rows})
-    # Real-data runs (realSweep.py) measure a different set of desiderata; use whichever are present.
+    # Real-data runs (sweepEmpirical.py) measure a different set of desiderata; use whichever are present.
     desiderata = {k: v for k, v in ALL_DESIDERATA.items() if k in rows[0]}
     metrics = {**CORRELATES, **desiderata}
     c = config
@@ -168,7 +168,7 @@ def buildReport(runDir):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "main"
+    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "synthetic"
     report = buildReport(runDir)
     (runDir / "report.md").write_text(report)
     print(report)

@@ -8,7 +8,7 @@ a grid point only where every instance reaches that quality, so the mean is alwa
 instances. The line is the mean over instances, the band +-1 standard error.
 
 Usage (repo root):
-    .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontierFigureSynthetic.py
 Writes rq3Frontier.png to --out.
 """
 
@@ -56,7 +56,7 @@ def frontiers(rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--run", type=Path, default=Path("experiments/rq3a-explicit-correlates/results/frontier"))
+    parser.add_argument("--run", type=Path, default=Path("experiments/rq3a-explicit-correlates/results/frontier-synthetic"))
     parser.add_argument("--out", type=Path, default=Path("experiments/rq3a-explicit-correlates/results/figures"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)

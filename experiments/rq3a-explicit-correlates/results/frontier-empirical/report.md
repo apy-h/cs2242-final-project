@@ -1,4 +1,4 @@
-# RQ3(a) frontier report on real data: frontier-real
+# RQ3(a) frontier report on real data: frontier-empirical
 
 trueQuality = quality on the real scores, relative to Default.
 

@@ -138,8 +138,8 @@ def writeRawCsv(data, csvDir):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--synthetic", type=Path, default=Path("experiments/rq1-correlates/results/main"))
-    parser.add_argument("--real", type=Path, default=Path("experiments/rq1-correlates/results/real"))
+    parser.add_argument("--synthetic", type=Path, default=Path("experiments/rq1-correlates/results/synthetic"))
+    parser.add_argument("--real", type=Path, default=Path("experiments/rq1-correlates/results/empirical"))
     parser.add_argument("--out", type=Path, default=Path("experiments/rq1-correlates/results/figures"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)

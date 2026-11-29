@@ -4,8 +4,8 @@ import pytest
 from desiderata import exactDesiderata, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
-from sweep import goodhartFloor
-from syntheticInstance import generateInstance, manipulationTrials
+from sweepSetup import goodhartFloor
+from instanceSynthetic import generateInstance, manipulationTrials
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +70,7 @@ def testSeniorityLevelsAreUniform(instance):
 
 
 def testRealTrialsAvoidConflictsAndUseDistinctReviewers():
-    from realSweep import drawTrials
+    from attackTrials import drawTrials
 
     rng = np.random.default_rng(0)
     similarity = rng.random((20, 15))

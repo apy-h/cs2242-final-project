@@ -1,9 +1,9 @@
 """
-RQ3(a) frontier on real data: the same family sweep as frontier.py (PLRA over Q, PM-Q over beta, PM-E over
+RQ3(a) frontier on real data: the same family sweep as frontierSynthetic.py (PLRA over Q, PM-Q over beta, PM-E over
 alpha, and the explicit-correlate programs over lambda), on the real datasets in PM/datasets.
 
 The real datasets have no planted rings, regions or seniority, so every assignment is scored on RQ1's
-desiderata.REAL_DESIDERATA, computed as in experiments/rq1-correlates/realSweep.py:
+desiderata.REAL_DESIDERATA, computed as in experiments/rq1-correlates/sweepEmpirical.py:
 - quality on the real scores;
 - single-reviewer manipulation gain;
 - coordinated manipulation by a group of reviewers on one target paper (groupMass, groupHitProb,
@@ -13,9 +13,9 @@ trueQuality = reportedQuality: there is no latent similarity. Each dataset is on
 analyzeFrontier.py reports each dataset separately.
 
 Run from the repo root (needs Gurobi, `make -C RAMP/common`, `make -C experiments/rq3a-explicit-correlates`):
-    .venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --quick
-    .venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --out experiments/rq3a-explicit-correlates/results/frontier-real
-    .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-real
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontierEmpirical.py --quick
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontierEmpirical.py --out experiments/rq3a-explicit-correlates/results/frontier-empirical
+    .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-empirical
 """
 
 import argparse
@@ -29,11 +29,11 @@ import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from assignmentMetrics import groupHitProbabilities, reviewerSetCollision
 from desiderata import CORRELATES, REAL_DESIDERATA
-from frontier import addFamilyArguments, configs, solve
+from families import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from pmDatasets import REAL_DATASETS
-from realSweep import drawTrials
+from attackTrials import drawTrials
 from reporting import writeConfig
 
 FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reportedQuality"]
@@ -86,7 +86,7 @@ def runDataset(args, index, name, writer):
 
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-real")
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-empirical")
     parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
     addFamilyArguments(parser)
@@ -103,7 +103,7 @@ def parseArgs(argv=None):
     if args.quick:
         args.datasets, args.samples, args.trials, args.groupTrials, args.groupSamples = ["preflib2"], 30, 1, 1, 20
         if args.out == parser.get_default("out"):
-            args.out = args.out.parent / "quick-real"
+            args.out = args.out.parent / "frontier-empirical-quick"
     return args
 
 

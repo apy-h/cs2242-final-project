@@ -26,7 +26,7 @@ gain = expected number of attackers on the target after re-solving minus before.
 - ringHitProb, colluderMass (synthetic only): RQ1's planted collusion rings.
 Each random arm is compared with the fixed-beta and PLRA frontiers interpolated at its own quality.
 
-Data: RQ1's synthetic adversarial instances (experiments/rq1-correlates/syntheticInstance.py) and every real dataset
+Data: RQ1's synthetic adversarial instances (experiments/rq1-correlates/instanceSynthetic.py) and every real dataset
 (PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/benchInstance.realInstance as everywhere.
 
 Usage (repo root): .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--out DIR]
@@ -48,9 +48,9 @@ from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from pmDatasets import REAL_DATASETS
-from realSweep import drawTrials
+from attackTrials import drawTrials
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
-from syntheticInstance import generateInstance, manipulationTrials
+from instanceSynthetic import generateInstance, manipulationTrials
 
 HERE = Path(__file__).resolve().parent
 BETAS = (0.1, 0.25, 0.5, 0.75, 1.0)

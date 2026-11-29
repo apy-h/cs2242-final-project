@@ -1,4 +1,4 @@
-# RQ1 report: real
+# RQ1 report: empirical
 
 5 real datasets (preflib1, preflib2, preflib3, aamas2016, aamas2015), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples, 5 single and 5 coordinated manipulation trials (groups of 3) per assignment.
 

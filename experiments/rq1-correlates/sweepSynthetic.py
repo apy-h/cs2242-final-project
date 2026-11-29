@@ -6,8 +6,8 @@ For every assignment it records PM's structural correlates and the ground-truth 
 One row per (instance, Q, algorithm, parameter) goes to <out>/assignments.csv; analyze.py reads it.
 
 Run from the repo root (needs Gurobi and `make -C RAMP/common` for the sampler):
-    .venv/bin/python experiments/rq1-correlates/sweep.py --quick      # ~1 minute smoke run
-    .venv/bin/python experiments/rq1-correlates/sweep.py --out experiments/rq1-correlates/results/main
+    .venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --quick      # ~1 minute smoke run
+    .venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --out experiments/rq1-correlates/results/synthetic
 """
 
 import argparse
@@ -20,56 +20,14 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
-from goodhart import GOODHART_ALGORITHMS, runGoodhart
-from pmBridge import PM_ALGORITHMS, pmCorrelates, runPm
+from goodhart import GOODHART_ALGORITHMS
+from instanceSynthetic import generateInstance, manipulationTrials
+from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
-from syntheticInstance import generateInstance, manipulationTrials
+from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
           + list(CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "solveSeconds"])
-# A Goodhart program's quality floor sits this fraction below PM-Q's quality, so solver tolerance cannot
-# make the matched program infeasible.
-FLOOR_SLACK = 1e-7
-
-
-def quality(similarity, x):
-    return float((similarity * x).sum())
-
-
-def configLabel(algorithm, param):
-    if algorithm == "PMQ":
-        return f"PMQ(beta={param:g})"
-    if algorithm == "PME":
-        return f"PME(alpha={param:g})"
-    return algorithm
-
-
-def sweepConfigs(args, skipPme=False, skipGoodhart=()):
-    """(algorithm, param) for PLRA, PM-Q over the betas, PM-E over the alphas, then the Goodhart programs."""
-    return ([("PLRA", None)] + [("PMQ", b) for b in args.betas]
-            + ([] if skipPme else [("PME", a) for a in args.alphas])
-            + [(g, None) for g in args.goodhart if g not in skipGoodhart])
-
-
-def goodhartFloor(ratio, plraQuality):
-    """
-    Quality floor matching PM-Q(goodhartBeta): its quality as a fraction of PLRA's at the same Q (ratio),
-    applied to PLRA's quality on the same input.
-    """
-    return ratio * plraQuality * (1 - FLOOR_SLACK)
-
-
-def solveConfig(algorithm, param, similarity, instance, maxprob, qualityFloor=None):
-    """
-    PM's algorithms cannot forbid pairs, so conflicted pairs only have similarity 0 there; the Goodhart
-    programs forbid them (instance.conflicts()).
-    """
-    if algorithm in PM_ALGORITHMS:
-        return runPm(algorithm, similarity, instance.ellp, instance.ellr, maxprob, param)
-    return runGoodhart(algorithm, similarity, instance.ellp, instance.ellr, maxprob, qualityFloor,
-                       instance.conflicts())
-
-
 def runInstance(args, index, writer):
     seed = args.seed + index
     instance = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, numRings=args.rings,
@@ -127,7 +85,7 @@ def runInstance(args, index, writer):
 
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "main")
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "synthetic")
     parser.add_argument("--instances", type=int, default=10)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=100)
@@ -152,7 +110,7 @@ def parseArgs(argv=None):
         args.instances, args.papers, args.reviewers, args.samples, args.trials = 2, 40, 24, 50, 2
         args.maxprobs = [0.5, 1.0]
         if args.out == parser.get_default("out"):
-            args.out = args.out.parent / "quick"
+            args.out = args.out.parent / "synthetic-quick"
     if args.goodhart and args.goodhartBeta not in args.betas:
         parser.error("--goodhart-beta must be one of --betas")
     return args

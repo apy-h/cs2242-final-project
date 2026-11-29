@@ -6,10 +6,10 @@ over the drawn pairs / the best achievable) plus benchMetrics' per-draw metrics.
 
 Writes <out>/draws.npz (one array of per-draw values per "dataset/method/metric") and <out>/intervals.csv
 (mean, standard deviation, and the 95% confidence interval of the mean, mean +- 1.96 sd / sqrt(draws)).
-The deterministic methods have nothing to resample and are read from benchmark.csv by barFigure.py.
+The deterministic methods have nothing to resample and are read from benchmark.csv by barFigureEmpirical.py.
 
 Usage (repo root; needs Gurobi and `make -C RAMP/common`):
-    .venv/bin/python experiments/rq2-benchmark/drawIntervals.py [--draws 10000] [--jobs 4]
+    .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py [--draws 10000] [--jobs 4]
 """
 
 import argparse
@@ -54,7 +54,7 @@ def drawRun(job):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/draws"))
+    parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/draws-empirical"))
     parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--methods", nargs="+", default=list(RANDOMIZED_RUNNERS),
                         choices=list(RANDOMIZED_RUNNERS))

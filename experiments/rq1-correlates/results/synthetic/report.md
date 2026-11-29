@@ -1,4 +1,4 @@
-# RQ1 report: main
+# RQ1 report: synthetic
 
 10 instances, 100 papers x 60 reviewers, 5 rings of 3, Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 manipulation trials per assignment.
 

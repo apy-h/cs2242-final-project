@@ -11,7 +11,7 @@ or on how x *responds* when someone games their input.
 
 ## Method
 
-1. **Synthetic adversarial instances** (`syntheticInstance.py`): topic-model similarity, regions
+1. **Synthetic adversarial instances** (`instanceSynthetic.py`): topic-model similarity, regions
    tied to topics, senior reviewers, and planted **collusion rings**. Each ring member authors a
    paper; the others inflate their reported similarity on it to 1. Algorithms see the reported
    similarity (true + noise + inflation); outcomes are judged on the true similarity.
@@ -51,7 +51,7 @@ or on how x *responds* when someone games their input.
 
 ## Results (main run: 10 instances, 100 × 60, 5 rings of 3, Q ∈ {0.3, 0.5, 0.7, 1})
 
-Full tables are in `results/main/report.md` (regenerate with the commands below). In summary:
+Full tables are in `results/synthetic/report.md` (regenerate with the commands below). In summary:
 
 1. **Raw correlations are strong but misleading.** Every correlate correlates 0.6–0.98 with lower
    collusion and manipulation risk and better diversity, and about −0.95 with true quality. Most of
@@ -80,7 +80,7 @@ Full tables are in `results/main/report.md` (regenerate with the commands below)
 size are not: optimized at a fixed quality, they spread probability in ways that can help colluders.
 Caveats: synthetic data, same-topic rings, single-pair manipulation.
 
-## Real data (`realSweep.py`)
+## Real data (`sweepEmpirical.py`)
 
 The same sweep, run on the six real datasets, each built by `shared/benchInstance.realInstance` exactly
 as in every other experiment:
@@ -110,9 +110,9 @@ ICLR (911 × 2435) runs without PM-E and the max-entropy Goodhart program, with 
 and 100 draws, to keep its runtime to about 1.5 h.
 
 ```bash
-.venv/bin/python experiments/rq1-correlates/realSweep.py --quick                              # ~20 s, PrefLib 1–2
-.venv/bin/python experiments/rq1-correlates/realSweep.py --out experiments/rq1-correlates/results/real   # all six, ~2 h
-.venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/real
+.venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --quick                              # ~20 s, PrefLib 1–2
+.venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --out experiments/rq1-correlates/results/empirical   # all six, ~2 h
+.venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/empirical
 ```
 
 ## Running
@@ -120,13 +120,13 @@ and 100 draws, to keep its runtime to about 1.5 h.
 From the repo root. Needs Gurobi and the sampler binary (`make -C RAMP/common`).
 
 ```bash
-.venv/bin/python experiments/rq1-correlates/sweep.py --quick                        # smoke run, ~10 s
-.venv/bin/python experiments/rq1-correlates/sweep.py --out experiments/rq1-correlates/results/main   # 10 instances, ~15 min
-.venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/main       # writes report.md
+.venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --quick                        # smoke run, ~10 s
+.venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --out experiments/rq1-correlates/results/synthetic   # 10 instances, ~15 min
+.venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic       # writes report.md
 cd experiments/rq1-correlates && ../../.venv/bin/python -m pytest -q                # tests
 ```
 
-`sweep.py --help` lists the knobs: instance size, rings, noise, the Q/β/α grids, samples and
+`sweepSynthetic.py --help` lists the knobs: instance size, rings, noise, the Q/β/α grids, samples and
 manipulation trials. Results go under `results/` and are committed, so the whole team has the same numbers.
 
 `correlationFigures.py` draws the Spearman correlations of the four correlates and the desiderata,

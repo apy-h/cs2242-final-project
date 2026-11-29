@@ -38,7 +38,7 @@ METHODS = {"avgMaxProb": ("exact",), "l2": ("exact", "pwl", "flow"), "entropy": 
 SUPPORT_EPS = 0.1
 FINE_STEP = 0.01
 FLOW_PRECISION = 10  # PM's w (PM/cpp/speed.cpp Precision)
-FLOW_BINARY = Path(__file__).resolve().parent / "build" / "correlateFlow"
+FLOW_BINARY = Path(__file__).resolve().parents[1] / "build" / "correlateFlow"  # make -C <experiment>
 
 
 def _negEntropy(v):

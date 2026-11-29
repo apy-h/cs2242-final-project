@@ -24,7 +24,7 @@ from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
 from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
-from syntheticInstance import generateInstance
+from instanceSynthetic import generateInstance
 
 FIELDS = ["dataset", "numPapers", "numReviewers", "correlate", "lambdaScale", "lam", "method", "status", "seconds",
           "objective", "gapToBest", "correlateValue", "quality", "maxDiffFromExact"]

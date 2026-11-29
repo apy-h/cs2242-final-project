@@ -14,7 +14,7 @@ Monte Carlo (from BvN samples, because they depend on the joint distribution, no
 - reviewerSetCollision: P(two independent draws give a paper the same reviewer set); lower means
   the assignment is harder to predict.
 
-manipulationGain is computed in sweep.py, since it re-solves on manipulated input. The per-assignment
+manipulationGain is computed in sweepSynthetic.py, since it re-solves on manipulated input. The per-assignment
 metrics shared with other experiments (region diversity, senior coverage, reviewer-set collision, group
 hit probabilities) are defined once in experiments/shared/assignmentMetrics.py.
 """
@@ -34,7 +34,7 @@ DESIDERATA = {
     "seniorCoverage": +1,
     "reviewerSetCollision": -1,
 }
-# Real datasets (realSweep.py) have no planted rings, regions or seniority, so they get the desiderata
+# Real datasets (sweepEmpirical.py) have no planted rings, regions or seniority, so they get the desiderata
 # that need only the similarity matrix: attacks on the data itself, and the assignment's predictability.
 # groupMass / groupHitProb / groupMajorityProb: after groupSize reviewers all raise their score on one
 # target paper to 1 and the assignment is re-solved, the expected number of them on the paper, and the

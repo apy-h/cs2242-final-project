@@ -1,5 +1,5 @@
 """
-RQ1 on real data: the same sweep as sweep.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
+RQ1 on real data: the same sweep as sweepSynthetic.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
 the Goodhart programs), run on the real datasets in PM/datasets, using only what those datasets contain.
 
 Each dataset is the canonical real instance (shared/benchInstance.realInstance), so its conflicts are
@@ -12,9 +12,9 @@ desiderata.REAL_DESIDERATA: quality on the real scores, single-reviewer manipula
 manipulation by a group of reviewers on one target paper, and reviewer-set predictability.
 
 Run from the repo root (needs Gurobi and `make -C RAMP/common`):
-    .venv/bin/python experiments/rq1-correlates/realSweep.py --quick
-    .venv/bin/python experiments/rq1-correlates/realSweep.py --out experiments/rq1-correlates/results/real
-    .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/real
+    .venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --quick
+    .venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --out experiments/rq1-correlates/results/empirical
+    .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/empirical
 """
 
 import argparse
@@ -33,38 +33,11 @@ from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
-from sweep import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
+from attackTrials import drawTrials
+from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["dataset", "instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
           + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "solveSeconds"])
-
-
-def _midRange(values, allowed):
-    """Indices in `allowed` whose value is within the 25th-75th percentile of `values`."""
-    low, high = np.quantile(values, [0.25, 0.75])
-    return np.flatnonzero(allowed & (values >= low) & (values <= high))
-
-
-def drawTrials(similarity, conflicts, numTrials, numGroupTrials, groupSize, rng):
-    """
-    Single trials: (paper, [reviewer]) with the paper mid-ranked in that reviewer's own row, as
-    syntheticInstance.manipulationTrials. Group trials: a target paper and groupSize reviewers whose
-    scores on it are mid-ranked in the paper's column. Conflicted pairs are never chosen.
-    """
-    numPapers, numReviewers = similarity.shape
-    allowed = ~conflicts
-    single, group = [], []
-    while len(single) < numTrials:
-        reviewer = int(rng.integers(numReviewers))
-        candidates = _midRange(similarity[:, reviewer], allowed[:, reviewer])
-        if candidates.size:
-            single.append((int(rng.choice(candidates)), [reviewer]))
-    while len(group) < numGroupTrials:
-        paper = int(rng.integers(numPapers))
-        candidates = _midRange(similarity[paper], allowed[paper])
-        if candidates.size >= groupSize:
-            group.append((paper, sorted(int(r) for r in rng.choice(candidates, groupSize, replace=False))))
-    return single, group
 
 
 def runDataset(args, index, name, writer):
@@ -137,7 +110,7 @@ def runDataset(args, index, name, writer):
 
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "real")
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "empirical")
     parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.3, 0.5, 0.7, 1.0])
@@ -162,7 +135,7 @@ def parseArgs(argv=None):
         args.datasets, args.maxprobs = ["preflib1", "preflib2"], [0.5, 1.0]
         args.samples, args.trials, args.groupTrials, args.groupSamples = 30, 2, 2, 30
         if args.out == parser.get_default("out"):
-            args.out = args.out.parent / "real-quick"
+            args.out = args.out.parent / "empirical-quick"
     if args.goodhart and args.goodhartBeta not in args.betas:
         parser.error("--goodhart-beta must be one of --betas")
     return args

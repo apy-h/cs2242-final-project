@@ -43,7 +43,7 @@ from candidateGraph import runPipeline
 from methods import runDefault, runPlra, runPmq, runRamp
 from reporting import fmt, fmtCi, table, writeConfig
 from rules import RULES, ruleViolations
-from similarityModels import SIMILARITY_MODELS, generateBenchInstance
+from similarityModelsSynthetic import SIMILARITY_MODELS, generateBenchInstance
 from stageA import OBJECTIVES, autoC, autoRho, solveStageA
 
 HERE = Path(__file__).resolve().parent

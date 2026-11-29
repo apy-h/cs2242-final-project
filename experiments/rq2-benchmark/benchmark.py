@@ -27,7 +27,7 @@ from bvnSampler import BvnSampler
 from pmDatasets import REAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
-from similarityModels import SIMILARITY_MODELS, generateBenchInstance
+from similarityModelsSynthetic import SIMILARITY_MODELS, generateBenchInstance
 
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)

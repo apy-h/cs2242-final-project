@@ -6,7 +6,7 @@ from benchMetrics import METRICS, DrawMetrics
 from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp,
                      runPlra, runPme, runPmq, runRamp, writeRampDataset)
 from report import buildReport
-from similarityModels import generateBenchInstance
+from similarityModelsSynthetic import generateBenchInstance
 
 
 @pytest.fixture(scope="module")

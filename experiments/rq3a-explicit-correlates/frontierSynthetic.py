@@ -1,7 +1,7 @@
 """
 RQ3(a) frontier sweep: does explicitly optimizing a PM correlate beat PM's implicit formulation?
 
-On RQ1's synthetic adversarial instances (experiments/rq1-correlates/syntheticInstance.py), each method family
+On RQ1's synthetic adversarial instances (experiments/rq1-correlates/instanceSynthetic.py), each method family
 is swept over its knob to trace a quality-vs-randomness frontier:
 - PLRA over the cap Q; PM-Q over beta; PM-E over alpha (PM/python/algorithms.py, unmodified)
 - explicit avgMaxProb / l2 / entropy / support over lambda (explicitCorrelates.py), with
@@ -10,8 +10,8 @@ Every assignment gets PM's correlates and RQ1's ground-truth desiderata (BVN dra
 re-solves). analyzeFrontier.py then compares families at matched true quality.
 
 Run from the repo root (needs Gurobi, `make -C RAMP/common`, `make -C experiments/rq3a-explicit-correlates`):
-    .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --quick
-    .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --out experiments/rq3a-explicit-correlates/results/frontier
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --quick
+    .venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --out experiments/rq3a-explicit-correlates/results/frontier-synthetic
 """
 
 import argparse
@@ -25,41 +25,13 @@ import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES as RQ1_CORRELATES
 from desiderata import DESIDERATA, exactDesiderata, sampledDesiderata
-from explicitCorrelates import CORRELATES, solveExplicit
+from families import addFamilyArguments, configs, solve
+from instanceSynthetic import generateInstance, manipulationTrials
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
-from syntheticInstance import generateInstance, manipulationTrials
 
-LAMBDA_GRIDS = {
-    "avgMaxProb": [0.1, 0.3, 0.6, 1.0, 1.5, 2.0, 3.0],
-    "l2": [0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.25],
-    "entropy": [0.03, 0.06, 0.1, 0.15, 0.2, 0.25, 0.3],
-    "support": [0.005, 0.01, 0.02, 0.03, 0.045, 0.06, 0.08],
-}
-# Default solver per correlate: exact where it is an LP/QP, RAMP's linearization otherwise (the
-# network flow reaches the same optimum, see approximation.py).
-DEFAULT_METHOD = {"avgMaxProb": "exact", "l2": "exact", "entropy": "pwl", "support": "pwl"}
 FIELDS = (["instance", "seed", "family", "param", "maxprob", "reportedQuality"]
           + list(RQ1_CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "seconds"])
-
-
-def configs(args):
-    out = [("PLRA", q) for q in args.plraMaxprobs]
-    out += [("PMQ", b) for b in args.betas] + [("PME", a) for a in args.alphas]
-    out += [(f"explicit-{c}", s) for c in args.correlates for s in LAMBDA_GRIDS[c]]
-    return out
-
-
-def solve(family, param, similarity, instance, args, scale, conflicts):
-    """(x, maxprob) for one configuration on the given (possibly manipulated) similarity."""
-    if family == "PLRA":
-        return runPm("PLRA", similarity, instance.ellp, instance.ellr, param), param
-    if family in ("PMQ", "PME"):
-        return runPm(family, similarity, instance.ellp, instance.ellr, args.maxprob, param), args.maxprob
-    correlate = family.split("-", 1)[1]
-    x, _ = solveExplicit(correlate, similarity, instance.ellp, instance.ellr, args.maxprob, param * scale,
-                         DEFAULT_METHOD[correlate], conflicts)
-    return x, args.maxprob
 
 
 def runInstance(args, index, writer):
@@ -94,20 +66,9 @@ def runInstance(args, index, writer):
     print(f"instance {index} (seed {seed}): {len(configs(args))} configs done", flush=True)
 
 
-def addFamilyArguments(parser):
-    """The family grids `configs` sweeps (shared with realFrontier.py)."""
-    parser.add_argument("--maxprob", type=float, default=1.0,
-                        help="cap for PM and the explicit programs (PLRA sweeps its own caps)")
-    parser.add_argument("--plra-maxprobs", dest="plraMaxprobs", type=float, nargs="+",
-                        default=[0.3, 0.4, 0.5, 0.6, 0.7, 0.85, 1.0])
-    parser.add_argument("--betas", type=float, nargs="+", default=[0.1, 0.25, 0.5, 0.75, 1.0, 1.5])
-    parser.add_argument("--alphas", type=float, nargs="+", default=[0.5, 1.0, 2.0, 3.0, 5.0])
-    parser.add_argument("--correlates", nargs="+", default=list(CORRELATES), choices=CORRELATES)
-
-
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier")
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-synthetic")
     parser.add_argument("--instances", type=int, default=10)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=100)
@@ -120,7 +81,7 @@ def parseArgs(argv=None):
     if args.quick:
         args.instances, args.papers, args.reviewers, args.samples, args.trials = 2, 40, 24, 40, 2
         if args.out == parser.get_default("out"):
-            args.out = args.out.parent / "quick"
+            args.out = args.out.parent / "frontier-synthetic-quick"
     return args
 
 

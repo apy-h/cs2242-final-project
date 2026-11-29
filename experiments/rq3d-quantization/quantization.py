@@ -34,8 +34,8 @@ from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderat
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from reporting import fmtCi, meanCi, table, writeConfig
-from similarityModels import generateBenchInstance
-from syntheticInstance import generateInstance, manipulationTrials
+from similarityModelsSynthetic import generateBenchInstance
+from instanceSynthetic import generateInstance, manipulationTrials
 
 HERE = Path(__file__).resolve().parent
 SCHEMES = ("quantile", "uniform")

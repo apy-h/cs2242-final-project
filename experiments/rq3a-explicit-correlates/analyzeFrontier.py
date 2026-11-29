@@ -1,5 +1,5 @@
 """
-RQ3(a) frontier analysis: read <run>/frontier.csv from frontier.py and write <run>/report.md.
+RQ3(a) frontier analysis: read <run>/frontier.csv from frontierSynthetic.py and write <run>/report.md.
 
 Families trade quality for randomness differently, so they are compared at MATCHED TRUE QUALITY:
 within each instance, each family's points are sorted by trueQuality and every metric is linearly
@@ -10,10 +10,10 @@ then averaged over instances. A family that never reaches a target level gets "â
 2. Per target and desideratum: which family is best, and whether the best explicit program beats
    the best PM variant (PM-Q / PM-E).
 
-Runs from realFrontier.py (real datasets, with a "dataset" column) are scored on RQ1's REAL_DESIDERATA
+Runs from frontierEmpirical.py (real datasets, with a "dataset" column) are scored on RQ1's REAL_DESIDERATA
 and reported per dataset, since datasets are not interchangeable instances.
 
-Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier
+Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
 """
 
 import sys
@@ -115,7 +115,7 @@ def reportSections(rows, title, desiderata, level):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "frontier"
+    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "frontier-synthetic"
     report = buildReport(runDir)
     (runDir / "report.md").write_text(report)
     print(report)

@@ -30,7 +30,7 @@ Q ∈ {0.5, 0.9} by default.
 |---|---|---|---|
 | AAMAS 2015 | `PM/datasets/aamas2015.in` | bids {0, .25, .5, 1} | 613 papers × 201 reviewers, ℓp = 3, ℓr = 12 |
 | ICLR 2018 | `PM/datasets/iclr2018.in` | text, continuous | 911 × 2435, ℓp = 3, ℓr = 6 |
-| synthetic text / bids / mixed | `similarityModels.py` | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
+| synthetic text / bids / mixed | `similarityModelsSynthetic.py` | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
 
 **PrefLib 1–3** (`PM/datasets/preflib{1,2,3}.in`, bids from PrefLib MD-00002) also load, but they
 aren't in the default run: pass `--datasets aamas2015 iclr2018 preflib1 preflib2 preflib3`. They are
@@ -206,8 +206,8 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requi
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --quick                                # ~10 s
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --datasets aamas2015 iclr2018 preflib1 preflib2 preflib3 --out experiments/rq2-benchmark/results/all7   # full run, all 7 methods (~25 min)
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7              # writes report.md
-.venv/bin/python experiments/rq2-benchmark/drawIntervals.py --draws 10000                      # randomized methods, real data, 95% CIs (~45 min)
-.venv/bin/python experiments/rq2-benchmark/barFigure.py                                        # paper figure: results/figures/rq2Bars.png
+.venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000                      # randomized methods, real data, 95% CIs (~45 min)
+.venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                                        # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                            # tests
 ```
 

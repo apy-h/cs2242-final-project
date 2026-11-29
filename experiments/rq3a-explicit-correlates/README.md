@@ -37,7 +37,7 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
 
 ## Experiments
 
-1. **Frontier (`frontier.py` → `analyzeFrontier.py`)**: does it beat PM?
+1. **Frontier (`frontierSynthetic.py` → `analyzeFrontier.py`)**: does it beat PM?
    - Data: RQ1's synthetic adversarial instances (collusion rings, manipulation trials).
    - Sweeps:
      - PLRA over the cap Q;
@@ -53,7 +53,7 @@ G is one correlate, oriented so that bigger is better. Its definitions follow `P
 
 ### Frontier (10 RQ1 instances, 100 × 60, compared at equal true quality)
 
-Full tables: `results/frontier/report.md`.
+Full tables: `results/frontier-synthetic/report.md`.
 
 | At true quality 0.90 | AvgMaxProb | colluders per ring paper | P(ring hits its paper) | manipulation gain |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ cap remains hard to beat on collusion.
   linearization is 10–20× faster than PM's network flow, and every correlate solves in under 75 s.
   Peak memory was 5.4 GB.
 
-### Frontier on real data: PrefLib 1–3 (`realFrontier.py`, `results/frontier-real`)
+### Frontier on real data: PrefLib 1–3 (`frontierEmpirical.py`, `results/frontier-empirical`)
 
 The same sweep runs on the three PrefLib bid datasets. They have no planted rings, so every assignment is
 scored on RQ1's real-data desiderata:
@@ -154,13 +154,13 @@ From the repo root. Needs Gurobi, `make -C RAMP/common` (sampler) and `make -C e
 
 ```bash
 make -C experiments/rq3a-explicit-correlates
-.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --quick                               # ~10 s
-.venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --out experiments/rq3a-explicit-correlates/results/frontier
-.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                                 # paper figure: results/figures/rq3Frontier.png
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --quick                               # ~10 s
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierSynthetic.py --out experiments/rq3a-explicit-correlates/results/frontier-synthetic
+.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigureSynthetic.py                                 # paper figure: results/figures/rq3Frontier.png
 .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets synthetic aamas2015
-.venv/bin/python experiments/rq3a-explicit-correlates/realFrontier.py --out experiments/rq3a-explicit-correlates/results/frontier-real   # PrefLib 1-3
-.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-real
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierEmpirical.py --out experiments/rq3a-explicit-correlates/results/frontier-empirical   # PrefLib 1-3
+.venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-empirical
 .venv/bin/python experiments/rq3a-explicit-correlates/approximation.py --datasets preflib1 preflib2 preflib3 --out experiments/rq3a-explicit-correlates/results/approx-preflib
 cd experiments/rq3a-explicit-correlates && ../../.venv/bin/python -m pytest -q
 ```
