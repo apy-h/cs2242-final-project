@@ -5,7 +5,7 @@ system used by many CS conferences. It reproduces HotCRP's default `review` auto
 from `src/autoassigner.php` and `src/autoassigners/aa_review.php` at commit `14b019d`. HotCRP's license
 (MIT-style, © Eddie Kohler) permits this.
 
-Unlike the other folders, this is **our code**, not vendored upstream code: HotCRP itself is a PHP + MariaDB web
+Unlike the other folders, this is **code written for this repository**, not vendored upstream code: HotCRP itself is a PHP + MariaDB web
 application. The algorithm needs only numpy and scipy. No Gurobi or CPLEX is required.
 
 ```python
