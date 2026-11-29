@@ -1,7 +1,7 @@
 """
-Check an integral assignment against every rule of the Nov 2 2026 document: the feasibility constraints
-(demand, capacity, conflicts) and the four admissibility rules (Section 1.2): coauthor, 2-cycle, region,
-seniority. Used on both the candidate-graph outputs (which should never violate) and BvN draws.
+Check an integral assignment against every rule FIRM enforces: the feasibility constraints (demand,
+capacity, conflicts) and the four admissibility rules (coauthor, 2-cycle, region, seniority). Used on both
+FIRM's outputs (which should never violate) and BvN draws.
 """
 
 import numpy as np

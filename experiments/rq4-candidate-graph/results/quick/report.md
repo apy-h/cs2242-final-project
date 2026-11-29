@@ -1,10 +1,10 @@
-# Random candidate graph vs BvN
+# FIRM vs BvN
 
-Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (candidate graph) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
+Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (FIRM) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
 
 ## 1. Quality and rule violations
 
-| dataset | objective | candidate graph quality (mean / min) | BvN quality (mean / min) | candidate graph violations | BvN violations |
+| dataset | objective | FIRM quality (mean / min) | BvN quality (mean / min) | FIRM violations | BvN violations |
 |---|---|---|---|---|---|
 | synthetic mixed | PLRA | 0.897 / 0.891 | 0.954 / 0.948 | 0 | 86.3 |
 | synthetic mixed | PM | 0.896 / 0.894 | 0.916 / 0.905 | 0 | 83.4 |
@@ -17,13 +17,13 @@ region = papers with two reviewers from one region; seniority = papers with no s
 | dataset | objective | pipeline | demand | capacity | conflict | region | seniority | coauthor | twoCycle |
 |---|---|---|---|---|---|---|---|---|---|
 | synthetic mixed | PLRA | BvN | 0 | 0 | 0 | 54.2 | 10.1 | 11.7 | 10.3 |
-| synthetic mixed | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | synthetic mixed | PM | BvN | 0 | 0 | 0 | 54.8 | 9.55 | 9.1 | 9.95 |
-| synthetic mixed | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | synthetic mixed | RAMP | BvN | 0 | 0 | 0 | 36.5 | 8.55 | 0.55 | 2.4 |
-| synthetic mixed | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 3. The document's open quantities (Section 7, next steps)
+## 3. FIRM's measured quantities
 
 | dataset | objective | gamma (measured / Thm 2 bound) | delta (measured) | graphs per run | 2-cycle constraints (mean / Lemma 4 bound) | coauthor constraints (mean / bound) | X2 | Xco | MILP variables | Stage A s | MILP s | run s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

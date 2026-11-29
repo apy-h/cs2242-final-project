@@ -3,7 +3,7 @@ import pytest
 
 from benchInstance import attachMetadata, loadRealInstance
 from assignmentMetrics import isSenior
-from candidateGraph import listAccepted, pivotalSample, runPipeline, twoCyclePairs
+from firm import listAccepted, pivotalSample, runFirm, twoCyclePairs
 from rules import ruleViolations
 from run import pairMasses, rejectionBound
 from similarityModelsSynthetic import generateBenchInstance
@@ -15,7 +15,7 @@ def instance():
     return generateBenchInstance("text", numPapers=120, numReviewers=132, seed=4, numRegions=8)
 
 
-def testAutoCKeepsTheDocumentsCUnlessPapersLackReviewers(instance):
+def testAutoCKeepsCUnlessPapersLackReviewers(instance):
     assert autoC(instance, 4, 0.5) == 4
     preflib1 = attachMetadata(loadRealInstance("preflib1"), seed=0, numRegions=8)
     assert autoC(preflib1, 4, 0.5) == 4
@@ -41,7 +41,7 @@ def testPivotalSamplingHasExactSizeAndMarginals():
 
 
 @pytest.mark.parametrize("objective", ["PLRA", "PM", "RAMP"])
-def testStageAHasTheDocumentsRows(instance, objective):
+def testStageAHasFirmsRows(instance, objective):
     x, _ = solveStageA(instance, objective, q=0.125, rho=0.5)
     assert x.max() <= 0.125 + 1e-6
     assert np.allclose(x.sum(axis=1), instance.ellp, atol=1e-5)
@@ -54,7 +54,7 @@ def testStageAHasTheDocumentsRows(instance, objective):
 
 def testPipelineOutputObeysEveryRuleAndUsesOnlyListedPairs(instance):
     x, _ = solveStageA(instance, "PLRA", q=0.125, rho=0.5)
-    assignment, info = runPipeline(instance, x, 4, np.random.default_rng(1))
+    assignment, info = runFirm(instance, x, 4, np.random.default_rng(1))
     assert all(v == 0 for v in ruleViolations(instance, assignment).values())
     listed = np.zeros_like(assignment)
     for p, reviewers in enumerate(info["lists"]):
@@ -79,7 +79,7 @@ def testRuleViolationsCountsEachRule(instance):
 
 
 def testTheorem2BoundMatchesTable1():
-    assert rejectionBound(4, 3, 8) == pytest.approx(0.9216, abs=1e-4)  # document Table 1: gamma >= 0.9216
+    assert rejectionBound(4, 3, 8) == pytest.approx(0.9216, abs=1e-4)  # paper's Table 1: gamma >= 0.9216
     assert rejectionBound(3, 3, 8) == pytest.approx(0.7624, abs=1e-4)
 
 

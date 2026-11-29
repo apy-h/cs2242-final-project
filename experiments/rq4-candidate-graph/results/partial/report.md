@@ -1,10 +1,10 @@
-# Random candidate graph vs BvN
+# FIRM vs BvN
 
-Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (candidate graph) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
+Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (FIRM) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
 
 ## 1. Quality and rule violations
 
-| dataset | objective | candidate graph quality (mean / min) | BvN quality (mean / min) | candidate graph violations | BvN violations |
+| dataset | objective | FIRM quality (mean / min) | BvN quality (mean / min) | FIRM violations | BvN violations |
 |---|---|---|---|---|---|
 | aamas2015 | PLRA | 0.767 / 0.759 | 0.831 / 0.821 | 0 | 453 |
 | aamas2015 | PM | 0.764 / 0.754 | 0.826 / 0.814 | 0 | 449 |
@@ -20,19 +20,19 @@ region = papers with two reviewers from one region; seniority = papers with no s
 | dataset | objective | pipeline | demand | capacity | conflict | region | seniority | coauthor | twoCycle |
 |---|---|---|---|---|---|---|---|---|---|
 | aamas2015 | PLRA | BvN | 0 | 0 | 0 | 278 | 63.2 | 59.2 | 52.9 |
-| aamas2015 | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| aamas2015 | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | aamas2015 | PM | BvN | 0 | 0 | 0 | 280 | 62.8 | 50.9 | 54.6 |
-| aamas2015 | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| aamas2015 | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | aamas2015 | RAMP | BvN | 0 | 0 | 0 | 161 | 58.7 | 6.34 | 4.31 |
-| aamas2015 | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| aamas2015 | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | synthetic mixed | PLRA | BvN | 0 | 0 | 0 | 235 | 55.9 | 21.4 | 20.7 |
-| synthetic mixed | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | synthetic mixed | PM | BvN | 0 | 0 | 0 | 222 | 57.1 | 19.5 | 19.2 |
-| synthetic mixed | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | synthetic mixed | RAMP | BvN | 0 | 0 | 0 | 152 | 53.5 | 1.3 | 4.32 |
-| synthetic mixed | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| synthetic mixed | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 3. The document's open quantities (Section 7, next steps)
+## 3. FIRM's measured quantities
 
 | dataset | objective | gamma (measured / Thm 2 bound) | delta (measured) | graphs per run | 2-cycle constraints (mean / Lemma 4 bound) | coauthor constraints (mean / bound) | X2 | Xco | MILP variables | Stage A s | MILP s | run s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

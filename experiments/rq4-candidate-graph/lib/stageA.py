@@ -1,7 +1,6 @@
 """
-Step 1 of the random candidate graph algorithm ("Hard Constraints and Worst-Case Joint-Probability
-Guarantees for Randomized Paper Assignment via a Random Candidate Graph", Nov 2 2026, Section 3.2):
-the Stage-A marginal matrix x, from PLRA's, PM's or RAMP's objective, with the document's extra rows
+FIRM, Step 1: the Stage-A marginal matrix x, from PLRA's, PM's or RAMP's objective, with FIRM's extra
+rows
 
     sum_r x[p,r] = ellp                       (demand)
     sum_p x[p,r] <= rho * u_r                 (derated capacity)
@@ -51,7 +50,7 @@ def autoC(instance, c, q0):
     The requested oversampling factor c, lowered if some paper has too few eligible reviewers for the
     pair cap q = Q0 / c: demand ellp at cap q needs ellp / q = c * ellp / Q0 of them. The final cap Q0
     is unchanged (q = Q0 / c for any c); a smaller c only shortens the candidate lists (k = c * ellp).
-    Only PrefLib 2 (24 reviewers, minus synthetic author conflicts) needs this at the document's c = 4.
+    Only PrefLib 2 (24 reviewers, minus synthetic author conflicts) needs this at the default c = 4.
     """
     eligible = int((~instance.conflicts()).sum(axis=1).min())
     return max(1, min(c, int(q0 * eligible / instance.ellp)))
@@ -82,7 +81,7 @@ def _gurobiStageA(instance, objective, q, rho, beta, allowed):
 
 
 def _rampStageA(instance, q, rho):
-    """RAMP's own solve with the document's rows added right before Gurobi optimizes."""
+    """RAMP's own solve with FIRM's rows added right before Gurobi optimizes."""
     import ramp.algorithm as rampModule  # RAMP/ramp, verbatim upstream
 
     original = rampModule._optimize_and_extract

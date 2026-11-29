@@ -1,10 +1,10 @@
-# Random candidate graph vs BvN
+# FIRM vs BvN
 
-Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (candidate graph) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
+Quality = total similarity of the assignment relative to Default (1 = Default). Mean quality ± 95% CI over the runs (FIRM) or draws (BvN), where the run recorded its spread. Violations are per assignment, averaged over runs/draws.
 
 ## 1. Quality and rule violations
 
-| dataset | objective | candidate graph quality (mean / min) | BvN quality (mean / min) | candidate graph violations | BvN violations |
+| dataset | objective | FIRM quality (mean / min) | BvN quality (mean / min) | FIRM violations | BvN violations |
 |---|---|---|---|---|---|
 | preflib1 | PLRA | 0.765 / 0.722 | 0.831 / 0.794 | 0 | 40.1 |
 | preflib1 | PM | 0.77 / 0.722 | 0.83 / 0.774 | 0 | 43.3 |
@@ -23,25 +23,25 @@ region = papers with two reviewers from one region; seniority = papers with no s
 | dataset | objective | pipeline | demand | capacity | conflict | region | seniority | coauthor | twoCycle |
 |---|---|---|---|---|---|---|---|---|---|
 | preflib1 | PLRA | BvN | 0 | 0 | 0 | 14.9 | 8.47 | 9.32 | 7.42 |
-| preflib1 | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib1 | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib1 | PM | BvN | 0 | 0 | 0 | 17.8 | 7.45 | 10.3 | 7.77 |
-| preflib1 | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib1 | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib1 | RAMP | BvN | 0 | 0 | 0 | 9.82 | 8.01 | 2.41 | 1.38 |
-| preflib1 | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib1 | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib2 | PLRA | BvN | 0 | 0 | 0 | 16.6 | 4.2 | 12.2 | 10.4 |
-| preflib2 | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib2 | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib2 | PM | BvN | 0 | 0 | 0 | 18 | 4.58 | 11.8 | 12.2 |
-| preflib2 | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib2 | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib2 | RAMP | BvN | 0 | 0 | 0 | 12.1 | 3.65 | 3.08 | 4.78 |
-| preflib2 | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib2 | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib3 | PLRA | BvN | 0 | 0 | 0 | 76.6 | 17.9 | 4.08 | 4.44 |
-| preflib3 | PLRA | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib3 | PLRA | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib3 | PM | BvN | 0 | 0 | 0 | 78.5 | 19 | 3.89 | 3.26 |
-| preflib3 | PM | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib3 | PM | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | preflib3 | RAMP | BvN | 0 | 0 | 0 | 46.4 | 19.9 | 0.1 | 0.14 |
-| preflib3 | RAMP | candidateGraph | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| preflib3 | RAMP | FIRM | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 3. The document's open quantities (Section 7, next steps)
+## 3. FIRM's measured quantities
 
 | dataset | objective | gamma (measured / Thm 2 bound) | delta (measured) | graphs per run | 2-cycle constraints (mean / Lemma 4 bound) | coauthor constraints (mean / bound) | X2 | Xco | MILP variables | Stage A s | MILP s | run s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

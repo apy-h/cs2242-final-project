@@ -1,15 +1,14 @@
 """
-Steps 2-4 of the random candidate graph algorithm (Nov 2 2026 document, Sections 3.3-3.5).
+FIRM (Feasible Independent Randomized Matching), Steps 2-4: from the Stage-A marginals x (stageA.py), draw
+an independent random candidate list per paper, then choose the assignment among the listed pairs only.
 
 Step 2  drawLists: for each paper independently, a raw list of k = c * ellp reviewers by pivotal
         sampling (Deville-Tille), reviewer r included with probability exactly pi = c * x[p, r];
         accept the list only if it has >= 1 senior and >= ellp distinct regions, else redraw it.
-Step 3  solveInGraph (Way A): an exact MILP over the listed pairs only, with every rule hard:
-        demand, capacity, <= 1 reviewer per region per paper, >= 1 senior per paper, no two coauthors
-        on a paper, and no 2-cycle (two authors reviewing each other's papers).
-Step 4  runPipeline: if the MILP finds no valid assignment, discard the lists and redraw (Step 2).
-
-Way B (flow + local repair) is not implemented.
+Step 3  solveInGraph: an exact MILP over the listed pairs only, with every rule hard: demand, capacity,
+        <= 1 reviewer per region per paper, >= 1 senior per paper, no two coauthors on a paper, and no
+        2-cycle (two authors reviewing each other's papers).
+Step 4  runFirm: if the MILP finds no valid assignment, discard the lists and redraw (Step 2).
 """
 
 import itertools
@@ -97,7 +96,7 @@ def coauthorPairsOnPapers(instance, lists):
 
 
 def solveInGraph(instance, lists, timeLimit=120):
-    """Step 3, Way A. Returns (assignment P x R bool or None if no valid assignment, info)."""
+    """Step 3. Returns (assignment P x R bool or None if no valid assignment, info)."""
     s = feasibleSimilarity(instance)
     listed = {(p, int(r)) for p, reviewers in enumerate(lists) for r in reviewers}
     model = gp.Model()
@@ -140,7 +139,7 @@ def solveInGraph(instance, lists, timeLimit=120):
     return assignment, info
 
 
-def runPipeline(instance, x, c, rng, maxGraphs=50, timeLimit=120):
+def runFirm(instance, x, c, rng, maxGraphs=50, timeLimit=120):
     """Steps 2-4: redraw the whole candidate graph until the MILP finds a valid assignment."""
     listAttempts, graphs, milpSeconds = [], 0, 0.0
     start = time.time()

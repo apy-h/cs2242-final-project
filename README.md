@@ -16,8 +16,8 @@ authors' code, one folder per algorithm**, and run them unmodified from our own 
 - `rq3c-random-perturbation/`: RQ3(c), whether randomizing PM's perturbation function helps the way a
   random hash function does;
 - `rq3d-quantization/`: RQ3(d), PM's few-distinct-levels assumption;
-- `rq4-candidate-graph/`: RQ4, the random candidate graph algorithm (hard rules + joint-probability
-  guarantee), up to its exact MILP, against BvN;
+- `rq4-candidate-graph/`: RQ4, FIRM (Feasible Independent Randomized Matching), the algorithm this
+  repository introduces (hard rules + a joint-probability guarantee), against BvN;
 - `shared/`: code every experiment uses (the PM bridge, the BvN sampler, the dataset loader, report
   helpers).
 
@@ -55,7 +55,7 @@ How the randomized methods differ:
 | `experiments/rq2-benchmark/` | **RQ2 benchmark** (our code): Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP across similarity models (bids vs text) on synthetic data, AAMAS 2015, ICLR 2018 and PrefLib 1–3. Runs MILP on Gurobi. See [`experiments/rq2-benchmark/README.md`](experiments/rq2-benchmark/README.md) | — | — | Gurobi |
 | `experiments/rq3a-explicit-correlates/` | **RQ3(a)** (our code): optimize each PM correlate explicitly, solved exactly, with RAMP's piecewise linearization, or with PM's network flow. See [`experiments/rq3a-explicit-correlates/README.md`](experiments/rq3a-explicit-correlates/README.md) | — | — | Gurobi + C++ |
 | `experiments/rq3d-quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/rq3d-quantization/README.md`](experiments/rq3d-quantization/README.md) | — | — | Gurobi |
-| `experiments/rq4-candidate-graph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/rq4-candidate-graph/README.md`](experiments/rq4-candidate-graph/README.md) | — | — | Gurobi |
+| `experiments/rq4-candidate-graph/` | **FIRM** (Feasible Independent Randomized Matching, introduced here): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/rq4-candidate-graph/README.md`](experiments/rq4-candidate-graph/README.md) | — | — | Gurobi |
 | `experiments/rq3c-random-perturbation/` | **RQ3(c)** (our code): randomized perturbation functions (random global β, per-pair β) vs fixed-β PM against best-responding attackers. See [`experiments/rq3c-random-perturbation/README.md`](experiments/rq3c-random-perturbation/README.md) | — | — | Gurobi |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability
