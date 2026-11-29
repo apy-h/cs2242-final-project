@@ -158,7 +158,8 @@ Q₀ = ½, c = 4; 20 FIRM runs and 100 BvN draws per row. Full tables are in `re
 
 ### PrefLib 1–3
 
-Same settings, run separately (full tables in `results/preflib/report.md`). ρ is raised by demand: about
+Same settings, from an earlier separate run (full tables in `results/preflib/report.md`); the default run
+now includes PrefLib 1–3 in `results/main`. ρ is raised by demand: about
 0.96 on PrefLib 1, 1 on PrefLib 2 and 0.66 on PrefLib 3. PrefLib 2 uses c = 3 (see Data).
 
 | Quality vs Default (PLRA / PM / RAMP Step 1) | PrefLib 1 | PrefLib 2 | PrefLib 3 |
@@ -188,9 +189,7 @@ From the repo root. Needs Gurobi and the sampler binary (`make -C RAMP/common`).
 
 ```bash
 .venv/bin/python experiments/rq4-candidate-graph/run.py --quick        # smoke run (results/quick)
-.venv/bin/python experiments/rq4-candidate-graph/run.py                # every kind of data -> results/main
-.venv/bin/python experiments/rq4-candidate-graph/run.py --data empirical \
-    --datasets preflib1 preflib2 preflib3 --out experiments/rq4-candidate-graph/results/preflib   # PrefLib 1-3
+.venv/bin/python experiments/rq4-candidate-graph/run.py                # every kind of data, PrefLib included -> results/main
 .venv/bin/python experiments/rq4-candidate-graph/firmFigure.py [--runs <run dir> ...]   # rq4Firm.png
 cd experiments/rq4-candidate-graph && ../../.venv/bin/python -m pytest -q                # tests
 ```
