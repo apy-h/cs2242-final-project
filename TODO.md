@@ -66,7 +66,7 @@ Rules for the whole run:
    make -C experiments/rq3a-explicit-correlates     # correlateFlow
    ```
    `.venv-milp` (Python 3.11, pandas 1.5) is RQ2's MILP environment; upstream MILP breaks under
-   pandas 2+ (`experiments/rq2-benchmark/README.md`, "Running").
+   pandas 2+ (`experiments/rq2-benchmark/README.md`, "Reproduce" → "MILP environment").
 2. **Check before starting:**
    ```bash
    bash rerun/start.sh --dry-run
