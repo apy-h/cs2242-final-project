@@ -55,7 +55,7 @@ def testFollowsPreferenceRanks():
     assert out.B.tolist() == [[1, 0], [0, 1]]
 
 
-def testBalancesLoadDespiteOneFavourite():
+def testBalancesLoadDespiteOneFavorite():
     # Every reviewer ranks the papers identically, so preferences can't separate them; the
     # increasing assignment cost and the round-1 cap ceil(P*K/R) = 2 spread the load evenly.
     pref = np.tile(np.arange(6, 0, -1, dtype=float)[:, None], (1, 3))
@@ -79,7 +79,7 @@ def testTopicScoreFillsMissingPreferences():
 
 
 def testAvoidPairsAreNeverCoassigned():
-    # Reviewers 0 and 1 are everyone's favourites, but must not share a paper.
+    # Reviewers 0 and 1 are everyone's favorites, but must not share a paper.
     pref = np.array([[50, 50, 1, 1]] * 4, dtype=float)
     out = autoassign(pref, count=2, avoidPairs=[(0, 1)])
     assert not np.any((out.B[:, 0] == 1) & (out.B[:, 1] == 1))

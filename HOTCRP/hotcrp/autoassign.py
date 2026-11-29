@@ -34,14 +34,15 @@ class HotcrpCosts:
 
 @dataclass
 class HotcrpAssignment:
+    """The result of autoassign: the assignment plus the per-round diagnostics HotCRP keeps."""
     B: np.ndarray                 # (P x R) 0/1 assignment
     prefIndex: np.ndarray         # (P x R) rank group of each paper in each reviewer's preferences
     prefIndexBound: np.ndarray    # (R,) number of rank groups per reviewer
     unhappiness: np.ndarray       # (R,) sum of prefIndex over each reviewer's assignments
     rounds: int                   # MCMF rounds run (assign_mcmf loop)
-    reviewsPerPaper: np.ndarray
-    loadPerReviewer: np.ndarray
-    count: int
+    reviewsPerPaper: np.ndarray   # (P,) reviews assigned to each paper
+    loadPerReviewer: np.ndarray   # (R,) papers assigned to each reviewer
+    count: int                    # reviews requested per paper (`count=`)
     roundCosts: list = field(default_factory=list)
 
     @property
@@ -114,7 +115,8 @@ class _Network:
         bounds = list(zip([0] * numEdges, self.cap))
         fromSource = (np.asarray(self.tail) == 0).astype(float)
 
-        res = linprog(-fromSource, A_eq=conserve, b_eq=np.zeros(numNodes - 2), bounds=bounds, method="highs-ipm")
+        res = linprog(-fromSource, A_eq=conserve, b_eq=np.zeros(numNodes - 2), bounds=bounds,
+                      method="highs-ipm")
         if res.status != 0:
             raise RuntimeError(f"max-flow LP failed: {res.message}")
         maxFlow = round(-res.fun)
@@ -147,7 +149,7 @@ def autoassign(preference, count, topicScore=None, expertise=None, conflicts=Non
     maxLoad:         scalar or length-R cap on papers per reviewer (`max_load=`).
     avoidPairs:      (r1, r2) reviewers who must not share a paper (`--disjoint`).
     preferenceFuzz:  `preference_fuzz=` (0 = off).
-    seed:            None for deterministic tie-breaking; an int to randomise ties as HotCRP does.
+    seed:            None for deterministic tie-breaking; an int to randomize ties as HotCRP does.
     """
     preference = np.asarray(preference, dtype=float)
     numPapers, numReviewers = preference.shape
