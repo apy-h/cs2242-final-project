@@ -1,7 +1,7 @@
 """
-Manipulation trials on any similarity matrix (synthetic or empirical): single reviewers and coordinated
-groups who raise their score on one target paper to 1. Used by RQ1's empirical sweep, RQ3(a)'s empirical
-frontier and RQ3(c).
+Manipulation trials on any instance: single reviewers and coordinated groups who raise their score on one
+target paper to 1. Used by RQ1's sweep, RQ3(a)'s frontier, RQ3(c) and RQ3(d), on every kind of data.
+Callers exclude conflicted pairs and, on adversarial instances, ring members (honest attackers only).
 """
 
 import numpy as np
@@ -15,9 +15,10 @@ def _midRange(values, allowed):
 
 def drawTrials(similarity, conflicts, numTrials, numGroupTrials, groupSize, rng):
     """
-    Single trials: (paper, [reviewer]) with the paper mid-ranked in that reviewer's own row, as
-    instances.manipulationTrials. Group trials: a target paper and groupSize reviewers whose
-    scores on it are mid-ranked in the paper's column. Conflicted pairs are never chosen.
+    Single trials: (paper, [reviewer]) with the paper mid-ranked (25th-75th percentile) in that reviewer's
+    own row, so raising it to 1 is a meaningful bid rather than a no-op. Group trials: a target paper and
+    groupSize reviewers whose scores on it are mid-ranked in the paper's column. Pairs marked in
+    `conflicts` (the excluded pairs) are never chosen.
     """
     numPapers, numReviewers = similarity.shape
     allowed = ~conflicts

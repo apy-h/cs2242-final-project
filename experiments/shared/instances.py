@@ -317,23 +317,3 @@ def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, da
         for observation in observations:
             for seed in seedRange:
                 yield generateBenchmark(observation, numPapers=numPapers, numReviewers=numReviewers, seed=seed)
-
-
-def manipulationTrials(instance, numTrials, rng):
-    """
-    Single-reviewer manipulation targets on an adversarial instance: an honest reviewer (in no ring) and a
-    paper they did not write whose observed similarity is in the middle of their own row (25th-75th
-    percentile), so raising it to 1 is a meaningful bid rather than a no-op.
-    """
-    ringReviewers = instance.ringReviewers()
-    honest = [r for r in range(instance.numReviewers) if r not in ringReviewers]
-    conflicts = instance.conflicts()
-    trials = []
-    while len(trials) < numTrials:
-        reviewer = int(rng.choice(honest))
-        row = instance.similarity[:, reviewer]
-        low, high = np.quantile(row, [0.25, 0.75])
-        candidates = np.flatnonzero((row >= low) & (row <= high) & ~conflicts[:, reviewer])
-        if candidates.size:
-            trials.append((int(rng.choice(candidates)), reviewer))
-    return trials

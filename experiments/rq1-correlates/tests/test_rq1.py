@@ -5,7 +5,7 @@ from evaluation import exactDesiderata, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
 from sweepSetup import goodhartFloor
-from instances import generateAdversarial, manipulationTrials
+from instances import generateAdversarial
 
 
 @pytest.fixture(scope="module")
@@ -19,13 +19,6 @@ def testRingsInflateObservedSimilarityAndZeroOwnPaper(instance):
         assert np.all(instance.similarity[paper, colluders] == 1.0)
         assert instance.authors[paper] == [author]  # ring papers keep their one ring author
     assert len(instance.ringPapers()) == 9
-
-
-def testManipulationTargetsAreHonestNonAuthors(instance):
-    trials = manipulationTrials(instance, 20, np.random.default_rng(0))
-    ring = instance.ringReviewers()
-    for paper, reviewer in trials:
-        assert reviewer not in ring and reviewer not in instance.authors[paper]
 
 
 def testExactDesiderataOnHandBuiltAssignment(instance):

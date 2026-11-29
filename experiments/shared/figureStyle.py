@@ -46,12 +46,17 @@ CORRELATE_KEYS = ("avgMaxProb", "supportSize", "entropy", "l2Norm")
 DATASET_LABELS = {"preflib1": "PrefLib 1", "preflib2": "PrefLib 2", "preflib3": "PrefLib 3",
                   "aamas2016": "AAMAS 2016", "aamas2015": "AAMAS 2015", "iclr2018": "ICLR 2018"}
 DATASET_KIND = {name: "text" if name == "iclr2018" else "bids" for name in EMPIRICAL_DATASETS}
-DATASET_COLORS = dict(zip(EMPIRICAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))
+# One color per dataset of every kind: greys for the synthetic kinds (dark = adversarial), Dark2 hues for
+# the empirical datasets.
+DATASET_COLORS = {"adversarial": "#252525", "benchmark text": "#555555", "benchmark bids": "#7f7f7f",
+                  "benchmark mixed": "#a6a6a6",
+                  **dict(zip(EMPIRICAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))}
 SYNTHETIC_LABELS = {"adversarial": "Adversarial (synthetic)", "benchmark text": "Benchmark text (synthetic)",
                     "benchmark bids": "Benchmark bids (synthetic)", "benchmark mixed": "Benchmark mixed (synthetic)"}
 DATA_ORDER = (*SYNTHETIC_LABELS, *EMPIRICAL_DATASETS)
 # Names used by runs made before the adversarial / benchmark split.
-DATA_ALIASES = {"synthetic": "adversarial", **{f"synthetic {o}": f"benchmark {o}" for o in ("text", "bids", "mixed")}}
+DATA_ALIASES = {"synthetic": "adversarial", **{f"synthetic{sep}{o}": f"benchmark {o}"
+                                                 for o in ("text", "bids", "mixed") for sep in (" ", "-")}}
 
 METHODS = ("Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP",
            "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support")
@@ -81,6 +86,11 @@ def datasetLabel(name):
 def dataKey(name):
     """The DATA_ORDER name of a dataset ('synthetic' in older runs = 'adversarial', ...)."""
     return DATA_ALIASES.get(name, name)
+
+
+def dataColor(name):
+    """The color of any dataset (DATASET_COLORS)."""
+    return DATASET_COLORS[dataKey(name)]
 
 
 def dataLabel(name):

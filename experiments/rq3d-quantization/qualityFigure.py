@@ -24,12 +24,11 @@ from matplotlib.lines import Line2D  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from figureStyle import DATASET_COLORS, dataKey, dataLabel, orderData, savePng  # noqa: E402
-from quantization import LEGACY_DATA, SCHEMES  # noqa: E402
+from figureStyle import dataColor, dataKey, dataLabel, orderData, savePng  # noqa: E402
+from quantization import SCHEMES  # noqa: E402
 from reporting import meanCi  # noqa: E402
 
 # figureStyle colors only the empirical datasets; the synthetic kinds are drawn in grays.
-SYNTHETIC_COLORS = {"benchmark text": "#555555", "adversarial": "#a0a0a0"}
 LINESTYLES = {"uniform": "-", "quantile": "--"}
 CONTINUOUS = 0  # the levels key of the unquantized input
 
@@ -42,7 +41,7 @@ def loadQuality(path, maxprob=1.0):
         for row in csv.DictReader(handle):
             if row["method"] == "PMQ" and float(row["maxprob"]) == maxprob:
                 schemes = SCHEMES if row["scheme"] == "continuous" else (row["scheme"],)
-                dataset = dataKey(LEGACY_DATA.get(row["dataset"], row["dataset"]))
+                dataset = dataKey(row["dataset"])
                 for scheme in schemes:
                     quality[dataset, scheme, int(row["levels"] or CONTINUOUS)].append(float(row["trueQuality"]))
     return quality
@@ -56,7 +55,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     quality = loadQuality(args.run / "quantization.csv")
     levels = sorted({k for (_, _, k) in quality if k != CONTINUOUS})
-    datasets = [(d, dataLabel(d), DATASET_COLORS.get(d) or SYNTHETIC_COLORS[d])
+    datasets = [(d, dataLabel(d), dataColor(d))
                 for d in orderData(d for (d, _, _) in quality)]
     xs = np.log2(levels + [levels[-1] * 2])  # continuous sits one octave past the largest k
 

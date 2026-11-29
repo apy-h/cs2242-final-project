@@ -47,8 +47,6 @@ SCHEMES = ("quantile", "uniform")
 # The continuous-score instances of each kind (suite filters).
 CONTINUOUS_SUITE = {"adversarial": {}, "benchmark": {"observations": ("text",)},
                     "empirical": {"datasets": ("iclr2018",)}}
-# Dataset names of runs made before the shared suite (also: figureStyle.DATA_ALIASES).
-LEGACY_DATA = {"synthetic-text": "benchmark text"}
 ROBUSTNESS = [k for k in RING_DESIDERATA if k != "trueQuality"]
 ROBUSTNESS_SE = [f"{k}Se" for k in RING_SAMPLED]
 FIELDS = (["dataset", "kind", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta",
@@ -160,7 +158,7 @@ def buildReport(runDir):
     with open(runDir / "quantization.csv") as handle:
         rows = list(csv.DictReader(handle))
     for row in rows:  # runs made before the shared suite: other dataset names, no robustness off adversarial
-        row["dataset"] = dataKey(LEGACY_DATA.get(row["dataset"], row["dataset"]))
+        row["dataset"] = dataKey(row["dataset"])
     groups = defaultdict(list)
     for row in rows:
         groups[row["dataset"], row["scheme"], row["levels"], row["method"], row["maxprob"]].append(row)

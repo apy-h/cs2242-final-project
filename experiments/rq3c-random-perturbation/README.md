@@ -79,7 +79,7 @@ cd experiments/rq3c-random-perturbation && ../../.venv/bin/python -m pytest -q
 
 **These results predate the shared instance suite.** `results/main` was produced by the earlier script:
 5 adversarial seeds (100 × 60, called `synthetic` in its CSV) plus all 6 empirical datasets, with
-single-reviewer attacks on adversarial instances drawn by `instances.manipulationTrials` and group attacks
+single-reviewer attacks on adversarial instances drawn by a since-removed honest-reviewer generator and group attacks
 that could include ring members. It has no benchmark rows. Its report and figure have been regenerated with
 the current labels and dataset order only; the numbers are unchanged.
 
