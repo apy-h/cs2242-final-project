@@ -1,6 +1,6 @@
 """
-What RQ1's synthetic and empirical sweeps share: the configurations they sweep (PLRA, PM-Q over beta, PM-E
-over alpha, the Goodhart programs), how each is solved, and the Goodhart programs' quality floor.
+The RQ1 sweep's configurations (PLRA, PM-Q over beta, PM-E over alpha, the Goodhart programs), how each
+is solved, and the Goodhart programs' quality floor.
 """
 
 from goodhart import runGoodhart

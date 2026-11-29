@@ -1,23 +1,23 @@
 """
-RQ1 figures: Spearman correlations between PM's four structural correlates and the desiderata, synthetic
-and empirical side by side. Plain correlations and partial ones (controlling for the cap Q and reported
-quality), each drawn twice:
+RQ1 figures: Spearman correlations between PM's four structural correlates and the desiderata, one panel
+per kind of data (adversarial, benchmark, empirical; whichever runs exist), side by side. Plain
+correlations and partial ones (controlling for the cap Q and reported quality), each drawn twice:
 - raw: the correlation itself (RAW_CMAP: orange = negative, purple = positive; not good or bad);
 - oriented: every metric's sign set so that higher = better, so blue = the two improve together (the
   correlate tracks the desideratum) and red = one improves while the other worsens.
 Plus the oriented partial block (correlates x desiderata), the compact summary.
 
-Within each synthetic instance or empirical dataset, over the PM-paper assignments (PLRA, PM-Q, PM-E at every
-Q; the rows of analyze.py sections 2-3), every metric is ranked; partial correlations first regress the
-ranks on the ranks of Q and reported quality. The matrices are averaged across instances or datasets with
-a 95% t-interval; * = the interval excludes 0. The empirical panel uses the synthetic panel's order (its
-group-attack metrics take the ring metrics' places; it has no region or seniority measures). Quality is a
-control of the partial correlations, so it is left out of those.
+Within each instance, over the PM-paper assignments (PLRA, PM-Q, PM-E at every Q; the rows of analyze.py
+sections 2-3), every metric is ranked; partial correlations first regress the ranks on the ranks of Q and
+reported quality. The matrices are averaged across a panel's instances with a 95% t-interval; * = the
+interval excludes 0. Each panel shows the desiderata its run recorded (the ring desiderata exist on
+adversarial instances only), in the shared metric order (figureStyle.METRIC_SLOTS). Quality is a control
+of the partial correlations, so it is left out of those.
 
 Usage (repo root):
     .venv/bin/python experiments/rq1-correlates/correlationFigures.py
 Writes rq1Correlation{Raw,Oriented}.png, rq1PartialCorrelation{Raw,Oriented}.png, rq1PartialCorrelation.png
-and the matrices (mean and 95% CI half-width) as CSV to --out.
+and the matrices (mean and 95% CI half-width) as rq1Correlation<Kind>.csv / rq1Partial<Kind>.csv to --out.
 """
 
 import argparse
@@ -33,9 +33,9 @@ from scipy.stats import rankdata  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
 from analyze import correlation, residualize  # noqa: E402
-from evaluation import ATTACK_DESIDERATA, CORRELATES, DIRECTIONS, RING_DESIDERATA
-from figureStyle import (LABELS, ORIENTED_CMAP, RAW_CMAP, orderMetrics, savePng,  # noqa: E402
-                         staircase)
+from evaluation import ALL_DESIDERATA, CORRELATES, DIRECTIONS  # noqa: E402
+from figureStyle import LABELS, ORIENTED_CMAP, RAW_CMAP, orderMetrics, savePng, staircase  # noqa: E402
+from instances import KINDS  # noqa: E402
 from pmBridge import PM_ALGORITHMS  # noqa: E402
 from reporting import meanCi  # noqa: E402
 
@@ -43,14 +43,21 @@ CONTROLS = ("maxprob", "reportedQuality")
 CORRELATE_LIST = orderMetrics(CORRELATES)
 
 
-def loadGroups(runDir, groupKey):
-    """{instance or dataset: [rows of the PM-paper assignments]}."""
+def loadGroups(runDir):
+    """{instance: [rows of the PM-paper assignments]}."""
     groups = {}
     with open(Path(runDir) / "assignments.csv") as handle:
         for row in csv.DictReader(handle):
             if row["algorithm"] in PM_ALGORITHMS:
-                groups.setdefault(row[groupKey], []).append(row)
+                groups.setdefault(row["instance"], []).append(row)
     return groups
+
+
+def recordedKeys(groups):
+    """The correlates and the desiderata every row of the run has a value for, in the shared order."""
+    rows = [r for group in groups.values() for r in group]
+    desiderata = {k: v for k, v in ALL_DESIDERATA.items() if all(r.get(k) not in ("", None) for r in rows)}
+    return orderMetrics({**CORRELATES, **desiderata})
 
 
 def correlationMatrices(groups, keys, partial):
@@ -66,17 +73,24 @@ def correlationMatrices(groups, keys, partial):
 
 
 def panels(args):
-    """(name, groups, metric keys, unit) for the synthetic and empirical runs, in the shared metric order."""
-    return [("Synthetic", loadGroups(args.synthetic, "instance"), orderMetrics({**CORRELATES, **RING_DESIDERATA}),
-             "instances"),
-            ("Empirical", loadGroups(args.empirical, "dataset"), orderMetrics({**CORRELATES, **ATTACK_DESIDERATA}),
-             "datasets")]
+    """(name, groups, metric keys, unit) for each kind whose run exists, in the shared data order."""
+    data = []
+    for kind in KINDS:
+        runDir = args.runs / kind
+        if (runDir / "assignments.csv").exists():
+            groups = loadGroups(runDir)
+            data.append((kind.capitalize(), groups, recordedKeys(groups),
+                         "datasets" if kind == "empirical" else "instances"))
+    if not data:
+        raise SystemExit(f"no sweep.py runs under {args.runs} (expected {', '.join(KINDS)})")
+    return data
 
 
 def drawPair(data, partial, oriented, path):
-    """One figure: synthetic and empirical staircases of the (partial) correlation, raw or oriented."""
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3), layout="constrained",
+    """One figure: a staircase of the (partial) correlation per kind of data, raw or oriented."""
+    fig, axes = plt.subplots(1, len(data), figsize=(3.6 * len(data), 3.3), layout="constrained", squeeze=False,
                              gridspec_kw={"width_ratios": [len(keys) for _, _, keys, _ in data], "wspace": 0.08})
+    axes = axes[0]
     for ax, (name, groups, keys, unit) in zip(axes, data):
         stack = correlationMatrices(groups, keys, partial)
         if oriented:
@@ -96,8 +110,9 @@ def drawPair(data, partial, oriented, path):
 
 def drawBlock(data, path, csvDir):
     """Oriented partial correlations, correlates (rows) x desiderata (columns); also written as CSV."""
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4), layout="constrained",
+    fig, axes = plt.subplots(1, len(data), figsize=(6 * len(data), 4), layout="constrained", squeeze=False,
                              gridspec_kw={"width_ratios": [len(keys) - len(CORRELATE_LIST) for _, _, keys, _ in data]})
+    axes = axes[0]
     for ax, (name, groups, keys, unit) in zip(axes, data):
         desiderata = [k for k in keys if k not in CORRELATES]
         stack = correlationMatrices(groups, keys, partial=True)
@@ -138,8 +153,8 @@ def writeRawCsv(data, csvDir):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--synthetic", type=Path, default=Path("experiments/rq1-correlates/results/synthetic"))
-    parser.add_argument("--empirical", type=Path, default=Path("experiments/rq1-correlates/results/empirical"))
+    parser.add_argument("--runs", type=Path, default=Path("experiments/rq1-correlates/results"),
+                        help="folder holding the sweep.py runs, one subfolder per kind")
     parser.add_argument("--out", type=Path, default=Path("experiments/rq1-correlates/results/figures"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)

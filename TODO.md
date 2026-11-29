@@ -45,18 +45,17 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
 
 ## Runs
 
-- [ ] **RQ1 synthetic** (~15 min). The Goodhart programs now forbid conflicts.
+- [ ] **RQ1, one run per kind of data** (adversarial ~20 min, benchmark ~1 h, empirical ~2–3 h with
+  ICLR alone ~1.5 h). Every kind now gets the coordinated-attack, region and seniority measures; the
+  Goodhart programs forbid conflicts. Check that `results/empirical/assignments.csv` ends up with
+  `iclr2018` rows (the last run never finished them).
   ```bash
-  .venv/bin/python experiments/rq1-correlates/sweepSynthetic.py --out experiments/rq1-correlates/results/synthetic
-  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic
+  for kind in adversarial benchmark empirical; do
+    .venv/bin/python experiments/rq1-correlates/sweep.py --data $kind
+    .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/$kind
+  done
   ```
-- [ ] **RQ1 empirical data** (~2–3 h; ICLR alone ~1.5 h). All six datasets with the canonical conflicts.
-  Check that `results/empirical/assignments.csv` ends up with `iclr2018` rows (the last run never finished them).
-  ```bash
-  .venv/bin/python experiments/rq1-correlates/sweepEmpirical.py --out experiments/rq1-correlates/results/empirical
-  .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/empirical
-  ```
-- [ ] **RQ1 figures and table** (seconds, after both RQ1 runs).
+- [ ] **RQ1 figures and table** (seconds, after the RQ1 runs).
   ```bash
   .venv/bin/python experiments/rq1-correlates/correlationFigures.py
   .venv/bin/python experiments/rq1-correlates/goodhartTable.py
@@ -114,7 +113,7 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
 - [ ] **Smoke runs, optional** (seconds each; a quick check that every entry point runs; the `*quick*`
   outputs are gitignored):
   ```bash
-  for s in rq1-correlates/sweepSynthetic rq1-correlates/sweepEmpirical rq2-benchmark/benchmark \
+  for s in rq1-correlates/sweep rq2-benchmark/benchmark \
            rq3a-explicit-correlates/frontierSynthetic rq3a-explicit-correlates/frontierEmpirical \
            rq3c-random-perturbation/randomPerturbation rq3d-quantization/quantization rq4-candidate-graph/run; do
       .venv/bin/python experiments/$s.py --quick || echo "FAILED: $s"

@@ -1,12 +1,12 @@
 # RQ1 report: empirical
 
-5 real datasets (preflib1, preflib2, preflib3, aamas2016, aamas2015), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples, 5 single and 5 coordinated manipulation trials (groups of 3) per assignment.
+5 empirical instances (preflib1, preflib2, preflib3, aamas2016, aamas2015), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 single and 5 coordinated (groups of 3) manipulation trials per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), manipulationGain (lower = better), reviewerSetCollision (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better).
 
 ## 1. Means per method and Q
 
-Mean ± 95% CI over instances; on a real dataset (one run), BvN-sampled metrics show their Monte Carlo 95% interval over draws.
+Mean ± 95% CI over instances (synthetic seeds); on an empirical dataset (one instance), BvN-sampled metrics show their Monte Carlo 95% interval over draws.
 
 ### preflib1
 
@@ -228,7 +228,7 @@ Within each instance over the PM-paper assignments; mean ± 95% CI over instance
 
 ## 3. Partial Spearman correlation, controlling for Q and reported quality
 
-– = undefined: the controls explain that metric's ranking completely (e.g. trueQuality when it ranks exactly like reported quality, as on real data where they are the same).
+– = undefined: the controls explain that metric's ranking completely (e.g. trueQuality when it ranks exactly like reported quality, as on empirical data where they are the same).
 
 | desideratum \ correlate | avgMaxProb | supportSize | entropy | l2Norm |
 |---|---|---|---|---|

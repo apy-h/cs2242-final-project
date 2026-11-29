@@ -44,6 +44,7 @@ ALL_DESIDERATA = {**RING_DESIDERATA, **ATTACK_DESIDERATA}
 # The desiderata estimated from BvN draws; runs also record each one's Monte Carlo standard error (<key>Se).
 RING_SAMPLED = ("ringHitProb", "ringMajorityProb", "regionDiversity", "seniorCoverage", "reviewerSetCollision")
 ATTACK_SAMPLED = ("groupHitProb", "groupMajorityProb", "reviewerSetCollision")
+ALL_SAMPLED = tuple(dict.fromkeys(RING_SAMPLED + ATTACK_SAMPLED))
 
 DRAW_METRICS = ("regionDiversity", "seniorCoverage", "coauthorCoReviews", "twoCycles", "ringHitProb")
 BENCHMARK_METRICS = {
@@ -71,25 +72,32 @@ def colluderMass(instance, x):
 # --- robustness desiderata ------------------------------------------------------------------------------
 
 def exactDesiderata(instance, x, bestTrueQuality):
-    """The ring desiderata computed exactly from x (adversarial instances)."""
-    return {
+    """trueQuality and conflictMass computed exactly from x; plus colluderMass where there are rings."""
+    out = {
         "trueQuality": float((instance.trueSimilarity * x).sum() / bestTrueQuality),
-        "colluderMass": colluderMass(instance, x),
         "conflictMass": float(x[instance.conflicts()].sum()),
     }
+    if instance.rings:
+        out["colluderMass"] = colluderMass(instance, x)
+    return out
 
 
 def sampledDesiderata(instance, samples):
-    """The ring desiderata estimated from samples: (numSamples x P x R) bool (adversarial instances)."""
-    ringProbabilities = [groupHitProbabilities(samples, paper, colluders, instance.ellp)
-                         for paper, colluders in instance.ringPapers()]
-    return {
-        "ringHitProb": float(np.mean([hit for hit, _ in ringProbabilities])),
-        "ringMajorityProb": float(np.mean([majority for _, majority in ringProbabilities])),
+    """
+    regionDiversity, seniorCoverage and reviewerSetCollision estimated from samples (numSamples x P x R
+    bool); plus ringHitProb and ringMajorityProb where there are rings.
+    """
+    out = {
         "regionDiversity": regionDiversity(samples, instance.region, instance.ellp),
         "seniorCoverage": seniorCoverage(samples, instance.seniority),
         "reviewerSetCollision": reviewerSetCollision(samples),
     }
+    if instance.rings:
+        ringProbabilities = [groupHitProbabilities(samples, paper, colluders, instance.ellp)
+                             for paper, colluders in instance.ringPapers()]
+        out["ringHitProb"] = float(np.mean([hit for hit, _ in ringProbabilities]))
+        out["ringMajorityProb"] = float(np.mean([majority for _, majority in ringProbabilities]))
+    return out
 
 
 # --- benchmark metrics -----------------------------------------------------------------------------------

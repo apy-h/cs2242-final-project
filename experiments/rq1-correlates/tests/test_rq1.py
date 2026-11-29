@@ -80,3 +80,31 @@ def testEmpiricalTrialsAvoidConflictsAndUseDistinctReviewers():
     for paper, reviewers in single + group:
         assert not conflicts[paper, reviewers].any()
     assert all(len(set(reviewers)) == 3 for _, reviewers in group)
+
+
+@pytest.mark.parametrize("kind", ["adversarial", "benchmark"])
+def testSweepAndReportRunOnEveryKind(tmp_path, kind):
+    """sweep.runInstance writes one row per configuration with the kind's desiderata; analyze reads it."""
+    import csv
+
+    import analyze
+    import sweep
+    from instances import generateBenchmark
+    from reporting import writeConfig
+
+    args = sweep.parseArgs(["--data", kind, "--quick", "--goodhart", "--betas", "0.5", "--alphas", "1",
+                             "--out", str(tmp_path)])
+    instance = (generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7) if kind == "adversarial"
+                else generateBenchmark("bids", numPapers=16, numReviewers=12, seed=7))
+    writeConfig(args)
+    with open(tmp_path / "assignments.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=sweep.FIELDS, restval="")
+        writer.writeheader()
+        sweep.runInstance(args, 0, instance, writer)
+    with open(tmp_path / "assignments.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == len(args.maxprobs) * (1 + len(args.betas) + len(args.alphas))
+    assert all(r["groupHitProb"] != "" and r["regionDiversity"] != "" for r in rows)
+    assert all((r["ringHitProb"] != "") == (kind == "adversarial") for r in rows)
+    report = analyze.buildReport(tmp_path)
+    assert f"{kind} instances" in report and ("ringHitProb" in report) == (kind == "adversarial")

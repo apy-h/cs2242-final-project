@@ -1,11 +1,13 @@
 """
-RQ1 analysis: read <run>/assignments.csv from sweepSynthetic.py and write <run>/report.md.
+RQ1 analysis: read <run>/assignments.csv from sweep.py (one kind of data) and write <run>/report.md.
 
 Every correlation and difference is oriented so that a POSITIVE number means "a better structural
 correlate goes with a better desideratum" (or "the first method is better"), using the directions in
-evaluation.CORRELATES and evaluation.RING_DESIDERATA.
+evaluation.CORRELATES and evaluation.ALL_DESIDERATA. Only the desiderata the run recorded are shown
+(the ring desiderata exist on adversarial instances only).
 
-1. Means of every metric per method and cap Q.
+1. Means of every metric per method and cap Q, per dataset (adversarial; each benchmark observation
+   model; each empirical dataset).
 2. Spearman correlation between each correlate and each desideratum, computed within each instance
    over the PM-paper assignments (PLRA, PMQ, PME at every Q) and averaged over instances.
 3. The same as a partial Spearman correlation, controlling for Q and reported quality: does a better
@@ -13,11 +15,11 @@ evaluation.CORRELATES and evaluation.RING_DESIDERATA.
 4. PM vs PLRA at the same Q (same max probability): paired differences per (instance, Q).
 5. Goodhart: correlate-targeted programs vs PMQ(goodhartBeta) at matched quality.
 
-Usage: .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/synthetic
+Usage: .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/<kind>
 """
 
+import argparse
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -26,11 +28,26 @@ from scipy.stats import rankdata
 
 import experimentPaths  # noqa: F401
 from evaluation import ALL_DESIDERATA, CORRELATES
+from figureStyle import orderData
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS
 from reporting import directions, fmt, fmtCi, loadRows, meanCi, meanCiCell, table
 
-TEXT_FIELDS = ("algorithm", "label", "param", "dataset")
+TEXT_FIELDS = ("instance", "kind", "similarityModel", "algorithm", "label", "param", "dataset")
+
+
+def runKind(rows, config):
+    """The run's kind of data; runs made before sweep.py had --data were adversarial or empirical."""
+    return config.get("data") or ("empirical" if "datasets" in config else "adversarial")
+
+
+def datasetOf(row, kind):
+    """The dataset a row belongs to in the shared order: adversarial, benchmark <model>, or the dataset."""
+    if kind == "adversarial":
+        return "adversarial"
+    if kind == "benchmark":
+        return f"benchmark {row['similarityModel']}"
+    return row.get("dataset") or row["instance"]
 
 
 def residualize(values, controls):
@@ -115,32 +132,28 @@ def buildReport(runDir):
     config = json.loads((runDir / "config.json").read_text())
     goodhartBeta = config.get("goodhartBeta", 0.5)
     numInstances = len({r["instance"] for r in rows})
-    # Empirical-data runs (sweepEmpirical.py) measure a different set of desiderata; use whichever are present.
-    desiderata = {k: v for k, v in ALL_DESIDERATA.items() if k in rows[0]}
+    kind = runKind(rows, config)
+    # Only the desiderata the run recorded (ring desiderata: adversarial instances only).
+    desiderata = {k: v for k, v in ALL_DESIDERATA.items() if any(np.isfinite(r.get(k, np.nan)) for r in rows)}
     metrics = {**CORRELATES, **desiderata}
     c = config
-    if "datasets" in c:
-        present = dict.fromkeys(r["dataset"] for r in rows)  # a dataset whose run did not finish is absent
-        setting = (f"{numInstances} empirical datasets ({', '.join(present)}), Q in {c['maxprobs']}, "
-                   f"{c['samples']} BvN samples, {c['trials']} single and {c['groupTrials']} coordinated "
-                   f"manipulation trials (groups of {c['groupSize']}) per assignment.")
-    else:
-        setting = (f"{numInstances} instances, {c['papers']} papers x {c['reviewers']} reviewers, "
-                   f"{c['rings']} rings of {c['ringSize']}, Q in {c['maxprobs']}, "
-                   f"{c['samples']} BvN samples and {c['trials']} manipulation trials per assignment.")
+    datasets = orderData(datasetOf(r, kind) for r in rows)  # a dataset whose run did not finish is absent
+    trials = f"{c['trials']} single"
+    if "groupTrials" in c:
+        trials += f" and {c['groupTrials']} coordinated (groups of {c['groupSize']})"
+    names = "" if datasets == [kind] else f" ({', '.join(datasets)})"
+    setting = (f"{numInstances} {kind} instances{names}, Q in {c['maxprobs']}, "
+               f"{c['samples']} BvN samples and {trials} manipulation trials per assignment.")
     sections = [
         f"# RQ1 report: {runDir.name}",
         setting,
         f"Directions: correlates {directions(CORRELATES)}; desiderata {directions(desiderata)}.",
         "## 1. Means per method and Q",
-        "Mean ± 95% CI over instances; on an empirical dataset (one run), BvN-sampled metrics show their Monte Carlo "
-        "95% interval over draws.",
+        "Mean ± 95% CI over instances (synthetic seeds); on an empirical dataset (one instance), "
+        "BvN-sampled metrics show their Monte Carlo 95% interval over draws.",
     ]
-    if "dataset" in rows[0]:  # sizes differ across empirical datasets, so show each one separately
-        for name in dict.fromkeys(r["dataset"] for r in rows):
-            sections += [f"### {name}", meansTable([r for r in rows if r["dataset"] == name], metrics)]
-    else:
-        sections.append(meansTable(rows, metrics))
+    for name in datasets:
+        sections += [f"### {name}", meansTable([r for r in rows if datasetOf(r, kind) == name], metrics)]
     sections += [
         "## 2. Spearman correlation, correlate vs desideratum",
         "Within each instance over the PM-paper assignments; mean ± 95% CI over instances. "
@@ -167,10 +180,11 @@ def buildReport(runDir):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "synthetic"
-    report = buildReport(runDir)
-    (runDir / "report.md").write_text(report)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("runDir", type=Path, help="a sweep.py output directory, e.g. results/adversarial")
+    args = parser.parse_args(argv)
+    report = buildReport(args.runDir)
+    (args.runDir / "report.md").write_text(report)
     print(report)
 
 

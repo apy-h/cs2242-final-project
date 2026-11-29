@@ -1,12 +1,14 @@
-# RQ1 report: synthetic
+# RQ1 report: adversarial
 
-10 instances, 100 papers x 60 reviewers, 5 rings of 3, Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 manipulation trials per assignment.
+10 adversarial instances (adversarial), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 single manipulation trials per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), colluderMass (lower = better), ringHitProb (lower = better), ringMajorityProb (lower = better), manipulationGain (lower = better), regionDiversity (higher = better), seniorCoverage (higher = better), reviewerSetCollision (lower = better).
 
 ## 1. Means per method and Q
 
-Mean ± 95% CI over instances; on a real dataset (one run), BvN-sampled metrics show their Monte Carlo 95% interval over draws.
+Mean ± 95% CI over instances (synthetic seeds); on an empirical dataset (one instance), BvN-sampled metrics show their Monte Carlo 95% interval over draws.
+
+### adversarial
 
 | method | Q | reportedQuality | avgMaxProb | supportSize | entropy | l2Norm | trueQuality | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -64,7 +66,7 @@ Within each instance over the PM-paper assignments; mean ± 95% CI over instance
 
 ## 3. Partial Spearman correlation, controlling for Q and reported quality
 
-– = undefined: the controls explain that metric's ranking completely (e.g. trueQuality when it ranks exactly like reported quality, as on real data where they are the same).
+– = undefined: the controls explain that metric's ranking completely (e.g. trueQuality when it ranks exactly like reported quality, as on empirical data where they are the same).
 
 | desideratum \ correlate | avgMaxProb | supportSize | entropy | l2Norm |
 |---|---|---|---|---|
