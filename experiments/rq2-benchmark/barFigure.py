@@ -20,10 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-METHODS = ["Default", "MILP", "HotCRP", "PLRA", "PM-Q", "PM-E", "RAMP"]
-DETERMINISTIC = ("Default", "MILP", "HotCRP")
-DATASETS = [("aamas2015", "AAMAS 2015 (bids)"), ("iclr2018", "ICLR 2018 (text)"), ("preflib1", "PrefLib 1 (bids)"),
-            ("preflib2", "PrefLib 2 (bids)"), ("preflib3", "PrefLib 3 (bids)")]
+import experimentPaths  # noqa: E402,F401
+from methods import METHODS, RANDOMIZED  # noqa: E402
+
+DATASETS = [("aamas2015", "AAMAS 2015 (bids)"), ("iclr2018", "ICLR 2018 (text)"),
+            ("preflib1", "PrefLib 1 (bids)"), ("preflib2", "PrefLib 2 (bids)"),
+            ("preflib3", "PrefLib 3 (bids)")]
 # The desiderata only; PM's structural correlates (AvgMaxProb etc.) are not desiderata. Coverage and conflict
 # mass are left out because every method gets them exactly right.
 # Top row: the share-valued desiderata; bottom row: the rule-violation counts.
@@ -44,7 +46,7 @@ def loadValues(benchmarkPath, intervalsPath, maxprob):
     values = {}
     with open(benchmarkPath) as handle:
         for row in csv.DictReader(handle):
-            if row["instance"] in dict(DATASETS) and row["method"] in DETERMINISTIC:
+            if row["instance"] in dict(DATASETS) and row["method"] not in RANDOMIZED:
                 scale = 100 / int(row["numPapers"])
                 for metric, _ in PANELS:
                     v = float(row[metric]) * (scale if metric in PER_PAPER else 1)

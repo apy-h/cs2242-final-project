@@ -60,6 +60,7 @@ AAAI_BIDS = {0.25: 2, 0.5: 4, 1.0: 6}
 
 @dataclass
 class MethodResult:
+    """One method's output on one instance: the (P x R) marginals x at cap maxprob, and solve time."""
     method: str
     maxprob: float
     x: np.ndarray
@@ -93,8 +94,8 @@ def runHotcrp(instance, seed=0):
     out = autoassign(feasibleSimilarity(instance), count=instance.ellp, conflicts=instance.conflicts(),
                      maxLoad=instance.ellr, seed=seed)
     seconds = time.time() - start
-    return MethodResult("HotCRP", 1.0, out.B.astype(float), seconds,
-                        {"seed": seed, "rounds": out.rounds, "incompletePapers": len(out.incompletePapers)})
+    info = {"seed": seed, "rounds": out.rounds, "incompletePapers": len(out.incompletePapers)}
+    return MethodResult("HotCRP", 1.0, out.B.astype(float), seconds, info)
 
 
 def runPlra(instance, maxprob):
@@ -115,6 +116,10 @@ def runPme(instance, maxprob, alpha=1.0):
     return MethodResult("PM-E", maxprob, x, time.time() - start, {"alpha": alpha})
 
 
+# Each randomized method's runner, called as runner(instance, maxprob).
+RANDOMIZED_RUNNERS = {"PLRA": runPlra, "PM-Q": runPmq, "PM-E": runPme}
+
+
 def _writeCsv(path, header, rows):
     with open(path, "w", newline="") as handle:
         writer = csv.writer(handle)
@@ -123,7 +128,7 @@ def _writeCsv(path, header, rows):
 
 
 def writeRampDataset(instance, directory):
-    """The five CSVs RAMP/common/buildinstance.py InputInstance reads (see RAMP/upstream/datasets/sample)."""
+    """The five CSVs RAMP/common/buildinstance.py InputInstance reads (RAMP/upstream/datasets/sample)."""
     directory = Path(directory)
     authored = instance.authoredBy()
     coauthors = [[] for _ in range(instance.numReviewers)]
@@ -145,7 +150,8 @@ def writeRampDataset(instance, directory):
     bidRows = []
     if instance.bids is not None:
         papers, reviewers = np.nonzero(instance.bids > 0)
-        bidRows = [[f"p{p}", f"r{r}", repr(float(instance.bids[p, r]))] for p, r in zip(papers, reviewers)]
+        bidRows = [[f"p{p}", f"r{r}", repr(float(instance.bids[p, r]))]
+                   for p, r in zip(papers, reviewers)]
     _writeCsv(directory / "bid_scores.csv", ["paper_id", "reviewer_id", "score"], bidRows)
     papers, reviewers = np.nonzero(instance.conflicts())
     _writeCsv(directory / "constraints.csv", ["paper_id", "reviewer_id", "constraint"],
@@ -172,6 +178,9 @@ def runRamp(instance, maxprob, **params):
     return MethodResult("RAMP", maxprob, x, seconds, settings)
 
 
+RANDOMIZED_RUNNERS["RAMP"] = runRamp
+
+
 def writeMilpDataset(instance, directory, **hyperParams):
     """MILP/README.md input files + config, with every reviewer a PC member."""
     directory = Path(directory)
@@ -179,14 +188,16 @@ def writeMilpDataset(instance, directory, **hyperParams):
     papers, reviewers = np.nonzero(similarity > 0)
     scores = similarity[papers, reviewers]
     _writeCsv(directory / "scores.csv", ["paper", "reviewer", "ntpms", "nacl", "nk"],
-              [[p, r, repr(float(v)), repr(float(v)), repr(float(v))] for p, r, v in zip(papers, reviewers, scores)])
+              [[p, r, repr(float(v)), repr(float(v)), repr(float(v))]
+               for p, r, v in zip(papers, reviewers, scores)])
     bidRows = []
     if instance.bids is not None:
         papers, reviewers = np.nonzero(instance.bids > 0)
         bidRows = [[p, r, AAAI_BIDS[float(instance.bids[p, r])]] for p, r in zip(papers, reviewers)]
     _writeCsv(directory / "bids.csv", ["paper", "reviewer", "bid"], bidRows)
     authored = instance.authoredBy()
-    _writeCsv(directory / "reviewers.csv", ["reviewer", "role", "seniority", "conflict_papers", "authored", "region"],
+    _writeCsv(directory / "reviewers.csv",
+              ["reviewer", "role", "seniority", "conflict_papers", "authored", "region"],
               [[r, "PC", int(instance.seniority[r]), json.dumps(authored[r]), json.dumps(authored[r]),
                 f"Region{int(instance.region[r])}"] for r in range(instance.numReviewers)])
     _writeCsv(directory / "distances.csv", ["reviewer_1", "reviewer_2", "distance"],
@@ -195,7 +206,8 @@ def writeMilpDataset(instance, directory, **hyperParams):
         "RAW_SCORES_FILE": "scores.csv", "CACHED_SCORES_FILE": "cached_scores.csv", "BIDS_FILE": "bids.csv",
         "REVIEWERS_FILE": "reviewers.csv", "COAUTHOR_DISTANCE_FILE": "distances.csv",
         "NAN_AS_ZERO_SCORE": False, "POSITIVE_BID_THR": 4, "DEFAULT_BID_WHEN_NO_BIDS": 1,
-        "HYPER_PARAMS": {**MILP_DEFAULTS, "max_reviews_per_paper_PC": instance.ellp, "max_reviews_per_paper_SPC": 0,
+        "HYPER_PARAMS": {**MILP_DEFAULTS,
+                         "max_reviews_per_paper_PC": instance.ellp, "max_reviews_per_paper_SPC": 0,
                          "max_reviews_per_paper_AC": 0, "max_papers_per_reviewer_PC": instance.ellr,
                          "max_papers_per_reviewer_SPC": 0, "max_papers_per_reviewer_AC": 0, **hyperParams},
     }
@@ -205,7 +217,8 @@ def writeMilpDataset(instance, directory, **hyperParams):
 def runMilp(instance, workDir=None, maxIter=10, **hyperParams):
     """Run MILP's row generation (up to maxIter rounds) and return the final 0/1 matching."""
     if not MILP_PYTHON.is_file():
-        raise RuntimeError(f"{MILP_PYTHON} missing; see experiments/rq2-benchmark/README.md (MILP environment)")
+        raise RuntimeError(f"{MILP_PYTHON} missing; see experiments/rq2-benchmark/README.md "
+                           "(MILP environment)")
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(workDir or tmp)
         (directory / "results").mkdir(parents=True, exist_ok=True)
@@ -224,5 +237,6 @@ def runMilp(instance, workDir=None, maxIter=10, **hyperParams):
         with open(matchings[-1]) as handle:
             for row in csv.DictReader(handle):
                 x[int(row["paper"]), int(row["reviewer"])] = 1.0
-        status = json.loads(matchings[-1].with_name(matchings[-1].name.replace("_matching.csv", "_status.json")).read_text())
+        statusFile = matchings[-1].with_name(matchings[-1].name.replace("_matching.csv", "_status.json"))
+        status = json.loads(statusFile.read_text())
     return MethodResult("MILP", 1.0, x, seconds, {"iterations": len(matchings), "status": status["status"]})

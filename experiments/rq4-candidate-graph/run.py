@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadPmDataset
+from benchInstance import attachMetadata, loadRealInstance
 from benchMetrics import coauthorPairArray
 from bvnSampler import BvnSampler
 from candidateGraph import runPipeline
@@ -77,7 +77,7 @@ def instances(args):
             yield generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers, seed=seed,
                                         numRegions=args.regions)
     for name in args.datasets:
-        yield attachMetadata(loadPmDataset(name), seed=args.seed, numRegions=args.regions)
+        yield attachMetadata(loadRealInstance(name), seed=args.seed, numRegions=args.regions)
 
 
 def statusQuo(instance, objective, q0, beta):

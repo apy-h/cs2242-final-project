@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from benchInstance import attachMetadata, loadPmDataset
+from benchInstance import attachMetadata, loadRealInstance
 from benchMetrics import SENIOR
 from candidateGraph import listAccepted, pivotalSample, runPipeline, twoCyclePairs
 from rules import ruleViolations
@@ -17,10 +17,10 @@ def instance():
 
 def testAutoCKeepsTheDocumentsCUnlessPapersLackReviewers(instance):
     assert autoC(instance, 4, 0.5) == 4
-    preflib1 = attachMetadata(loadPmDataset("preflib1"), seed=0, numRegions=8)
+    preflib1 = attachMetadata(loadRealInstance("preflib1"), seed=0, numRegions=8)
     assert autoC(preflib1, 4, 0.5) == 4
     # PrefLib 2: 24 reviewers, so with author conflicts some paper has < 24 = ellp * c / Q0 eligible.
-    preflib2 = attachMetadata(loadPmDataset("preflib2"), seed=0, numRegions=8)
+    preflib2 = attachMetadata(loadRealInstance("preflib2"), seed=0, numRegions=8)
     c = autoC(preflib2, 4, 0.5)
     assert c < 4
     eligible = (~preflib2.conflicts()).sum(axis=1)

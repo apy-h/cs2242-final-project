@@ -20,6 +20,10 @@ from pmDatasets import iclrConflicts, isBids, readSimilarity
 
 @dataclass
 class BenchInstance:
+    """
+    One assignment instance as every RQ2 method sees it: similarity, loads, and the reviewer metadata
+    (regions, seniority, authorship, coauthors) the rule-aware methods and the metrics use.
+    """
     name: str
     similarityModel: str            # "bids", "text" or "mixed"
     similarity: np.ndarray          # (P x R) what the algorithms see
@@ -31,7 +35,7 @@ class BenchInstance:
     seniority: np.ndarray = None    # (R,) int in 0..3 (MILP's scale); "senior" means >= 2
     authors: list = field(default_factory=list)       # authors[p] = reviewers who wrote paper p
     coauthorPairs: list = field(default_factory=list)  # (r1, r2) with r1 < r2
-    realAuthorship: bool = False    # authors come from the data (ICLR's conflicts); attachMetadata keeps them
+    realAuthorship: bool = False    # authors come from the data (ICLR's conflicts), kept by attachMetadata
 
     @property
     def numPapers(self):
@@ -61,12 +65,12 @@ class BenchInstance:
         return out
 
 
-def loadPmDataset(name):
+def loadRealInstance(name):
     """A real dataset as a BenchInstance (bids where the data is bids; ICLR's real authorship)."""
     similarity, ellp, ellr = readSimilarity(name)
     bids = isBids(similarity)
-    instance = BenchInstance(name=name, similarityModel="bids" if bids else "text", similarity=similarity,
-                             trueSimilarity=similarity.copy(), ellp=ellp, ellr=ellr,
+    instance = BenchInstance(name=name, similarityModel="bids" if bids else "text",
+                             similarity=similarity, trueSimilarity=similarity.copy(), ellp=ellp, ellr=ellr,
                              bids=similarity.copy() if bids else None)
     if name.lower() == "iclr2018":
         instance.authors = [np.flatnonzero(row).tolist() for row in iclrConflicts(similarity)]

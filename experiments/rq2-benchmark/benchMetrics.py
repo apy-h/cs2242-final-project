@@ -2,25 +2,27 @@
 The metrics every RQ2 method is scored on, computed from its marginals x and integral draws from x.
 
 Exact (from x):
-- trueQuality: sum(trueSimilarity * x) / the same for Default run on trueSimilarity (the best possible).
+- trueQuality: sum(trueSimilarity * x) / optimalTrueQuality (Default run on the true similarity).
 - reportedQuality: sum(similarity * x) / the same for Default on the observed similarity (the
   "relative quality" RAMP and PM report).
 - coverage: assigned reviews / (P * ellp). MILP may leave papers short (relax_paper_capacity).
 - conflictMass: expected number of authors reviewing their own paper.
-- PM's structural correlates (PM/python/metrics.py via pmBridge): avgMaxProb, supportSize, entropy, l2Norm.
+- PM's structural correlates (PM/python/metrics.py via pmBridge): avgMaxProb, supportSize, entropy,
+  l2Norm.
 
 Per draw, averaged over draws (the RAMP paper's desiderata, cf. RAMP/common/analyzer.py):
 - regionDiversity: distinct reviewer regions per paper / min(ellp, #regions).
 - seniorCoverage: share of papers with at least one senior reviewer (seniority >= 2).
 - coauthorCoReviews: number of (paper, coauthor pair) where both coauthors review the paper.
-- twoCycles: number of reviewer pairs (a, b) where a reviews a paper b wrote and b reviews a paper a wrote.
+- twoCycles: number of reviewer pairs (a, b) where a reviews a paper b wrote and b reviews a paper a
+  wrote.
 """
 
 import numpy as np
 from scipy import sparse
 
 import experimentPaths  # noqa: F401
-from pmBridge import pmCorrelates
+from pmBridge import pmCorrelates, runPm
 
 SENIOR = 2  # seniority >= SENIOR counts as senior (MILP's 0..3 scale)
 # +1: higher is better, -1: lower is better.
@@ -29,6 +31,14 @@ METRICS = {
     "avgMaxProb": -1, "supportSize": +1, "entropy": +1, "l2Norm": -1,
     "regionDiversity": +1, "seniorCoverage": +1, "coauthorCoReviews": -1, "twoCycles": -1,
 }
+
+
+def optimalTrueQuality(instance):
+    """Best achievable true quality: Default (PLRA at Q = 1) on the true similarity, conflicts excluded."""
+    noConflicts = instance.trueSimilarity.copy()
+    noConflicts[instance.conflicts()] = 0.0
+    best = runPm("PLRA", noConflicts, instance.ellp, instance.ellr, 1.0)
+    return float((instance.trueSimilarity * best).sum())
 
 
 def coauthorPairArray(instance):
@@ -47,8 +57,9 @@ def twoCycles(assignment, authorship):
     authorship: (P x R) int, dense or sparse, authorship[p, r] = 1 if r wrote p (instance.conflicts()).
     Sparse, since a dense R x R product takes seconds per draw on ICLR.
     """
+    reviews = sparse.csr_matrix(assignment.T.astype(np.int32))
     # [a, b]: a reviews a paper b wrote
-    reviewsAuthorOf = (sparse.csr_matrix(assignment.T.astype(np.int32)) @ sparse.csr_matrix(authorship)).astype(bool)
+    reviewsAuthorOf = (reviews @ sparse.csr_matrix(authorship)).astype(bool)
     return int(sparse.triu(reviewsAuthorOf.multiply(reviewsAuthorOf.T), k=1).sum())
 
 

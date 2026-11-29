@@ -35,7 +35,8 @@ def _readCplexSolution(path):
 
 def _writeCplexSolution(model, path):
     root = et.Element("CPLEXSolution", version="1.2")
-    et.SubElement(root, "header", objectiveValue=repr(model.ObjVal), solutionStatusString=_statusString(model))
+    et.SubElement(root, "header", objectiveValue=repr(model.ObjVal),
+                  solutionStatusString=_statusString(model))
     variables = et.SubElement(root, "variables")
     for index, var in enumerate(model.getVars()):
         et.SubElement(variables, "variable", name=var.VarName, index=str(index), value=repr(var.X))

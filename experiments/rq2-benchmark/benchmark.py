@@ -3,15 +3,16 @@ RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the real 
 PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
 (text, bids, mixed), with synthetic metadata attached, and score them all with benchMetrics.
 
-Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BVN draws: PLRA and PM
+Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BvN draws: PLRA and PM
 with plain dependent rounding (PM/python has no sampler), RAMP with its own sampler mode
 (bvn.cpp --optimize-sampling, as in RAMP/ramp/config.yaml). Default, MILP and HotCRP are deterministic.
 
 Writes one row per (instance, method, Q) to <out>/benchmark.csv; report.py summarizes it.
 
-Run from the repo root (needs Gurobi, `make -C RAMP/common`, and .venv-milp for MILP):
+Run from the repo root (needs Gurobi, `make -C RAMP/common`, and .venv-milp for MILP). The defaults
+reproduce the published run in results/all7:
     .venv/bin/python experiments/rq2-benchmark/benchmark.py --quick
-    .venv/bin/python experiments/rq2-benchmark/benchmark.py --out experiments/rq2-benchmark/results/main
+    .venv/bin/python experiments/rq2-benchmark/benchmark.py
 """
 
 import argparse
@@ -20,14 +21,14 @@ import time
 from pathlib import Path
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadPmDataset
-from benchMetrics import METRICS, DrawMetrics, exactMetrics
+from benchInstance import attachMetadata, loadRealInstance
+from benchMetrics import METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
-from pmBridge import runPm
 from reporting import writeConfig
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 
+DATASETS = ("aamas2015", "iclr2018", "preflib1", "preflib2", "preflib3")  # the published run (results/all7)
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)
 
@@ -36,10 +37,11 @@ def instances(args):
     """Synthetic instances first (small and fast), then the real datasets."""
     for model in args.syntheticModels:
         for seed in range(args.seed, args.seed + args.seeds):
-            yield "synthetic", generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers,
-                                                     seed=seed), args.samples
+            instance = generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers,
+                                             seed=seed)
+            yield "synthetic", instance, args.samples
     for name in args.datasets:
-        yield "real", attachMetadata(loadPmDataset(name), seed=args.seed), args.realSamples
+        yield "real", attachMetadata(loadRealInstance(name), seed=args.seed), args.realSamples
 
 
 def scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQuality, optimizeSampling=False):
@@ -58,10 +60,7 @@ def scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQual
 
 
 def runInstance(args, source, instance, numDraws, writer):
-    noConflicts = instance.trueSimilarity.copy()
-    noConflicts[instance.conflicts()] = 0.0
-    optimalTrueQuality = float((instance.trueSimilarity
-                                * runPm("PLRA", noConflicts, instance.ellp, instance.ellr, 1.0)).sum())
+    bestTrueQuality = optimalTrueQuality(instance)
     default = runDefault(instance)
     defaultReportedQuality = float((instance.similarity * default.x).sum())
     base = {"instance": instance.name, "source": source, "similarityModel": instance.similarityModel,
@@ -69,7 +68,7 @@ def runInstance(args, source, instance, numDraws, writer):
             "numPapers": instance.numPapers, "numReviewers": instance.numReviewers}
 
     def emit(result, optimizeSampling=False):
-        row = scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQuality, optimizeSampling)
+        row = scoreRun(instance, result, numDraws, defaultReportedQuality, bestTrueQuality, optimizeSampling)
         writer.writerow({**base, **row})
         print(f"  {instance.name}: {result.method} Q={result.maxprob} ({result.seconds:.1f}s) "
               f"trueQuality={row['trueQuality']:.3f}", flush=True)
@@ -93,10 +92,10 @@ def runInstance(args, source, instance, numDraws, writer):
 
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "main")
-    parser.add_argument("--datasets", nargs="*", default=["aamas2015", "iclr2018"])
-    parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*", default=list(SIMILARITY_MODELS),
-                        choices=SIMILARITY_MODELS)
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "all7")
+    parser.add_argument("--datasets", nargs="*", default=list(DATASETS))
+    parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
+                        default=list(SIMILARITY_MODELS), choices=SIMILARITY_MODELS)
     parser.add_argument("--seeds", type=int, default=3, help="synthetic instances per similarity model")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=200)
@@ -106,9 +105,9 @@ def parseArgs(argv=None):
     parser.add_argument("--beta", type=float, default=0.5, help="PM-Q beta (PM paper default)")
     parser.add_argument("--alpha", type=float, default=1.0,
                         help="PM-E alpha (gives about PM-Q beta = 0.5's quality on the real data, see RQ1)")
-    parser.add_argument("--samples", type=int, default=100, help="BVN draws per randomized synthetic run")
+    parser.add_argument("--samples", type=int, default=100, help="BvN draws per randomized synthetic run")
     parser.add_argument("--real-samples", dest="realSamples", type=int, default=30,
-                        help="BVN draws per randomized run on the (larger) real datasets")
+                        help="BvN draws per randomized run on the (larger) real datasets")
     parser.add_argument("--milp-max-iter", dest="milpMaxIter", type=int, default=10,
                         help="MILP row-generation rounds")
     parser.add_argument("--quick", action="store_true", help="tiny smoke run: synthetic only, small")
@@ -130,8 +129,8 @@ def main(argv=None):
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()
         for source, instance, numDraws in instances(args):
-            print(f"{instance.name} ({instance.numPapers} x {instance.numReviewers}, {instance.similarityModel})",
-                  flush=True)
+            print(f"{instance.name} ({instance.numPapers} x {instance.numReviewers}, "
+                  f"{instance.similarityModel})", flush=True)
             runInstance(args, source, instance, numDraws, writer)
             handle.flush()
     print(f"wrote {args.out / 'benchmark.csv'} in {time.time() - start:.0f}s")

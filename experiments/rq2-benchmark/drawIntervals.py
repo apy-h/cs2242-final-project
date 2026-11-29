@@ -14,7 +14,6 @@ Usage (repo root; needs Gurobi and `make -C RAMP/common`):
 
 import argparse
 import csv
-import json
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -22,14 +21,13 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadPmDataset
-from benchMetrics import DrawMetrics
+from benchInstance import attachMetadata, loadRealInstance
+from benchMetrics import DrawMetrics, optimalTrueQuality
+from benchmark import DATASETS
 from bvnSampler import BvnSampler
-from methods import runPlra, runPme, runPmq, runRamp
-from pmBridge import runPm
+from methods import RANDOMIZED_RUNNERS
+from reporting import writeConfig
 
-DATASETS = ["aamas2015", "iclr2018", "preflib1", "preflib2", "preflib3"]
-METHODS = {"PLRA": runPlra, "PM-Q": runPmq, "PM-E": runPme, "RAMP": runRamp}
 DRAW_METRICS = ["trueQuality", "coauthorCoReviews", "twoCycles", "regionDiversity", "seniorCoverage"]
 Z95 = 1.96
 
@@ -38,19 +36,16 @@ def drawRun(job):
     """Per-draw values {metric: array} for one (dataset, method)."""
     dataset, method, maxprob, numDraws, seed = job
     start = time.time()
-    instance = attachMetadata(loadPmDataset(dataset), seed=seed)
-    noConflicts = instance.trueSimilarity.copy()
-    noConflicts[instance.conflicts()] = 0.0
-    optimalTrueQuality = float((instance.trueSimilarity
-                                * runPm("PLRA", noConflicts, instance.ellp, instance.ellr, 1.0)).sum())
-    result = METHODS[method](instance, maxprob)
+    instance = attachMetadata(loadRealInstance(dataset), seed=seed)
+    bestTrueQuality = optimalTrueQuality(instance)
+    result = RANDOMIZED_RUNNERS[method](instance, maxprob)
     sampler = BvnSampler(result.x, instance.ellr, maxprob, region=instance.region,
                          coauthorPairs=instance.coauthorPairs, optimizeSampling=(method == "RAMP"))
     metrics = DrawMetrics(instance)
     values = {m: np.empty(numDraws) for m in DRAW_METRICS}
     for d in range(numDraws):
         assignment = sampler.sample()
-        values["trueQuality"][d] = (instance.trueSimilarity * assignment).sum() / optimalTrueQuality
+        values["trueQuality"][d] = (instance.trueSimilarity * assignment).sum() / bestTrueQuality
         for m, v in metrics.values(assignment).items():
             values[m][d] = v
     print(f"  {dataset} {method}: {numDraws} draws in {time.time() - start:.0f}s", flush=True)
@@ -60,16 +55,16 @@ def drawRun(job):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/draws"))
-    parser.add_argument("--datasets", nargs="+", default=DATASETS)
-    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument("--datasets", nargs="+", default=list(DATASETS))
+    parser.add_argument("--methods", nargs="+", default=list(RANDOMIZED_RUNNERS),
+                        choices=list(RANDOMIZED_RUNNERS))
     parser.add_argument("--maxprob", type=float, default=0.9)
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=0, help="metadata seed (benchmark.py's --seed)")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "config.json").write_text(json.dumps({k: (str(v) if isinstance(v, Path) else v)
-                                                      for k, v in vars(args).items()}, indent=2) + "\n")
+    writeConfig(args)
     jobs = [(d, m, args.maxprob, args.draws, args.seed) for d in args.datasets for m in args.methods]
     arrays = {}
     with open(args.out / "intervals.csv", "w", newline="") as handle:

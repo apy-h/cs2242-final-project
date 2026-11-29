@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import loadPmDataset
+from benchInstance import loadRealInstance
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
 from reporting import writeConfig
@@ -34,7 +34,7 @@ def datasets(names, seed):
             inst = generateInstance(seed=seed)
             yield name, inst.reportedSimilarity, inst.ellp, inst.ellr
         else:
-            inst = loadPmDataset(name)
+            inst = loadRealInstance(name)
             yield name, inst.similarity, inst.ellp, inst.ellr
 
 

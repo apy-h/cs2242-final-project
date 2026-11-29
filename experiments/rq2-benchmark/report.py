@@ -45,7 +45,8 @@ def groupTable(rows):
     for row in rows:
         byMethod[methodKey(row)].append(row)
     columns = list(METRICS) + ["seconds"]
-    body = [[methodLabel(k), str(len(byMethod[k]))] + [fmt(np.mean([r[c] for r in byMethod[k]])) for c in columns]
+    body = [[methodLabel(k), str(len(byMethod[k]))] + [fmt(np.mean([r[c] for r in byMethod[k]]))
+                                                         for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
 
@@ -56,7 +57,8 @@ def qualityShiftTable(rows):
     for row in rows:
         cells[methodKey(row), groupKey(row)].append(1 - row["trueQuality"])
     keys = sorted({methodKey(r) for r in rows}, key=methodOrder)
-    body = [[methodLabel(k)] + [fmt(np.mean(cells[k, g])) if cells[k, g] else "–" for g in groups] for k in keys]
+    body = [[methodLabel(k)] + [fmt(np.mean(cells[k, g])) if cells[k, g] else "–" for g in groups]
+            for k in keys]
     return table(["method"] + groups, body)
 
 
