@@ -21,11 +21,11 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadRealInstance
+from benchInstance import realInstance
 from benchMetrics import DrawMetrics, optimalTrueQuality
-from benchmark import DATASETS
 from bvnSampler import BvnSampler
 from methods import RANDOMIZED_RUNNERS
+from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
 
 DRAW_METRICS = ["trueQuality", "coauthorCoReviews", "twoCycles", "regionDiversity", "seniorCoverage"]
@@ -36,7 +36,7 @@ def drawRun(job):
     """Per-draw values {metric: array} for one (dataset, method)."""
     dataset, method, maxprob, numDraws, seed = job
     start = time.time()
-    instance = attachMetadata(loadRealInstance(dataset), seed=seed)
+    instance = realInstance(dataset, seed=seed)
     bestTrueQuality = optimalTrueQuality(instance)
     result = RANDOMIZED_RUNNERS[method](instance, maxprob)
     sampler = BvnSampler(result.x, instance.ellr, maxprob, region=instance.region,
@@ -55,7 +55,7 @@ def drawRun(job):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path("experiments/rq2-benchmark/results/draws"))
-    parser.add_argument("--datasets", nargs="+", default=list(DATASETS))
+    parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--methods", nargs="+", default=list(RANDOMIZED_RUNNERS),
                         choices=list(RANDOMIZED_RUNNERS))
     parser.add_argument("--maxprob", type=float, default=0.9)

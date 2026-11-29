@@ -1,6 +1,6 @@
 """
-RQ2 figure: one bar chart per desideratum, comparing the seven methods on the five real datasets (AAMAS 2015
-and PrefLib 1-3 are bids, ICLR 2018 is text). The randomized methods (PLRA, PM-Q, PM-E, RAMP) are shown at
+RQ2 figure: one bar chart per desideratum, comparing the seven methods on the six real datasets
+(AAMAS 2015/2016 and PrefLib 1-3 are bids, ICLR 2018 is text). The randomized methods (PLRA, PM-Q, PM-E, RAMP) are shown at
 one cap Q, as the mean over drawIntervals.py's draws with a 95% confidence interval of that mean; the
 deterministic ones (Default, MILP, HotCRP) have no cap and come from benchmark.csv. Rule violations are
 per 100 papers, so datasets of different sizes share an axis.
@@ -23,9 +23,9 @@ import numpy as np  # noqa: E402
 import experimentPaths  # noqa: E402,F401
 from methods import METHODS, RANDOMIZED  # noqa: E402
 
-DATASETS = [("aamas2015", "AAMAS 2015 (bids)"), ("iclr2018", "ICLR 2018 (text)"),
-            ("preflib1", "PrefLib 1 (bids)"), ("preflib2", "PrefLib 2 (bids)"),
-            ("preflib3", "PrefLib 3 (bids)")]
+DATASETS = [("preflib1", "PrefLib 1 (bids)"), ("preflib2", "PrefLib 2 (bids)"),
+            ("preflib3", "PrefLib 3 (bids)"), ("aamas2016", "AAMAS 2016 (bids)"), ("aamas2015", "AAMAS 2015 (bids)"),
+            ("iclr2018", "ICLR 2018 (text)")]
 # The desiderata only; PM's structural correlates (AvgMaxProb etc.) are not desiderata. Coverage and conflict
 # mass are left out because every method gets them exactly right.
 # Top row: the share-valued desiderata; bottom row: the rule-violation counts.

@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import loadRealInstance
+from benchInstance import realInstance
 from explicitCorrelates import METHODS, correlateValue, solveExplicit
 from pmBridge import runPm
 from reporting import writeConfig
@@ -29,13 +29,15 @@ FIELDS = ["dataset", "numPapers", "numReviewers", "correlate", "lambdaScale", "l
 
 
 def datasets(names, seed):
+    """(name, similarity with conflicts zeroed, conflicts, ellp, ellr); every solve forbids conflicts."""
     for name in names:
         if name == "synthetic":
             inst = generateInstance(seed=seed)
-            yield name, inst.reportedSimilarity, inst.ellp, inst.ellr
+            similarity, conflicts = inst.reportedSimilarity, inst.conflicts()
         else:
-            inst = loadRealInstance(name)
-            yield name, inst.similarity, inst.ellp, inst.ellr
+            inst = realInstance(name)
+            similarity, conflicts = inst.similarity, inst.conflicts()
+        yield name, np.where(conflicts, 0.0, similarity), conflicts, inst.ellp, inst.ellr
 
 
 def parseArgs(argv=None):
@@ -59,7 +61,7 @@ def main(argv=None):
     with open(args.out / "approximation.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         writer.writeheader()
-        for name, similarity, ellp, ellr in datasets(args.datasets, args.seed):
+        for name, similarity, conflicts, ellp, ellr in datasets(args.datasets, args.seed):
             default = runPm("PLRA", similarity, ellp, ellr, 1.0)
             scale = float((similarity * default).sum() / default.sum())
             for correlate, methods in METHODS.items():
@@ -70,7 +72,7 @@ def main(argv=None):
                         if f"{name}:{correlate}:{method}" in args.skip:
                             continue
                         x, info = solveExplicit(correlate, similarity, ellp, ellr, args.maxprob, lam, method,
-                                                timeLimit=args.timeLimit)
+                                                conflicts, timeLimit=args.timeLimit)
                         results[method] = (x, info)
                         print(f"{name} {correlate} lam={lambdaScale:g} {method}: {info['seconds']:.1f}s "
                               f"objective={info['objective']:.4f}", flush=True)

@@ -8,7 +8,8 @@ similarities are quantized to k levels before running PM, and everything is scor
 - quantize(): k bins, either equal-mass ("quantile") or equal-width ("uniform") over the score
   range; each entry is replaced by its bin's mean, so the average similarity is preserved.
 - Datasets:
-  - iclr2018: PM/datasets/iclr2018.in (continuous text scores); quality on those scores.
+  - iclr2018: the canonical real instance (continuous text scores, real conflicts); quality on those
+    scores.
   - synthetic-text: experiments/rq2-benchmark text model (continuous); quality on the latent similarity.
   - adversarial: experiments/rq1-correlates instances with collusion rings; quality plus RQ1's robustness
     desiderata (BVN draws; manipulation trials re-quantize the manipulated input).
@@ -31,7 +32,7 @@ import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
-from pmDatasets import readSimilarity
+from benchInstance import realInstance
 from reporting import fmt, table, writeConfig
 from similarityModels import generateBenchInstance
 from syntheticInstance import generateInstance, manipulationTrials
@@ -39,8 +40,8 @@ from syntheticInstance import generateInstance, manipulationTrials
 HERE = Path(__file__).resolve().parent
 SCHEMES = ("quantile", "uniform")
 ROBUSTNESS = [k for k in DESIDERATA if k != "trueQuality"]
-FIELDS = (["dataset", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta", "trueQuality",
-           "observedQuality", "seconds"] + list(CORRELATES) + ROBUSTNESS)
+FIELDS = (["dataset", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta",
+           "trueQuality", "observedQuality", "conflictMass", "seconds"] + list(CORRELATES) + ROBUSTNESS)
 
 
 def quantize(similarity, levels, scheme="quantile"):
@@ -61,21 +62,33 @@ def quantize(similarity, levels, scheme="quantile"):
 
 
 def datasets(args):
-    """(name, seed, observed, true, ellp, ellr, rq1Instance or None)."""
+    """
+    (name, seed, observed, true, conflicts, ellp, ellr, rq1Instance or None). Conflicted pairs (authors'
+    own papers) are zeroed in observed and true; quantizing gives them a bin mean again, so every solve
+    re-zeroes them (solveQuantized).
+    """
     for name in args.datasets:
         if name == "iclr2018":
-            similarity, ellp, ellr = readSimilarity("iclr2018")
-            yield name, 0, similarity, similarity, ellp, ellr, None
+            inst = realInstance("iclr2018")
+            observed, true, rq1Instance = inst.similarity, inst.similarity, None
+            items = [(0, inst, observed, true, rq1Instance)]
         elif name == "synthetic-text":
+            items = []
             for seed in range(args.seeds):
-                inst = generateBenchInstance("text", numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
-                yield name, seed, inst.similarity, inst.trueSimilarity, inst.ellp, inst.ellr, None
+                inst = generateBenchInstance("text", numPapers=args.papers, numReviewers=args.reviewers,
+                                             seed=seed)
+                items.append((seed, inst, inst.similarity, inst.trueSimilarity, None))
         elif name == "adversarial":
+            items = []
             for seed in range(args.seeds):
                 inst = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, seed=seed)
-                yield name, seed, inst.reportedSimilarity, inst.trueSimilarity, inst.ellp, inst.ellr, inst
+                items.append((seed, inst, inst.reportedSimilarity, inst.trueSimilarity, inst))
         else:
             raise ValueError(f"unknown dataset {name!r}")
+        for seed, inst, observed, true, rq1Instance in items:
+            conflicts = inst.conflicts()
+            yield (name, seed, np.where(conflicts, 0.0, observed), np.where(conflicts, 0.0, true), conflicts,
+                   inst.ellp, inst.ellr, rq1Instance)
 
 
 def methods(args):
@@ -88,7 +101,13 @@ def solve(method, maxprob, beta, similarity, ellp, ellr):
     return runPm("PLRA" if method == "Default" else "PMQ", similarity, ellp, ellr, maxprob, beta)
 
 
-def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, scheme, levels, args):
+def solveQuantized(method, maxprob, beta, similarity, levels, scheme, conflicts, ellp, ellr):
+    """Quantize, put conflicted pairs back to 0, solve."""
+    quantized = np.where(conflicts, 0.0, quantize(similarity, levels, scheme))
+    return solve(method, maxprob, beta, quantized, ellp, ellr), quantized
+
+
+def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, args):
     """RQ1 desiderata (minus trueQuality) for one assignment on an adversarial instance."""
     out = exactDesiderata(rq1Instance, x, optimalTrue)
     if maxprob < 1.0 or not np.allclose(x, np.round(x)):
@@ -101,32 +120,36 @@ def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, scheme, levels, ar
     for paper, reviewer in trials:
         manipulated = rq1Instance.reportedSimilarity.copy()
         manipulated[paper, reviewer] = 1.0
-        gains.append(solveOn(quantize(manipulated, levels, scheme))[paper, reviewer] - x[paper, reviewer])
+        gains.append(solveOn(manipulated)[paper, reviewer] - x[paper, reviewer])
     out["manipulationGain"] = float(np.mean(gains))
     return {k: out[k] for k in ROBUSTNESS}
 
 
 def runDataset(args, item, writer):
-    name, seed, observed, true, ellp, ellr, rq1Instance = item
+    name, seed, observed, true, conflicts, ellp, ellr, rq1Instance = item
     optimalTrue = float((true * runPm("PLRA", true, ellp, ellr, 1.0)).sum())
     defaultObserved = float((observed * runPm("PLRA", observed, ellp, ellr, 1.0)).sum())
     for scheme in args.schemes:
         for levels in list(args.levels) + [None]:
             if levels is None and scheme != args.schemes[0]:
                 continue  # the continuous baseline is the same for every scheme
-            quantized = quantize(observed, levels, scheme)
             for method, maxprob, beta in methods(args):
                 start = time.time()
-                x = solve(method, maxprob, beta, quantized, ellp, ellr)
+                x, quantized = solveQuantized(method, maxprob, beta, observed, levels, scheme, conflicts,
+                                              ellp, ellr)
                 row = {"dataset": name, "seed": seed, "scheme": scheme if levels else "continuous",
                        "levels": levels or "", "distinctLevels": len(np.unique(quantized)), "method": method,
                        "maxprob": maxprob, "beta": beta or "", "seconds": time.time() - start,
                        "trueQuality": float((true * x).sum()) / optimalTrue,
                        "observedQuality": float((observed * x).sum()) / defaultObserved,
+                       "conflictMass": float(x[conflicts].sum()),
                        **{k: v for k, v in pmCorrelates(x, ellp, ellr).items() if k in CORRELATES}}
                 if rq1Instance is not None:
-                    solveOn = lambda s: solve(method, maxprob, beta, s, ellp, ellr)  # noqa: E731
-                    row.update(robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, scheme, levels, args))
+                    def solveOn(s, method=method, maxprob=maxprob, beta=beta):
+                        return solveQuantized(method, maxprob, beta, s, levels, scheme, conflicts,
+                                              ellp, ellr)[0]
+
+                    row.update(robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, args))
                 writer.writerow({k: row.get(k, "") for k in FIELDS})
             print(f"{name} seed {seed} {scheme if levels else 'continuous'} k={levels or 'cont'} done", flush=True)
 

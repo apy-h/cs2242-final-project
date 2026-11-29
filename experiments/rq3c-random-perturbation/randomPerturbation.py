@@ -27,7 +27,7 @@ gain = expected number of attackers on the target after re-solving minus before.
 Each random arm is compared with the fixed-beta and PLRA frontiers interpolated at its own quality.
 
 Data: RQ1's synthetic adversarial instances (experiments/rq1-correlates/syntheticInstance.py) and every real dataset
-of experiments/rq1-correlates/realSweep.py (PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018 with PLRA's conflicts).
+(PrefLib 1-3, AAMAS 2016, AAMAS 2015, ICLR 2018), built by shared/benchInstance.realInstance as everywhere.
 
 Usage (repo root): .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py [--quick] [--out DIR]
 """
@@ -46,7 +46,8 @@ from bvnSampler import BvnSampler
 from desiderata import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
-from pmDatasets import REAL_DATASETS, loadRealDataset
+from benchInstance import realInstance
+from pmDatasets import REAL_DATASETS
 from realSweep import drawTrials
 from reporting import fmt, table, writeConfig
 from syntheticInstance import generateInstance, manipulationTrials
@@ -84,10 +85,9 @@ def datasets(args):
         yield Dataset("synthetic", seed, inst.reportedSimilarity, conflicts, inst.ellp, inst.ellr, single + group,
                       inst.ringPapers())
     for name in args.datasets:
-        similarity, conflicts, ellp, ellr = loadRealDataset(name)
-        if conflicts is None:
-            conflicts = np.zeros(similarity.shape, dtype=bool)
-        similarity = np.where(conflicts, 0.0, similarity)
+        inst = realInstance(name)
+        conflicts, ellp, ellr = inst.conflicts(), inst.ellp, inst.ellr
+        similarity = np.where(conflicts, 0.0, inst.similarity)
         heavy = name in args.heavyDatasets
         single, group = drawTrials(similarity, conflicts, args.heavySingle if heavy else args.singleAttacks,
                                    args.heavyGroup if heavy else args.groupAttacks, 3,

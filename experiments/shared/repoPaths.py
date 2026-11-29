@@ -2,8 +2,8 @@
 Repo locations, and the sys.path setup every experiment shares. Each experiment folder's experimentPaths.py
 puts this folder on sys.path and imports this module, so import that shim first.
 
-On sys.path afterwards: experiments/shared, experiments/rq1-correlates and experiments/rq2-benchmark (reused by later
-experiments), RAMP/ (packages `common`, `ramp`) and HOTCRP/ (package `hotcrp`). PM/python is added by
+On sys.path afterwards: experiments/shared, experiments/rq1-correlates and
+experiments/rq2-benchmark (reused by later experiments), RAMP/ (packages `common`, `ramp`) and HOTCRP/ (package `hotcrp`). PM/python is added by
 pmBridge alone: its modules have generic names (algorithms, metrics, classes, utils) that would shadow
 ours, so no experiment module may use those names.
 """

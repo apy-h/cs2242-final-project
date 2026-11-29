@@ -22,7 +22,6 @@ import argparse
 import csv
 import time
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 
@@ -31,7 +30,8 @@ from bvnSampler import BvnSampler
 from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
 from frontier import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
-from pmDatasets import REAL_DATASETS, loadRealDataset
+from benchInstance import realInstance
+from pmDatasets import REAL_DATASETS
 from realSweep import drawTrials
 from reporting import writeConfig
 
@@ -40,11 +40,13 @@ FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reporte
 
 
 def runDataset(args, index, name, writer):
-    similarity, conflicts, ellp, ellr = loadRealDataset(name)
-    conflicts = np.zeros(similarity.shape, dtype=bool) if conflicts is None else conflicts
-    reported = np.where(conflicts, 0.0, similarity)
-    instance = SimpleNamespace(ellp=ellp, ellr=ellr)
-    single, group = drawTrials(reported, conflicts, args.trials, args.groupTrials, args.groupSize,
+    instance = realInstance(name)
+    conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
+    reported = np.where(conflicts, 0.0, instance.similarity)
+    heavy = name in args.heavyDatasets
+    numTrials = args.heavyTrials if heavy else args.trials
+    numGroupTrials = args.heavyTrials if heavy else args.groupTrials
+    single, group = drawTrials(reported, conflicts, numTrials, numGroupTrials, args.groupSize,
                                np.random.default_rng(args.seed + index))
     default = runPm("PLRA", reported, ellp, ellr, 1.0)
     defaultQuality = float((reported * default).sum())
@@ -84,7 +86,7 @@ def runDataset(args, index, name, writer):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "frontier-real")
-    parser.add_argument("--datasets", nargs="+", default=["preflib1", "preflib2", "preflib3"], choices=REAL_DATASETS)
+    parser.add_argument("--datasets", nargs="+", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--seed", type=int, default=0)
     addFamilyArguments(parser)
     parser.add_argument("--samples", type=int, default=200, help="BvN draws for reviewer-set predictability")
@@ -92,6 +94,9 @@ def parseArgs(argv=None):
     parser.add_argument("--group-trials", dest="groupTrials", type=int, default=5)
     parser.add_argument("--group-size", dest="groupSize", type=int, default=3)
     parser.add_argument("--group-samples", dest="groupSamples", type=int, default=100)
+    parser.add_argument("--heavy-datasets", dest="heavyDatasets", nargs="*", default=["iclr2018"],
+                        help="datasets run with --heavy-trials single and group trials (as in RQ1)")
+    parser.add_argument("--heavy-trials", dest="heavyTrials", type=int, default=3)
     parser.add_argument("--quick", action="store_true")
     args = parser.parse_args(argv)
     if args.quick:

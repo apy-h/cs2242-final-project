@@ -1,7 +1,7 @@
 """
-One canonical instance format for RQ2, plus the real datasets (experiments/shared/pmDatasets.py:
-AAMAS 2015/2016, ICLR 2018, PrefLib 1-3) and the synthetic metadata (regions, seniority, authorship,
-coauthors) attached to them.
+The instance format every experiment uses, and realInstance(), the one way any experiment builds a real
+dataset: the data from pmDatasets.py plus synthetic metadata (regions, seniority, authorship, coauthors)
+drawn with a fixed seed. Every experiment therefore sees the same conflicts on the same dataset.
 
 - ICLR 2018's real conflicts (PLRA's mask_matrix) are read as authorship: every reviewer-author is
   conflicted with their own paper. The pattern fits authorship closely, but the file doesn't say so.
@@ -16,6 +16,9 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from pmDatasets import iclrConflicts, isBids, readSimilarity
+
+NUM_REGIONS = 8     # synthetic regions per instance (RQ4's guarantee is stated for 8)
+METADATA_SEED = 0   # seed of the synthetic metadata on the real datasets
 
 
 @dataclass
@@ -78,8 +81,16 @@ def loadRealInstance(name):
     return instance
 
 
-def attachMetadata(instance, seed=0, numRegions=5, regionAffinity=0.7, authoredFraction=0.5,
-                   maxAuthors=3, authorPool=15, coauthorNoise=0.002):
+def realInstance(name, seed=METADATA_SEED, numRegions=NUM_REGIONS):
+    """
+    The canonical real instance: the dataset plus attachMetadata(seed, numRegions). Conflicts are the
+    authors' own papers: ICLR 2018's are its real conflicts, the other datasets' are synthetic.
+    """
+    return attachMetadata(loadRealInstance(name), seed=seed, numRegions=numRegions)
+
+
+def attachMetadata(instance, seed=METADATA_SEED, numRegions=NUM_REGIONS, regionAffinity=0.7,
+                   authoredFraction=0.5, maxAuthors=3, authorPool=15, coauthorNoise=0.002):
     """
     Draw synthetic reviewer metadata tied to the similarity structure (in place, returns instance):
     - region: each reviewer's cluster (argmax over the top singular vectors of the similarity matrix),

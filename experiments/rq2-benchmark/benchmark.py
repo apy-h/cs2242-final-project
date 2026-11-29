@@ -1,6 +1,6 @@
 """
-RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the real datasets (AAMAS 2015 and
-PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
+RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the six real datasets
+(AAMAS 2015/2016 and PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
 (text, bids, mixed), with synthetic metadata attached, and score them all with benchMetrics.
 
 Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BvN draws: PLRA and PM
@@ -21,14 +21,14 @@ import time
 from pathlib import Path
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadRealInstance
+from benchInstance import realInstance
 from benchMetrics import METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
+from pmDatasets import REAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
 from similarityModels import SIMILARITY_MODELS, generateBenchInstance
 
-DATASETS = ("aamas2015", "iclr2018", "preflib1", "preflib2", "preflib3")  # the published run (results/all7)
 FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
           "seconds", "draws"] + list(METRICS)
 
@@ -41,7 +41,7 @@ def instances(args):
                                              seed=seed)
             yield "synthetic", instance, args.samples
     for name in args.datasets:
-        yield "real", attachMetadata(loadRealInstance(name), seed=args.seed), args.realSamples
+        yield "real", realInstance(name, seed=args.seed), args.realSamples
 
 
 def scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQuality, optimizeSampling=False):
@@ -93,7 +93,7 @@ def runInstance(args, source, instance, numDraws, writer):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results" / "all7")
-    parser.add_argument("--datasets", nargs="*", default=list(DATASETS))
+    parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*",
                         default=list(SIMILARITY_MODELS), choices=SIMILARITY_MODELS)
     parser.add_argument("--seeds", type=int, default=3, help="synthetic instances per similarity model")

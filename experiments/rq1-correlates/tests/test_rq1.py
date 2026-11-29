@@ -52,7 +52,8 @@ def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
     s, maxprob = instance.reportedSimilarity, 0.5
     pm = runPm("PMQ", s, instance.ellp, instance.ellr, maxprob, 0.5)
     floor = goodhartFloor(1.0, (s * pm).sum())
-    x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor)
+    x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor, instance.conflicts())
+    assert x[instance.conflicts()].sum() == 0  # conflicted pairs are forbidden
     assert (s * x).sum() >= floor - 1e-6
     ours, theirs = (pmCorrelates(y, instance.ellp, instance.ellr)[key] for y in (x, pm))
     assert better * (ours - theirs) >= -1e-3 * abs(theirs)  # entropy is piecewise-linear, so allow slack

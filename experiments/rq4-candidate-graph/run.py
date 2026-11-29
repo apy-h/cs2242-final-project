@@ -34,7 +34,8 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from benchInstance import attachMetadata, loadRealInstance
+from benchInstance import NUM_REGIONS, realInstance
+from pmDatasets import REAL_DATASETS
 from benchMetrics import coauthorPairArray
 from bvnSampler import BvnSampler
 from candidateGraph import runPipeline
@@ -77,7 +78,7 @@ def instances(args):
             yield generateBenchInstance(model, numPapers=args.papers, numReviewers=args.reviewers, seed=seed,
                                         numRegions=args.regions)
     for name in args.datasets:
-        yield attachMetadata(loadRealInstance(name), seed=args.seed, numRegions=args.regions)
+        yield realInstance(name, seed=args.seed, numRegions=args.regions)
 
 
 def statusQuo(instance, objective, q0, beta):
@@ -209,8 +210,7 @@ def buildReport(runDir):
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=HERE / "results" / "main")
-    parser.add_argument("--datasets", nargs="*",
-                        default=["aamas2015", "iclr2018", "preflib1", "preflib2", "preflib3"])
+    parser.add_argument("--datasets", nargs="*", default=list(REAL_DATASETS), choices=REAL_DATASETS)
     parser.add_argument("--synthetic-models", dest="syntheticModels", nargs="*", default=["mixed"],
                         choices=SIMILARITY_MODELS,
                         help="mixed = bids + text, the document's notion of similarity (Section 1.1)")
@@ -218,7 +218,7 @@ def parseArgs(argv=None):
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--papers", type=int, default=400, help="document's synthetic size: 400 x 440")
     parser.add_argument("--reviewers", type=int, default=440)
-    parser.add_argument("--regions", type=int, default=8, help="Nreg (document's Table 1 uses 8)")
+    parser.add_argument("--regions", type=int, default=NUM_REGIONS, help="Nreg (Table 1 uses 8)")
     parser.add_argument("--objectives", nargs="+", default=list(OBJECTIVES), choices=OBJECTIVES)
     parser.add_argument("--Q0", type=float, default=0.5, help="cap on the final per-pair probability")
     parser.add_argument("--c", type=int, default=4, help="oversampling factor (document: c = 4 worked)")

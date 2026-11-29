@@ -1,6 +1,6 @@
 """
-The real datasets every experiment uses: the PM paper's copies in PM/datasets/<name>.in, plus ICLR 2018's
-conflicts from PLRA's copy of the same data.
+The raw real datasets: the PM paper's copies in PM/datasets/<name>.in, plus ICLR 2018's conflicts from
+PLRA's copy of the same data. Experiments build them through benchInstance.realInstance.
 
 - Format: first line "numPapers numReviewers", then one row of similarities per paper (P x R).
 - Loads follow PM/python/classes.py InputInstance: ellp = 3, ellr = 6, plus 6 for AAMAS, plus 1 for
@@ -48,9 +48,3 @@ def iclrConflicts(similarity=None):
             raise ValueError("PLRA's and PM's ICLR 2018 similarity matrices differ")
         return data["mask_matrix"].T.astype(bool)
 
-
-def loadRealDataset(name):
-    """(similarity, conflicts P x R bool or None, ellp, ellr). Only ICLR 2018 has conflicts."""
-    similarity, ellp, ellr = readSimilarity(name)
-    conflicts = iclrConflicts(similarity) if name.lower() == "iclr2018" else None
-    return similarity, conflicts, ellp, ellr

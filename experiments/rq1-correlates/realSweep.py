@@ -2,10 +2,10 @@
 RQ1 on real data: the same sweep as sweep.py (PLRA over Q, PM-Q over Q x beta, PM-E over Q x alpha, and
 the Goodhart programs), run on the real datasets in PM/datasets, using only what those datasets contain.
 
-The datasets and their loads come from experiments/shared/pmDatasets.py. AAMAS 2015 / 2016 and
-PrefLib 1-3 are a bid similarity matrix and nothing else; ICLR 2018 is text similarity plus its real
-conflicts. PM cannot forbid pairs, so conflicted pairs get similarity 0 and any leftover mass is
-reported as conflictMass.
+Each dataset is the canonical real instance (shared/benchInstance.realInstance), so its conflicts are
+the same as in every other experiment: ICLR 2018's real conflicts, synthetic authors' own papers on the
+others. PM cannot forbid pairs, so conflicted pairs get similarity 0 (the Goodhart programs forbid
+them) and any leftover mass is reported as conflictMass.
 
 No regions, seniority, authorship or rings exist in these datasets, so the desiderata are
 desiderata.REAL_DESIDERATA: quality on the real scores, single-reviewer manipulation gain, coordinated
@@ -21,7 +21,6 @@ import argparse
 import csv
 import time
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 
@@ -30,7 +29,8 @@ from bvnSampler import BvnSampler
 from desiderata import CORRELATES, REAL_DESIDERATA, groupHitProbabilities, reviewerSetCollision
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
-from pmDatasets import REAL_DATASETS, loadRealDataset
+from benchInstance import realInstance
+from pmDatasets import REAL_DATASETS
 from reporting import writeConfig
 from sweep import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
@@ -51,7 +51,7 @@ def drawTrials(similarity, conflicts, numTrials, numGroupTrials, groupSize, rng)
     scores on it are mid-ranked in the paper's column. Conflicted pairs are never chosen.
     """
     numPapers, numReviewers = similarity.shape
-    allowed = np.ones(similarity.shape, dtype=bool) if conflicts is None else ~conflicts
+    allowed = ~conflicts
     single, group = [], []
     while len(single) < numTrials:
         reviewer = int(rng.integers(numReviewers))
@@ -67,15 +67,13 @@ def drawTrials(similarity, conflicts, numTrials, numGroupTrials, groupSize, rng)
 
 
 def runDataset(args, index, name, writer):
-    similarity, conflicts, ellp, ellr = loadRealDataset(name)
+    instance = realInstance(name)
+    conflicts, ellp, ellr = instance.conflicts(), instance.ellp, instance.ellr
     heavy = name in args.heavyDatasets
     numTrials, numGroupTrials = ((args.heavyTrials, args.heavyTrials) if heavy
                                  else (args.trials, args.groupTrials))
     numSamples = args.heavySamples if heavy else args.samples
-    reported = similarity.copy()
-    if conflicts is not None:
-        reported[conflicts] = 0.0
-    instance = SimpleNamespace(ellp=ellp, ellr=ellr)
+    reported = np.where(conflicts, 0.0, instance.similarity)
     single, group = drawTrials(reported, conflicts, numTrials, numGroupTrials, args.groupSize,
                                np.random.default_rng(args.seed + index))
     defaultQuality = quality(reported, runPm("PLRA", reported, ellp, ellr, 1.0))
@@ -130,7 +128,7 @@ def runDataset(args, index, name, writer):
                    "groupMass": float(np.mean([y[p, rs].sum() for (p, rs), y in zip(group, afterGroup)])),
                    "groupHitProb": float(np.mean(hits)), "groupMajorityProb": float(np.mean(majorities)),
                    "reviewerSetCollision": reviewerSetCollision(samples),
-                   "conflictMass": 0.0 if conflicts is None else float(x[conflicts].sum()),
+                   "conflictMass": float(x[conflicts].sum()),
                    "solveSeconds": solveSeconds}
             writer.writerow({k: row[k] for k in FIELDS})
         print(f"{name} Q={maxprob}: {len(configs)} configs done", flush=True)

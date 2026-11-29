@@ -60,9 +60,14 @@ def goodhartFloor(ratio, plraQuality):
 
 
 def solveConfig(algorithm, param, similarity, instance, maxprob, qualityFloor=None):
+    """
+    PM's algorithms cannot forbid pairs, so conflicted pairs only have similarity 0 there; the Goodhart
+    programs forbid them (instance.conflicts()).
+    """
     if algorithm in PM_ALGORITHMS:
         return runPm(algorithm, similarity, instance.ellp, instance.ellr, maxprob, param)
-    return runGoodhart(algorithm, similarity, instance.ellp, instance.ellr, maxprob, qualityFloor)
+    return runGoodhart(algorithm, similarity, instance.ellp, instance.ellr, maxprob, qualityFloor,
+                       instance.conflicts())
 
 
 def runInstance(args, index, writer):
