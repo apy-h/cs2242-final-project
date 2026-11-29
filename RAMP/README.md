@@ -21,7 +21,7 @@ Each algorithm folder contains:
 
 ## Running
 
-From `RAMP/`, using the repo's `.venv`:
+From `RAMP/`, using the repo's `.venv` (the root `requirements.txt` already includes this folder's):
 
 ```bash
 ../.venv/bin/pip install -r requirements.txt   # gurobipy, matplotlib, PyYAML
@@ -34,11 +34,23 @@ Config paths are relative to the working directory, so run from `RAMP/`. Results
 `matching_pairs.csv`, `statistics.txt`, and the plots. See `upstream/README.md` for the input CSV format and
 the config fields.
 
+## Used by the experiments
+
+The experiments in `experiments/` import this code directly, so a change here changes their results:
+- `ramp/algorithm.py` `ramp()`: RAMP in RQ2 and RQ4 (`experiments/shared/methods.runRamp`). RQ4's Step 1 also
+  adds FIRM's rows by wrapping `ramp.algorithm._optimize_and_extract` at run time, without editing the file.
+- `common/build/bin/bvn`: the BvN sampler behind every experiment's draws (`experiments/shared/bvnSampler.py`).
+- `common/model.py` `_pwl_grid`: the piecewise-linear grid of RQ3(a)'s "pwl" solver.
+
 ## Changes from upstream
 
 The split was checked by running the original `upstream/runner.py` and each folder's `run.py` on the sample
-dataset. `prob_assignment.csv` is byte-identical for all four algorithms. Two-stage mode (`2stage: true`) also
-runs.
+dataset (last on 2026-11-29). `prob_assignment.csv` is byte-identical for all four algorithms. Two-stage mode
+(`2stage: true`) also runs. To repeat the check:
+- build upstream's own sampler with `make -C upstream cpp`, and delete `upstream/build/` afterwards;
+- add `algo_name` (`RAMP`, `Perturbed_Maximization`, `Randomized`, `Default`) to a copy of each folder's config;
+- give upstream's Default an explicit `maxprob: 1.0` (the bug below);
+- compare each run's `matching_files/prob_assignment.csv` (`matching_pairs.csv` is random).
 
 - `common/model.py`: the helpers from `algorithms.py` (lines 3–104), copied verbatim.
 - `common/sampling.py`: `solver.py` without `_solve_fractional_assignment`. `solve()` takes a
