@@ -149,3 +149,44 @@ def testReportOrdersMethodsAndShowsSeedIntervals(tmp_path):
     report = buildReport(tmp_path)
     assert report.index("| Default |") < report.index("| PM-Q (Q=0.5) |")  # methods.METHODS order
     assert "0.85 ± " in report  # two seeds: mean ± 95% CI
+    assert "## benchmark text (2 papers x 2 reviewers)" in report  # old `source` = synthetic rows
+
+
+def testBenchmarkAndReportRunOnAnAdversarialInstance(tmp_path):
+    """benchmark.runInstance fills the ring columns on an adversarial instance; report.py shows them."""
+    import csv
+
+    import benchmark
+    from instances import generateAdversarial
+
+    args = benchmark.parseArgs(["--quick", "--data", "adversarial", "--methods", "Default", "PLRA", "HotCRP",
+                                "--maxprobs", "0.5", "--out", str(tmp_path)])
+    instance = generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7)
+    with open(tmp_path / "benchmark.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=benchmark.FIELDS, restval="")
+        writer.writeheader()
+        benchmark.runInstance(args, instance, writer)
+    with open(tmp_path / "benchmark.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["method"] for r in rows] == ["Default", "PLRA", "HotCRP"]
+    assert all(r["kind"] == "adversarial" and r["instance"] == "adversarial-7" and r["seed"] == "7" for r in rows)
+    assert all(r["colluderMass"] != "" and r["ringHitProb"] != "" for r in rows)
+    assert rows[1]["ringHitProbSe"] not in ("", "nan")  # PLRA: several BvN draws
+    report = buildReport(tmp_path)
+    assert "## adversarial (16 papers x 12 reviewers)" in report
+    assert "colluderMass" in report and "ringHitProb" in report
+
+
+def testReportOrdersKindsAndShowsRingColumnsOnlyWhereRecorded(tmp_path):
+    header = ["instance", "kind", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
+              "seconds", "draws"] + list(BENCHMARK_METRICS)
+    ring = {"colluderMass", "ringHitProb"}
+    noRings = ["" if k in ring else 0.9 for k in BENCHMARK_METRICS]
+    rows = [["preflib1", "empirical", "bids", 0, 54, 31, "Default", 1.0, 1, 1] + noRings,
+            ["benchmark-bids-0", "benchmark", "bids", 0, 2, 2, "Default", 1.0, 1, 1] + noRings,
+            ["adversarial-0", "adversarial", "noise", 0, 2, 2, "Default", 1.0, 1, 1] + [0.9] * len(BENCHMARK_METRICS)]
+    (tmp_path / "benchmark.csv").write_text("\n".join(",".join(map(str, r)) for r in [header] + rows) + "\n")
+    report = buildReport(tmp_path)
+    sections = report.split("\n## ")[2:]  # after the quality-loss section
+    assert [s.split(" (")[0] for s in sections] == ["adversarial", "benchmark bids", "preflib1"]
+    assert ["colluderMass" in s for s in sections] == [True, False, False]

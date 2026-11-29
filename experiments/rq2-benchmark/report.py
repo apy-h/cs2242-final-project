@@ -1,17 +1,21 @@
 """
 RQ2 report: read <run>/benchmark.csv from benchmark.py and write <run>/report.md.
 
-1. How each method's quality loss (1 - trueQuality) shifts across dataset groups.
-2. One table per dataset group (each empirical dataset; each synthetic similarity model, averaged over
-   seeds): every metric for every method and cap Q.
+1. How each method's quality loss (1 - trueQuality) shifts across datasets.
+2. One table per dataset, in the shared order (figureStyle.DATA_ORDER): adversarial and each benchmark
+   similarity model (averaged over seeds), then each empirical dataset. Every metric for every method and
+   cap Q; the ring metrics (colluderMass, ringHitProb) only where the run recorded them (adversarial).
+
+Reads runs made before the shared suite too: their rows have `source` ("synthetic" = benchmark, "real" or
+"empirical") instead of `kind`.
 
 Usage: .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7
 """
 
-import sys
+import argparse
+import math
 from collections import defaultdict
 from pathlib import Path
-
 
 import experimentPaths  # noqa: F401
 from evaluation import BENCHMARK_METRICS
@@ -19,11 +23,23 @@ from methods import METHODS, RANDOMIZED
 from figureStyle import orderData
 from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
-TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
+TEXT_FIELDS = ("instance", "kind", "source", "similarityModel", "method")
+SOURCE_KINDS = {"synthetic": "benchmark", "real": "empirical", "empirical": "empirical"}  # older runs
+
+
+def kindOf(row):
+    """The row's kind of data; older runs record `source` instead."""
+    return row.get("kind") or SOURCE_KINDS[row["source"]]
 
 
 def groupKey(row):
-    return row["instance"] if row["source"] in ("empirical", "real") else f"benchmark {row['similarityModel']}"
+    """The dataset a row belongs to: 'adversarial', 'benchmark <model>', or the empirical dataset's name."""
+    kind = kindOf(row)
+    if kind == "adversarial":
+        return "adversarial"
+    if kind == "benchmark":
+        return f"benchmark {row['similarityModel']}"
+    return row["instance"]
 
 
 def methodKey(row):
@@ -39,12 +55,16 @@ def methodLabel(key):
     return f"{method} (Q={maxprob:g})" if method in RANDOMIZED else method
 
 
+def recorded(rows, column):
+    """Whether every row has a value for column (ring metrics: adversarial rows only; older runs lack them)."""
+    return all(isinstance(r.get(column), float) and not math.isnan(r[column]) for r in rows)
+
+
 def groupTable(rows):
     byMethod = defaultdict(list)
     for row in rows:
         byMethod[methodKey(row)].append(row)
-    # colluderMass / ringHitProb exist only on adversarial instances (and older runs lack them).
-    columns = [c for c in [*BENCHMARK_METRICS, "seconds"] if all(r.get(c) not in ("", None) for r in rows)]
+    columns = [c for c in [*BENCHMARK_METRICS, "seconds"] if recorded(rows, c)]
     body = [[methodLabel(k), str(len(byMethod[k]))] + [meanCiCell(byMethod[k], c) for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
@@ -64,9 +84,9 @@ def qualityShiftTable(rows):
 def buildReport(runDir):
     rows = loadRows(runDir / "benchmark.csv", TEXT_FIELDS)
     sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(BENCHMARK_METRICS)}.",
-                "Synthetic groups: mean ± 95% CI over seeds; empirical datasets (one run each): BvN-sampled metrics show "
-                "their Monte Carlo 95% interval over draws.",
-                "## Quality loss (1 - trueQuality) by dataset group",
+                "Synthetic datasets (adversarial, benchmark): mean ± 95% CI over seeds; empirical datasets "
+                "(one run each): BvN-sampled metrics show their Monte Carlo 95% interval over draws.",
+                "## Quality loss (1 - trueQuality) by dataset",
                 "How much true quality each method gives up relative to the best possible assignment.",
                 qualityShiftTable(rows)]
     for group in orderData(groupKey(r) for r in rows):
@@ -77,10 +97,11 @@ def buildReport(runDir):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    runDir = Path(argv[0]) if argv else Path(__file__).resolve().parent / "results" / "all7"
-    report = buildReport(runDir)
-    (runDir / "report.md").write_text(report)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("runDir", type=Path, help="a benchmark.py output directory, e.g. results/all7")
+    args = parser.parse_args(argv)
+    report = buildReport(args.runDir)
+    (args.runDir / "report.md").write_text(report)
     print(report)
 
 
