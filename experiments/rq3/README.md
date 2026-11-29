@@ -157,6 +157,7 @@ make -C experiments/rq3
 .venv/bin/python experiments/rq3/frontier.py --quick                               # ~10 s
 .venv/bin/python experiments/rq3/frontier.py --out experiments/rq3/results/frontier
 .venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier
+.venv/bin/python experiments/rq3/frontierFigure.py                                 # paper figure: results/figures/rq3Frontier.pdf
 .venv/bin/python experiments/rq3/approximation.py --datasets synthetic aamas2015
 .venv/bin/python experiments/rq3/realFrontier.py --out experiments/rq3/results/frontier-real   # PrefLib 1-3
 .venv/bin/python experiments/rq3/analyzeFrontier.py experiments/rq3/results/frontier-real
