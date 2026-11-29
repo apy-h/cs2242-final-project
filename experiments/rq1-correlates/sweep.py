@@ -31,11 +31,11 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, withMonteCarloSe
-from attackTrials import drawTrials, trialRng
+from attackTrials import drawTrials
 from bvnSampler import BvnSampler
 from evaluation import ALL_DESIDERATA, ALL_SAMPLED, CORRELATES, exactDesiderata, optimalTrueQuality, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS
-from instances import KINDS, suite
+from instances import KINDS, instanceRng, suite
 from pmBridge import pmCorrelates, runPm
 from pmDatasets import EMPIRICAL_DATASETS
 from reporting import writeConfig
@@ -56,7 +56,7 @@ def runInstance(args, instance, writer):
     excluded = conflicts.copy()
     excluded[:, sorted(instance.ringReviewers())] = True  # attackers are honest reviewers
     single, group = drawTrials(reported, excluded, numTrials, numGroupTrials, args.groupSize,
-                               trialRng(args.seed, instance))
+                               instanceRng(args.seed, instance.name))
     defaultQuality = quality(reported, runPm("PLRA", reported, ellp, ellr, 1.0))
     bestTrueQuality = (defaultQuality if np.array_equal(instance.trueSimilarity, instance.similarity)
                        else optimalTrueQuality(instance))

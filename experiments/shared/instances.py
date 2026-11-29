@@ -19,6 +19,7 @@ mask_matrix, read as authorship; see experiments/rq2-benchmark/README.md for why
 synthetic and drawn with a fixed seed, so every experiment sees the same instance.
 """
 
+import zlib
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -291,6 +292,14 @@ def generateSynthetic(kind, observation=None, **kwargs):
     if kind == "benchmark":
         return generateBenchmark(observation, **kwargs)
     raise ValueError(f"unknown synthetic kind {kind!r}; expected 'adversarial' or 'benchmark'")
+
+
+def instanceRng(seed, name):
+    """
+    A random stream for one instance, keyed on its name: the instance gets the same draws (attack trials,
+    random perturbations) whatever else is in the run (a partial rerun, another --data selection).
+    """
+    return np.random.default_rng([seed, zlib.crc32(name.encode())])
 
 
 def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, datasets=EMPIRICAL_DATASETS):

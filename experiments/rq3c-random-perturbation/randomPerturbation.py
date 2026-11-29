@@ -51,9 +51,9 @@ from bvnSampler import BvnSampler
 from evaluation import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
-from instances import KINDS, suite
+from instances import KINDS, instanceRng, suite
 from pmDatasets import EMPIRICAL_DATASETS
-from attackTrials import drawTrials, trialRng
+from attackTrials import drawTrials
 from figureStyle import dataKey, dataLabel, instanceDataset, orderData
 from reporting import fmt, fmtCi, meanCi, table, writeConfig
 
@@ -71,7 +71,7 @@ FIELDS = (["dataset", "kind", "instance", "arm", "param", "quality", "awareWorst
 @dataclass
 class Dataset:
     """Reported similarity (conflicts zeroed), loads, attacks, and planted rings when there are any."""
-    name: str                       # shared dataset key: "adversarial", "benchmark <observation>", or empirical name
+    name: str                       # dataset key: "adversarial", "benchmark <observation>" or empirical name
     kind: str                       # "adversarial", "benchmark" or "empirical"
     instance: str                   # the instance's name (one per seed on synthetic data)
     similarity: np.ndarray
@@ -94,7 +94,7 @@ def prepare(args, instance):
     heavy = instance.name in args.heavyDatasets
     single, group = drawTrials(similarity, excluded, args.heavySingle if heavy else args.singleAttacks,
                                args.heavyGroup if heavy else args.groupAttacks, GROUP_SIZE,
-                               trialRng(args.seed, instance))
+                               instanceRng(args.seed, instance.name))
     return Dataset(instanceDataset(instance), instance.kind, instance.name, similarity, conflicts, instance.ellp,
                    instance.ellr, single + group, instance.ringPapers())
 
@@ -135,9 +135,10 @@ class Atom:
         self.x = solve(data.similarity)
         self.afterAttack = [solve(attacked(data, a)) for a in data.attacks]
         self.seconds = (time.time() - start) / (1 + len(data.attacks))
-        self.gains = np.array([y[p, rs].sum() - self.x[p, rs].sum() for (p, rs), y in zip(data.attacks, self.afterAttack)])
-        self.groupHits = np.array([hitProbability(y, data.ellr, maxprob, p, rs, args.groupDraws) if len(rs) > 1 else np.nan
-                                   for (p, rs), y in zip(data.attacks, self.afterAttack)])
+        outcomes = list(zip(data.attacks, self.afterAttack))  # (attack, x after it)
+        self.gains = np.array([y[p, rs].sum() - self.x[p, rs].sum() for (p, rs), y in outcomes])
+        self.groupHits = np.array([hitProbability(y, data.ellr, maxprob, p, rs, args.groupDraws)
+                                   if len(rs) > 1 else np.nan for (p, rs), y in outcomes])
         self.ringHitProb, self.colluderMass = ringHit(self.x, data, maxprob, args.ringDraws)
 
 
@@ -151,7 +152,8 @@ def row(data, arm, param, x, quality, gainsByDraw, groupHitsByDraw, ringHitProb,
     expectedGains = gainsByDraw.mean(axis=0)
     groupHits = np.atleast_2d(groupHitsByDraw).mean(axis=0)
     correlates = pmCorrelates(x, data.ellp, data.ellr)
-    out = {"dataset": data.name, "kind": data.kind, "instance": data.instance, "arm": arm, "param": param, "quality": quality,
+    out = {"dataset": data.name, "kind": data.kind, "instance": data.instance, "arm": arm, "param": param,
+           "quality": quality,
            "worstGain": float(expectedGains.max()), "meanGain": float(expectedGains.mean()),
            "awareWorstGain": float(gainsByDraw.max(axis=1).mean()),
            "groupHitProb": float(np.nanmax(groupHits)) if np.isfinite(groupHits).any() else np.nan,
@@ -199,7 +201,7 @@ def runDataset(args, data, writer):
     emit(row(data, "A_mix", "average of fixed", xMix, quality(xMix), mixGains, mixHits, mixRing, mixMass, np.nan))
 
     # Per-pair beta: each pair its own concave function; M independent draws.
-    rng = np.random.default_rng(args.seed + 7)
+    rng = instanceRng(args.seed + 7, data.instance)  # this instance's own beta draws
     draws = []
     for _ in range(args.perPairDraws):
         betaMatrix = rng.uniform(args.betaLow, args.betaHigh, data.similarity.shape)
@@ -253,8 +255,9 @@ def buildReport(runDir):
                     inst = [r for r in subset if r["instance"] == instance]
                     target = next(r for r in inst if r["arm"] == arm)
                     values["arm"].append(target[metric])
-                    values["fixed"].append(frontierAt([(r["quality"], r[metric]) for r in inst if r["arm"] == "fixed beta"], target["quality"]))
-                    values["plra"].append(frontierAt([(r["quality"], r[metric]) for r in inst if r["arm"] == "PLRA"], target["quality"]))
+                    for key, frontierArm in (("fixed", "fixed beta"), ("plra", "PLRA")):
+                        points = [(r["quality"], r[metric]) for r in inst if r["arm"] == frontierArm]
+                        values[key].append(frontierAt(points, target["quality"]))
                     values["mix"].append(next(r for r in inst if r["arm"] == "A_mix")[metric])
                 if not np.isfinite(values["arm"]).any():
                     continue

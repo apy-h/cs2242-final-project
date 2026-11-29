@@ -47,7 +47,8 @@ def main(argv=None):
     datasets = [(d, dataLabel(d)) for d in orderData(present)]  # the shared dataset order, top to bottom
 
     color = methodColor("PM-Q")  # both arms are PM-Q with a random β
-    fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, max(2.6, 0.25 * len(datasets) + 0.8)), sharey=True, sharex=True, layout="constrained")
+    height = max(2.6, 0.25 * len(datasets) + 0.8)
+    fig, axes = plt.subplots(1, len(ARMS), figsize=(6.5, height), sharey=True, sharex=True, layout="constrained")
     rows = np.arange(len(datasets))[::-1]  # first dataset on top
     for ax, (arm, title) in zip(axes, ARMS):
         hidden, seen = np.array([gains[d, arm] for d, _ in datasets]).T
@@ -58,7 +59,8 @@ def main(argv=None):
         ax.grid(axis="x", linewidth=0.4, alpha=0.5)
     axes[0].set_yticks(rows, [label for _, label in datasets], fontsize=8)
     fig.supxlabel("Worst-case expected gain (attackers on target)", fontsize=8)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7, frameon=False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7,
+               frameon=False)
     savePng(fig, args.out / "rq3cHiding.png")
 
 

@@ -115,7 +115,7 @@ Rules for the whole run:
 | `rq3a-frontier-empirical` | 1 | `experiments/rq3a-explicit-correlates/results/frontier-empirical` | 3–6 h |
 | `rq3a-approximation` | 1 | `experiments/rq3a-explicit-correlates/results/approximation` | ~2 h |
 | `rq3c` | 2 | `experiments/rq3c-random-perturbation/results/main` | ~4 h |
-| `rq3d` | 2 | `experiments/rq3d-quantization/results/main` | 1–3 h |
+| `rq3d` | 2 | `experiments/rq3d-quantization/results/main` | 2–5 h (group attacks add ICLR re-solves) |
 | `rq4` | 2 | `experiments/rq4-candidate-graph/results/main` | ~1 h |
 | `rq1-adversarial` | 3 | `experiments/rq1-correlates/results/adversarial` | ~30 min |
 | `rq3a-frontier-adversarial` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~30 min |

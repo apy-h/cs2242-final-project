@@ -146,12 +146,12 @@ def testQuickSuiteNeverLoadsLargeEmpiricalDatasets():
 
 
 def testTrialsDependOnTheInstanceNotItsPositionInTheRun():
-    """trialRng keys on the instance's name: the same attacks in a full run and a partial rerun."""
-    from attackTrials import drawTrials, trialRng
-    from instances import generateBenchmark
+    """instanceRng keys on the instance's name: the same attacks in a full run and a partial rerun."""
+    from attackTrials import drawTrials
+    from instances import generateBenchmark, instanceRng
 
     a, b = (generateBenchmark("text", numPapers=20, numReviewers=15, seed=s) for s in (0, 1))
-    draw = lambda inst: drawTrials(inst.similarity, inst.conflicts(), 3, 2, 3, trialRng(0, inst))  # noqa: E731
+    draw = lambda inst: drawTrials(inst.similarity, inst.conflicts(), 3, 2, 3, instanceRng(0, inst.name))  # noqa: E731
     assert draw(a) == draw(a)
     assert draw(a) != draw(b)
 

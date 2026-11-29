@@ -40,14 +40,15 @@ def testEvaluateInstanceRunsOnTinyInstances(tmp_path, kind):
     from instances import generateAdversarial, generateBenchmark
 
     args = quantization.parseArgs(["--quick", "--schemes", "uniform", "--maxprobs", "0.5", "--out", str(tmp_path)])
-    args.levels, args.samples, args.trials = [2], 10, 1  # smaller than --quick's
+    args.levels, args.samples, args.trials, args.groupTrials, args.groupSamples = [2], 10, 1, 1, 5  # < --quick
     instance = (generateAdversarial(numPapers=16, numReviewers=12, numRings=1, seed=7) if kind == "adversarial"
                 else generateBenchmark("text", numPapers=16, numReviewers=12, seed=7))
     rows = list(quantization.evaluateInstance(args, instance))
     assert len(rows) == 2 * 2  # (k = 2, continuous) x (Default, PM-Q)
     assert {r["dataset"] for r in rows} == {"adversarial" if kind == "adversarial" else "benchmark text"}
     assert all(0 < r["trueQuality"] <= 1 + 1e-6 and r["conflictMass"] < 1e-6 for r in rows)
-    assert all(r["regionDiversity"] != "" and r["manipulationGain"] != "" for r in rows)
+    assert all(r["regionDiversity"] != "" and r["manipulationGain"] != "" and r["groupHitProb"] != ""
+               for r in rows)
     assert all((r["ringHitProb"] != "") == (kind == "adversarial") for r in rows)
     with open(tmp_path / "quantization.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=quantization.FIELDS)
@@ -55,3 +56,15 @@ def testEvaluateInstanceRunsOnTinyInstances(tmp_path, kind):
         writer.writerows(rows)
     report = quantization.buildReport(tmp_path)
     assert ("ringHitProb" in report) == (kind == "adversarial")
+
+
+def testIntegralAssignmentsAreNotSampled():
+    """An integral x (Default at Q = 1) needs no BvN draws: it is its own only outcome."""
+    import numpy as np
+
+    from quantization import drawSamples
+
+    x = np.zeros((4, 3))
+    x[np.arange(4), [0, 1, 2, 0]] = 1.0
+    samples, deterministic = drawSamples(x, ellr=2, maxprob=1.0, numSamples=50)
+    assert deterministic and samples.shape == (2, 4, 3) and (samples == (x > 0.5)).all()

@@ -65,7 +65,8 @@ def main(argv=None):
             mean, half = np.array([meanCi(quality[dataset, scheme, k]) for k in levels + [CONTINUOUS]]).T
             # The continuous point is drawn on its own: a line into it would suggest values between k = 32 and it.
             ax.plot(xs[:-1], mean[:-1], LINESTYLES[scheme], color=color, marker="o", markersize=3)
-            ax.errorbar(xs[-1], mean[-1], np.nan_to_num(half[-1]), color=color, marker="s", markersize=4, capsize=2)
+            ax.errorbar(xs[-1], mean[-1], np.nan_to_num(half[-1]), color=color, marker="s", markersize=4,
+                        capsize=2)
             ax.fill_between(xs[:-1], (mean - np.nan_to_num(half))[:-1], (mean + np.nan_to_num(half))[:-1],
                             color=color, alpha=0.15, linewidth=0)
     ax.axvline((xs[-2] + xs[-1]) / 2, color="k", linewidth=0.5, linestyle=":")
@@ -78,7 +79,8 @@ def main(argv=None):
     # Color = dataset, line style = binning, square = the unquantized input; markerless handles show the dashes.
     handles = ([Line2D([], [], color=color, linewidth=2, label=label) for _, label, color in datasets]
                + [Line2D([], [], color="k", linestyle=LINESTYLES[s], label=f"{s} bins") for s in SCHEMES]
-               + [Line2D([], [], color="k", marker="s", linestyle="", markersize=4, label="continuous (unquantized)")])
+               + [Line2D([], [], color="k", marker="s", linestyle="", markersize=4,
+                         label="continuous (unquantized)")])
     fig.legend(handles=handles, fontsize=6.5, frameon=False, loc="outside lower center", ncols=3, handlelength=2.5)
     savePng(fig, args.out / "rq3dQuality.png")
 

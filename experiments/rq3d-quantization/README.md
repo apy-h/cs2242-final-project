@@ -32,8 +32,11 @@ and score everything on the **original** similarity.
   `benchmark text`, `iclr2018`) and `kind` the instance kind.
 - **Desiderata:** quality (true, and observed relative to Default on the unquantized input), conflict
   mass, PM's structural correlates, and the robustness desiderata of `shared/evaluation.py` (BvN draws):
-  manipulation gain, region diversity, senior coverage and reviewer-set collision on every instance, plus
-  colluder mass, ring hit and ring majority probability on adversarial instances, the only ones with rings.
+  single-reviewer manipulation gain, coordinated group attacks (three honest reviewers raise their scores
+  on one paper: `groupMass`, `groupHitProb`, `groupMajorityProb`), region diversity, senior coverage and
+  reviewer-set collision on every instance, plus colluder mass, ring hit and ring majority probability on
+  adversarial instances, the only ones with rings. ICLR 2018 runs 3 trials of each kind instead of 5.
+  A deterministic assignment (Default at Q = 1) has no sampling noise, so its standard errors are 0.
 - **Conflicts:** PM cannot forbid pairs, so conflicted pairs (authors' own papers) get similarity 0 after
   quantizing (quantizing would otherwise give them a bin mean). Any mass left on them is reported as
   `conflictMass`.

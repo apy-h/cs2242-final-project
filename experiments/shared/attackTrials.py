@@ -1,20 +1,11 @@
 """
 Manipulation trials on any instance: single reviewers and coordinated groups who raise their score on one
 target paper to 1. Used by RQ1's sweep, RQ3(a)'s frontier, RQ3(c) and RQ3(d), on every kind of data.
-Callers exclude conflicted pairs and, on adversarial instances, ring members (honest attackers only).
+Callers exclude conflicted pairs and, on adversarial instances, ring members (honest attackers only),
+and draw with instances.instanceRng, so an instance gets the same attacks in every run.
 """
 
-import zlib
-
 import numpy as np
-
-
-def trialRng(seed, instance):
-    """
-    The random stream for one instance's trials, keyed on its name: an instance gets the same attacks
-    whatever else is in the run (a partial rerun, another --data selection, another experiment).
-    """
-    return np.random.default_rng([seed, zlib.crc32(instance.name.encode())])
 
 
 def _midRange(values, allowed):
