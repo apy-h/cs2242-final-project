@@ -140,7 +140,7 @@ Runs (tick each when its folder is committed):
 - [ ] rq3a-frontier-benchmark
 - [ ] rq3a-frontier-empirical
 - [ ] rq3a-approximation
-- [ ] rq3c
+- [x] rq3c
 - [ ] rq3d
 - [ ] rq4
 
