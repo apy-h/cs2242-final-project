@@ -1,16 +1,18 @@
 # RQ2: comparative benchmarking of seven assignment algorithms
 
 **Question.** How do Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP compare across different similarity generation models
-(reviewer bidding vs text overlap)? We use synthetic stress tests and empirical data: AAMAS 2015 (bids)
-and ICLR 2018 (text), plus PrefLib 1–3 (bids).
+(reviewer bidding vs text overlap)? The benchmark runs on all three kinds of data in the shared instance
+suite: synthetic adversarial instances (planted collusion rings), synthetic benchmark instances (text,
+bids and mixed similarity), and the six empirical datasets (AAMAS 2015/2016 and PrefLib 1–3 = bids,
+ICLR 2018 = text).
 
-## Methods (original authors' code, unmodified, except HotCRP, which is our port)
+## Methods (original authors' code, unmodified, except HotCRP, a Python port in `HOTCRP/`)
 
 | Method | Code | Kind | Sampling |
 |---|---|---|---|
 | Default | `PM/python/algorithms.py` PLRA at Q = 1 | deterministic | — |
 | MILP | `MILP/iter_solve.py` (Leyton-Brown et al. 2022) via `milpGurobi.py` | deterministic | — |
-| HotCRP | `HOTCRP/hotcrp` `autoassign` (our port of HotCRP's default min-cost max-flow autoassigner) | deterministic | — |
+| HotCRP | `HOTCRP/hotcrp` `autoassign` (a port of HotCRP's default min-cost max-flow autoassigner) | deterministic | — |
 | PLRA | `PM/python/algorithms.py` PLRA at cap Q (Jecmen et al. 2020) | randomized, cap Q | BVN, plain dependent rounding |
 | PM-Q | `PM/python/algorithms.py` PMQ, β = 0.5 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
 | PM-E | `PM/python/algorithms.py` PME, α = 1 (Xu et al. 2023) | randomized, cap Q | BVN, plain dependent rounding |
@@ -24,26 +26,47 @@ Q ∈ {0.5, 0.9} by default.
 
 ## Data
 
-| Group | Source | Similarity model | Size |
+All instances come from the shared suite (`shared/instances.suite`), one kind per `--data` value; by
+default `benchmark.py` runs all three, in this order:
+
+| Kind | Generator | Instances (canonical suite) | Scored on rings |
+|---|---|---|---|
+| adversarial | `instances.generateAdversarial` | seeds 0–9, 100 papers × 60 reviewers, 5 rings of 3 | yes |
+| benchmark | `instances.generateBenchmark` | text / bids / mixed × seeds 0–2, 200 × 120 | no |
+| empirical | `instances.empiricalInstance` | the six datasets below (`--datasets` narrows them) | no |
+
+ℓp = 3 and ℓr = 6 on both synthetic kinds. `--quick` uses the quick suite: one 40 × 24 seed per synthetic
+setting, and PrefLib 1–2. Report sections are keyed `adversarial`, `benchmark <model>` (averaged over
+seeds) and the empirical dataset's name, in the shared order (`figureStyle.DATA_ORDER`).
+
+**Adversarial instances** (threat model of Jecmen et al. 2020 and Xu et al. 2023): observed similarity is
+the latent similarity plus noise; each ring's members author one paper each and inflate their observed
+similarity on the other members' papers to 1. Rows on these instances also record `colluderMass`,
+`ringHitProb` and `ringHitProbSe`.
+
+The empirical datasets:
+
+| Dataset | Source | Similarity model | Size |
 |---|---|---|---|
 | PrefLib 1–3 | `PM/datasets/preflib{1,2,3}.in` (PrefLib MD-00002) | bids {0, .25, .5, 1} | 54 × 31, 52 × 24, 176 × 146; ℓp = 3, ℓr = 6 (7 for PrefLib 2) |
 | AAMAS 2016 | `PM/datasets/aamas2016.in` | bids {0, .25, .5, 1} | 442 × 161, ℓp = 3, ℓr = 12 |
 | AAMAS 2015 | `PM/datasets/aamas2015.in` | bids {0, .25, .5, 1} | 613 papers × 201 reviewers, ℓp = 3, ℓr = 12 |
 | ICLR 2018 | `PM/datasets/iclr2018.in` | text, continuous | 911 × 2435, ℓp = 3, ℓr = 6 |
-| synthetic text / bids / mixed | `shared/instances.py` (`generateBenchmark`) | see below | 200 × 120 × 3 seeds, ℓp = 3, ℓr = 6 |
 
 All six empirical datasets are in the default run. The loads follow PM's `classes.py` (PrefLib 2 needs
 ℓr = 7, or it is infeasible). Like AAMAS, PrefLib is bids only; its "no" bids are 0.25 too, and they make
 up 80–90% of pairs.
 
-**Synthetic similarity models.** One latent topic model (paper and reviewer Dirichlet topic mixtures)
+**Benchmark similarity models.** One latent topic model (paper and reviewer Dirichlet topic mixtures)
 is observed three ways. Quality is always judged on the latent similarity.
 - **text:** cosine of sampled bag-of-words counts. Dense and continuous, like ICLR.
 - **bids:** each reviewer bids on ~20 papers they rank highest by noisy latent similarity: eager 1,
   willing 0.5, in a pinch 0.25. Sparse and discrete, like AAMAS.
 - **mixed:** the average of the two.
 
-**Synthetic metadata** (`instances.attachMetadata`), attached to every instance, empirical ones included:
+**Synthetic metadata** (`instances.attachMetadata`), attached to benchmark and empirical instances
+(adversarial instances draw theirs inside `generateAdversarial`, with regions following each reviewer's
+main topic and the ring papers' authors fixed by the rings):
 - regions follow reviewer clusters (top singular vectors of the similarity matrix);
 - seniority is uniform over 0–3, with ≥ 2 counting as "senior";
 - half the papers are written by 1–3 of their 15 most similar reviewers (conflicts of interest);
@@ -112,26 +135,35 @@ data, not a label in the file.
   - `coverage`;
   - `conflictMass`;
   - PM's correlates: `avgMaxProb`, `supportSize`, `entropy`, `l2Norm`.
-- Averaged over draws (100 per randomized synthetic run, 30 on empirical data):
+- Averaged over draws (`--samples`, 100 per randomized run on synthetic instances; `--empirical-samples`,
+  30 on empirical data), each with its Monte Carlo standard error (`<metric>Se`):
   - `regionDiversity`;
   - `seniorCoverage`;
   - `coauthorCoReviews`;
   - `twoCycles`.
+- On adversarial instances only: `colluderMass` (expected colluders on a ring paper, from the marginals)
+  and `ringHitProb` (share of ring papers with at least one colluder, per draw). `report.py` shows these
+  columns only for datasets that recorded them.
 - Also: wall-clock `seconds`.
 
 ## Results
 
+> **Note.** The results below predate the shared instance suite and will be updated after the rerun.
+> `results/all7` was made with the earlier `benchmark.py` (benchmark instances at 200 × 120, seeds 0–2,
+> plus five empirical datasets; no adversarial instances, no AAMAS 2016). Its CSV tags rows with
+> `source` ("synthetic" = benchmark, "real" = empirical) instead of `kind`; `report.py` reads both.
+
 The full tables are in `results/all7/report.md`. That run covers:
 - all seven methods;
 - AAMAS 2015, ICLR 2018 and PrefLib 1–3;
-- the three synthetic models.
+- the three benchmark similarity models.
 
-The command is under Running. Rerunning it reproduces these numbers, except that a few synthetic-bids
+Rerunning the benchmark and empirical kinds reproduces these numbers, except that a few benchmark-bids
 rows can move by about 1% of true quality: coarse bids leave ties between assignments of equal reported
 quality, and Gurobi can break them differently. Coverage is 1 and conflicts are ~0 for every method
 everywhere.
 
-| True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | synth bids | synth mixed | synth text |
+| True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | benchmark bids | benchmark mixed | benchmark text |
 |---|---|---|---|---|---|---|---|---|
 | MILP | 0.03 | 0.07 | 0.01 | 0.01 | 0.01 | 0.11 | 0.09 | 0.05 |
 | HotCRP | 0.05 | **0.39** | 0.01 | 0.01 | 0.04 | 0.10 | 0.08 | 0.04 |
@@ -201,16 +233,23 @@ From the repo root. Needs Gurobi, `make -C RAMP/common` (sampler), and the MILP 
 uv venv --python 3.11 .venv-milp
 uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requirements-milp.txt
 
-.venv/bin/python experiments/rq2-benchmark/benchmark.py --quick                                # ~10 s
-.venv/bin/python experiments/rq2-benchmark/benchmark.py                                      # full run (defaults): all 7 methods, six datasets -> results/all7
+.venv/bin/python experiments/rq2-benchmark/benchmark.py --quick                                # quick suite of every kind -> results/quick
+.venv/bin/python experiments/rq2-benchmark/benchmark.py                                      # full run (defaults): all 7 methods, every kind -> results/all7
+.venv/bin/python experiments/rq2-benchmark/benchmark.py --data empirical --datasets preflib1 iclr2018 --out <dir>   # one kind, some datasets
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7              # writes report.md
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000                      # randomized methods, empirical data, 95% CIs (~45 min)
 .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                                        # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                            # tests
 ```
 
-`benchmark.py --help` lists the knobs (datasets, similarity models, seeds, size, methods, Q grid, PM β,
-draws, MILP rounds).
+`benchmark.py --help` lists the knobs:
+- `--data` (kinds, default `adversarial benchmark empirical`) and `--datasets` (empirical datasets);
+- `--methods`, `--maxprobs` (Q grid), `--beta` (PM-Q), `--alpha` (PM-E);
+- `--samples` / `--empirical-samples` (BvN draws), `--milp-max-iter` (MILP rounds);
+- `--seed` (HotCRP's tie-breaking shuffle) and `--quick`.
+
+Instance sizes, seeds and similarity models are fixed by the suite, so every experiment runs on the same
+instances. `drawIntervalsEmpirical.py` and `barFigureEmpirical.py` are empirical-only by design.
 
 ### MILP without CPLEX
 
