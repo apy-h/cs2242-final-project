@@ -132,6 +132,7 @@ def testDrawMetricsCountCoauthorsAndTwoCycles():
     draws = DrawMetrics(inst)
     draws.add(assignment)
     out = draws.means()
+    assert np.isnan(draws.standardErrors()["twoCyclesSe"])  # one draw: no Monte Carlo error
     assert out["coauthorCoReviews"] == 1
     assert out["twoCycles"] == 1
     assert out["regionDiversity"] == 1.0

@@ -25,7 +25,9 @@ same way. The committed results listed below predate it and are stale until reru
 6. **Gap fixes:** RQ1's real-data run never finished ICLR; RQ3(d) and RQ3(a)'s approximation study ignored
    ICLR's conflicts; RQ3(d) gave conflicted pairs a nonzero score after quantizing.
 7. **Confidence intervals:** reports show mean ± 95% CI wherever they average over instances, seeds or runs.
-   RQ4's `run.py` now also records `sdQuality`, so its rerun gives intervals for FIRM and BvN.
+   RQ4's `run.py` now also records `sdQuality`, so its rerun gives intervals for FIRM and BvN. Every
+   BvN-sampled metric (RQ1, RQ2, RQ3(a), RQ3(d)) now also records its Monte Carlo standard error
+   (`<metric>Se` columns), so a single run on a real dataset gets an interval too.
 
 ## Before you start
 

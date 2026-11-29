@@ -27,8 +27,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from assignmentMetrics import groupHitProbabilities, reviewerSetCollision
-from desiderata import CORRELATES, REAL_DESIDERATA
+from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, reviewerSetCollision, withMonteCarloSe
+from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
 from families import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
@@ -37,7 +37,8 @@ from attackTrials import drawTrials
 from reporting import writeConfig
 
 FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "seconds"])
+          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "seconds"]
+          + [f"{k}Se" for k in REAL_SAMPLED])
 
 
 def runDataset(args, index, name, writer):
@@ -78,7 +79,10 @@ def runDataset(args, index, name, writer):
                **pmCorrelates(x, ellp, ellr),
                "manipulationGain": float(np.mean(gains)), "groupMass": float(np.mean(masses)),
                "groupHitProb": float(np.mean(hits)), "groupMajorityProb": float(np.mean(majorities)),
-               "reviewerSetCollision": reviewerSetCollision(BvnSampler(x, ellr, maxprob).sampleMany(args.samples)),
+               "groupHitProbSe": meanOfProportionsSe(hits, args.groupSamples),
+               "groupMajorityProbSe": meanOfProportionsSe(majorities, args.groupSamples),
+               **withMonteCarloSe(BvnSampler(x, ellr, maxprob).sampleMany(args.samples),
+                                  lambda s: {"reviewerSetCollision": reviewerSetCollision(s)}),
                "conflictMass": float(x[conflicts].sum()), "seconds": seconds}
         writer.writerow({k: row[k] for k in FIELDS})
     print(f"{name}: {len(configs(args))} configs done", flush=True)

@@ -24,14 +24,16 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from desiderata import CORRELATES as RQ1_CORRELATES
-from desiderata import DESIDERATA, exactDesiderata, sampledDesiderata
+from assignmentMetrics import withMonteCarloSe
+from desiderata import DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from families import addFamilyArguments, configs, solve
 from instanceSynthetic import generateInstance, manipulationTrials
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
 
 FIELDS = (["instance", "seed", "family", "param", "maxprob", "reportedQuality"]
-          + list(RQ1_CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "seconds"])
+          + list(RQ1_CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "seconds"]
+          + [f"{k}Se" for k in SAMPLED])
 
 
 def runInstance(args, index, writer):
@@ -60,7 +62,7 @@ def runInstance(args, index, writer):
         row = {"instance": index, "seed": seed, "family": family, "param": param, "maxprob": maxprob,
                "reportedQuality": float((reported * x).sum()) / defaultQuality,
                **pmCorrelates(x, instance.ellp, instance.ellr),
-               **exactDesiderata(instance, x, optimalTrueQuality), **sampledDesiderata(instance, samples),
+               **exactDesiderata(instance, x, optimalTrueQuality), **withMonteCarloSe(samples, lambda s: sampledDesiderata(instance, s)),
                "manipulationGain": float(np.mean(gains)), "seconds": seconds}
         writer.writerow({k: row[k] for k in FIELDS})
     print(f"instance {index} (seed {seed}): {len(configs(args))} configs done", flush=True)

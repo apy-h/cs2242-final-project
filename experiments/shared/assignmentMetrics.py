@@ -5,6 +5,10 @@ arrays, so it works for RQ1's synthetic instances and for the real/benchmark ins
 Assignments are bool arrays: one assignment is (P x R); a stack of BvN draws is (numDraws x P x R).
 Functions that average do so over every draw and every paper.
 
+Monte Carlo error: BvN draws are random (the sampler seeds from the clock), so every sampled metric gets a
+standard error. withMonteCarloSe uses batch means, which works for any metric; meanOfProportionsSe is exact
+for a mean of independently estimated proportions.
+
 Seniority is an integer level 0..3 everywhere (MILP's scale: its seniority term sums the levels on a
 paper); a reviewer counts as senior at level >= SENIOR.
 """
@@ -13,6 +17,7 @@ import numpy as np
 from scipy import sparse
 
 SENIOR = 2  # seniority level (0..3) from which a reviewer counts as senior
+MC_BATCHES = 10  # batches for withMonteCarloSe
 
 
 def isSenior(seniority):
@@ -66,6 +71,29 @@ def reviewerSetCollision(samples):
         _, counts = np.unique(np.packbits(samples[:, paper, :], axis=1), axis=0, return_counts=True)
         collisions.append((counts * (counts - 1)).sum() / (numSamples * (numSamples - 1)))
     return float(np.mean(collisions))
+
+
+def withMonteCarloSe(samples, compute, batches=MC_BATCHES):
+    """
+    compute(samples) -> {metric: value}, plus {metric + "Se": its Monte Carlo standard error} by batch
+    means: the draws are split into `batches` equal batches, each metric is computed per batch, and
+    SE = sd(batch values) / sqrt(batches). NaN when there are too few draws for two batches of two.
+    """
+    values = compute(samples)
+    batches = min(batches, samples.shape[0] // 2)
+    if batches < 2:
+        return {**values, **{f"{k}Se": float("nan") for k in values}}
+    perBatch = [compute(chunk) for chunk in np.array_split(samples, batches)]
+    for key in list(values):
+        batchValues = np.array([b[key] for b in perBatch], dtype=float)
+        values[f"{key}Se"] = float(batchValues.std(ddof=1) / np.sqrt(batches))
+    return values
+
+
+def meanOfProportionsSe(proportions, draws):
+    """Standard error of the mean of independent proportions, each estimated from `draws` draws."""
+    p = np.asarray(proportions, dtype=float)
+    return float(np.sqrt(np.sum(p * (1 - p) / draws)) / len(p)) if len(p) else float("nan")
 
 
 def groupHitProbabilities(samples, paper, reviewers, ellp):

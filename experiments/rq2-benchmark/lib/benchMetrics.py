@@ -53,18 +53,25 @@ def exactMetrics(instance, x, defaultReportedQuality, optimalTrueQuality):
     }
 
 
+DRAW_METRICS = ("regionDiversity", "seniorCoverage", "coauthorCoReviews", "twoCycles")
+
+
 class DrawMetrics:
-    """Accumulates the per-draw metrics over integral (P x R) assignments."""
+    """
+    Accumulates the per-draw metrics over integral (P x R) assignments. The draws are independent, so
+    each mean's Monte Carlo standard error is sd / sqrt(draws) (standardErrors).
+    """
 
     def __init__(self, instance):
         self.instance = instance
         self.pairs = coauthorPairArray(instance.coauthorPairs)
         self.authorship = sparse.csr_matrix(instance.conflicts().astype(np.int32))
-        self.totals, self.count = {}, 0
+        self.totals, self.squares, self.count = {}, {}, 0
 
     def add(self, assignment):
         for k, v in self.values(assignment).items():
             self.totals[k] = self.totals.get(k, 0.0) + v
+            self.squares[k] = self.squares.get(k, 0.0) + v * v
         self.count += 1
 
     def values(self, assignment):
@@ -80,3 +87,14 @@ class DrawMetrics:
 
     def means(self):
         return {k: v / self.count for k, v in self.totals.items()}
+
+    def standardErrors(self):
+        """{metric + "Se": sd over draws / sqrt(draws)}; NaN with fewer than two draws."""
+        n = self.count
+        if n < 2:
+            return {f"{k}Se": float("nan") for k in self.totals}
+        out = {}
+        for k, total in self.totals.items():
+            variance = max(self.squares[k] - total * total / n, 0.0) / (n - 1)
+            out[f"{k}Se"] = float(np.sqrt(variance / n))
+        return out

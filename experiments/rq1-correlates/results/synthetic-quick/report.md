@@ -6,7 +6,7 @@ Directions: correlates avgMaxProb (lower = better), supportSize (higher = better
 
 ## 1. Means per method and Q
 
-Mean ± 95% CI over instances (one value per real dataset, so no interval there).
+Mean ± 95% CI over instances; on a real dataset (one run), BvN-sampled metrics show their Monte Carlo 95% interval over draws.
 
 | method | Q | reportedQuality | avgMaxProb | supportSize | entropy | l2Norm | trueQuality | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

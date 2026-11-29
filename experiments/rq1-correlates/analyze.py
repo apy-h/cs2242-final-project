@@ -28,7 +28,7 @@ import experimentPaths  # noqa: F401
 from desiderata import ALL_DESIDERATA, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS
-from reporting import directions, fmt, fmtCi, loadRows, meanCi, table
+from reporting import directions, fmt, fmtCi, loadRows, meanCi, meanCiCell, table
 
 TEXT_FIELDS = ("algorithm", "label", "param", "dataset")
 
@@ -81,8 +81,7 @@ def meansTable(rows, metrics):
         groups[row["label"], row["maxprob"]].append(row)
     order = sorted(groups, key=lambda k: (k[1], k[0]))
     keys = ["reportedQuality"] + list(metrics)
-    body = [[label, fmt(q)] + [fmtCi(*meanCi([r[k] for r in groups[label, q]])) for k in keys]
-            for label, q in order]
+    body = [[label, fmt(q)] + [meanCiCell(groups[label, q], k) for k in keys] for label, q in order]
     return table(["method", "Q"] + keys, body)
 
 
@@ -134,7 +133,8 @@ def buildReport(runDir):
         setting,
         f"Directions: correlates {directions(CORRELATES)}; desiderata {directions(desiderata)}.",
         "## 1. Means per method and Q",
-        "Mean ± 95% CI over instances (one value per real dataset, so no interval there).",
+        "Mean ± 95% CI over instances; on a real dataset (one run), BvN-sampled metrics show their Monte Carlo "
+        "95% interval over draws.",
     ]
     if "dataset" in rows[0]:  # sizes differ across real datasets, so show each one separately
         for name in dict.fromkeys(r["dataset"] for r in rows):

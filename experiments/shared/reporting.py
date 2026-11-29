@@ -61,6 +61,16 @@ def fmtCi(mean, half):
     return fmt(mean) if half is None or not math.isfinite(float(half)) else f"{fmt(mean)} ± {fmt(half)}"
 
 
+def meanCiCell(rows, key):
+    """
+    One table cell: the mean ± 95% CI over rows (instances, seeds); a single row that has a <key>Se column
+    shows its Monte Carlo interval instead (± 1.96 SE over its BvN draws).
+    """
+    if len(rows) == 1 and math.isfinite(float(rows[0].get(f"{key}Se", math.nan))):
+        return fmtCi(rows[0][key], 1.959964 * float(rows[0][f"{key}Se"]))
+    return fmtCi(*meanCi([r[key] for r in rows]))
+
+
 def directions(signs):
     """'a (higher = better), b (lower = better)' for a {metric: +1 / -1} dict."""
     return ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in signs.items())

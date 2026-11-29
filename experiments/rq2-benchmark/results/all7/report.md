@@ -2,7 +2,7 @@
 
 Directions: trueQuality (higher = better), reportedQuality (higher = better), coverage (higher = better), conflictMass (lower = better), avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better), regionDiversity (higher = better), seniorCoverage (higher = better), coauthorCoReviews (lower = better), twoCycles (lower = better).
 
-Synthetic groups: mean ± 95% CI over seeds (n = seeds); real datasets: one run each.
+Synthetic groups: mean ± 95% CI over seeds; real datasets (one run each): BvN-sampled metrics show their Monte Carlo 95% interval over draws.
 
 ## Quality loss (1 - trueQuality) by dataset group
 

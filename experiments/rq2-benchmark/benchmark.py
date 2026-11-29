@@ -22,15 +22,15 @@ from pathlib import Path
 
 import experimentPaths  # noqa: F401
 from benchInstance import realInstance
-from benchMetrics import METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
+from benchMetrics import DRAW_METRICS, METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from pmDatasets import REAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
 from similarityModelsSynthetic import SIMILARITY_MODELS, generateBenchInstance
 
-FIELDS = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
-          "seconds", "draws"] + list(METRICS)
+FIELDS = (["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
+           "seconds", "draws"] + list(METRICS) + [f"{k}Se" for k in DRAW_METRICS])
 
 
 def instances(args):
@@ -55,7 +55,7 @@ def scoreRun(instance, result, numDraws, defaultReportedQuality, optimalTrueQual
             draws.add(sampler.sample())
     else:
         draws.add(result.x > 0.5)
-    row.update(draws.means(), draws=draws.count)
+    row.update(draws.means(), **draws.standardErrors(), draws=draws.count)
     return row
 
 

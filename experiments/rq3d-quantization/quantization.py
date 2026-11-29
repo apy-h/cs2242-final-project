@@ -30,7 +30,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
+from assignmentMetrics import withMonteCarloSe
+from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
 from reporting import fmtCi, meanCi, table, writeConfig
@@ -40,8 +41,10 @@ from instanceSynthetic import generateInstance, manipulationTrials
 HERE = Path(__file__).resolve().parent
 SCHEMES = ("quantile", "uniform")
 ROBUSTNESS = [k for k in DESIDERATA if k != "trueQuality"]
+ROBUSTNESS_SE = [f"{k}Se" for k in SAMPLED]
 FIELDS = (["dataset", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta",
-           "trueQuality", "observedQuality", "conflictMass", "seconds"] + list(CORRELATES) + ROBUSTNESS)
+           "trueQuality", "observedQuality", "conflictMass", "seconds"] + list(CORRELATES) + ROBUSTNESS
+          + ROBUSTNESS_SE)
 
 
 def quantize(similarity, levels, scheme="quantile"):
@@ -114,7 +117,7 @@ def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, args):
         samples = BvnSampler(x, rq1Instance.ellr, maxprob).sampleMany(args.samples)
     else:  # deterministic: two identical draws (reviewerSetCollision needs at least two; it is 1)
         samples = np.repeat((x > 0.5)[None], 2, axis=0)
-    out.update(sampledDesiderata(rq1Instance, samples))
+    out.update(withMonteCarloSe(samples, lambda s: sampledDesiderata(rq1Instance, s)))
     trials = manipulationTrials(rq1Instance, args.trials, np.random.default_rng(rq1Instance.seed + 10_000))
     gains = []
     for paper, reviewer in trials:
@@ -122,7 +125,7 @@ def robustness(rq1Instance, x, maxprob, optimalTrue, solveOn, args):
         manipulated[paper, reviewer] = 1.0
         gains.append(solveOn(manipulated)[paper, reviewer] - x[paper, reviewer])
     out["manipulationGain"] = float(np.mean(gains))
-    return {k: out[k] for k in ROBUSTNESS}
+    return {k: out[k] for k in ROBUSTNESS + ROBUSTNESS_SE}
 
 
 def runDataset(args, item, writer):

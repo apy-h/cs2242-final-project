@@ -48,6 +48,9 @@ REAL_DESIDERATA = {
     "reviewerSetCollision": -1,
 }
 ALL_DESIDERATA = {**DESIDERATA, **REAL_DESIDERATA}
+# The desiderata estimated from BvN draws; runs also record each one's Monte Carlo standard error (<key>Se).
+SAMPLED = ("ringHitProb", "ringMajorityProb", "regionDiversity", "seniorCoverage", "reviewerSetCollision")
+REAL_SAMPLED = ("groupHitProb", "groupMajorityProb", "reviewerSetCollision")
 CORRELATES = {
     "avgMaxProb": -1,
     "supportSize": +1,

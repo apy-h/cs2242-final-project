@@ -19,7 +19,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES, DESIDERATA, exactDesiderata, sampledDesiderata
+from assignmentMetrics import withMonteCarloSe
+from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS
 from instanceSynthetic import generateInstance, manipulationTrials
 from pmBridge import pmCorrelates, runPm
@@ -27,7 +28,8 @@ from reporting import writeConfig
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "solveSeconds"])
+          + list(CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "solveSeconds"]
+          + [f"{k}Se" for k in SAMPLED])
 def runInstance(args, index, writer):
     seed = args.seed + index
     instance = generateInstance(numPapers=args.papers, numReviewers=args.reviewers, numRings=args.rings,
@@ -76,7 +78,7 @@ def runInstance(args, index, writer):
                    "param": "" if param is None else param, "label": label,
                    "reportedQuality": quality(reported, x) / defaultReportedQuality,
                    **correlates, **exactDesiderata(instance, x, optimalTrueQuality),
-                   **sampledDesiderata(instance, samples),
+                   **withMonteCarloSe(samples, lambda s: sampledDesiderata(instance, s)),
                    "manipulationGain": float(np.mean(gains)) if gains else float("nan"),
                    "solveSeconds": solveSeconds}
             writer.writerow({k: row[k] for k in FIELDS})

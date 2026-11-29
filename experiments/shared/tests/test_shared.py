@@ -6,7 +6,8 @@ import pytest
 
 from bvnSampler import BvnSampler, repairMarginals
 from pmBridge import pmCorrelates, runPm
-from assignmentMetrics import groupHitProbabilities, isSenior, regionDiversity, reviewerSetCollision, seniorCoverage
+from assignmentMetrics import (groupHitProbabilities, isSenior, meanOfProportionsSe, regionDiversity,
+                               reviewerSetCollision, seniorCoverage, withMonteCarloSe)
 from benchInstance import NUM_REGIONS, realInstance
 from pmDatasets import REAL_DATASETS, isBids, readSimilarity
 from reporting import directions, fmt, loadRows, table, writeConfig
@@ -112,3 +113,13 @@ def testGroupHitProbabilities():
     samples[:2, 0, 0] = True       # draws 0-1: one group member on the paper
     samples[0, 0, 1] = True        # draw 0: two of them, a majority of ellp = 3
     assert groupHitProbabilities(samples, 0, [0, 1], ellp=3) == (0.5, 0.25)
+
+
+def testMonteCarloStandardErrors():
+    rng = np.random.default_rng(0)
+    draws = rng.random((200, 4, 5)) < 0.3
+    out = withMonteCarloSe(draws, lambda s: {"share": float(s.mean())})
+    exact = np.sqrt(0.3 * 0.7 / draws.size)  # binomial SE of the overall share
+    assert out["share"] == pytest.approx(draws.mean()) and 0.3 * exact < out["shareSe"] < 3 * exact
+    assert np.isnan(withMonteCarloSe(draws[:3], lambda s: {"share": float(s.mean())})["shareSe"])
+    assert meanOfProportionsSe([0.5, 0.5], 100) == pytest.approx(np.sqrt(2 * 0.25 / 100) / 2)

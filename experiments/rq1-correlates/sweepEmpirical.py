@@ -26,8 +26,8 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from assignmentMetrics import groupHitProbabilities, reviewerSetCollision
-from desiderata import CORRELATES, REAL_DESIDERATA
+from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, reviewerSetCollision, withMonteCarloSe
+from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
 from benchInstance import realInstance
@@ -37,7 +37,8 @@ from attackTrials import drawTrials
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["dataset", "instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "solveSeconds"])
+          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "solveSeconds"]
+          + [f"{k}Se" for k in REAL_SAMPLED])
 
 
 def runDataset(args, index, name, writer):
@@ -101,7 +102,9 @@ def runDataset(args, index, name, writer):
                    "manipulationGain": float(np.mean(gains)),
                    "groupMass": float(np.mean([y[p, rs].sum() for (p, rs), y in zip(group, afterGroup)])),
                    "groupHitProb": float(np.mean(hits)), "groupMajorityProb": float(np.mean(majorities)),
-                   "reviewerSetCollision": reviewerSetCollision(samples),
+                   "groupHitProbSe": meanOfProportionsSe(hits, args.groupSamples),
+                   "groupMajorityProbSe": meanOfProportionsSe(majorities, args.groupSamples),
+                   **withMonteCarloSe(samples, lambda s: {"reviewerSetCollision": reviewerSetCollision(s)}),
                    "conflictMass": float(x[conflicts].sum()),
                    "solveSeconds": solveSeconds}
             writer.writerow({k: row[k] for k in FIELDS})

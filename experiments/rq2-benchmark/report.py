@@ -16,7 +16,7 @@ from pathlib import Path
 import experimentPaths  # noqa: F401
 from benchMetrics import METRICS
 from methods import METHODS, RANDOMIZED
-from reporting import directions, fmtCi, loadRows, meanCi, table
+from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
 TEXT_FIELDS = ("instance", "source", "similarityModel", "method")
 LEGACY_NAMES = {"PM": "PM-Q"}  # runs made before PM-E was added (results/quick)
@@ -44,8 +44,7 @@ def groupTable(rows):
     for row in rows:
         byMethod[methodKey(row)].append(row)
     columns = list(METRICS) + ["seconds"]
-    body = [[methodLabel(k), str(len(byMethod[k]))] + [fmtCi(*meanCi([r[c] for r in byMethod[k]]))
-                                                         for c in columns]
+    body = [[methodLabel(k), str(len(byMethod[k]))] + [meanCiCell(byMethod[k], c) for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
 
@@ -66,7 +65,8 @@ def buildReport(runDir):
     for row in rows:
         row["method"] = LEGACY_NAMES.get(row["method"], row["method"])
     sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(METRICS)}.",
-                "Synthetic groups: mean ± 95% CI over seeds (n = seeds); real datasets: one run each.",
+                "Synthetic groups: mean ± 95% CI over seeds; real datasets (one run each): BvN-sampled metrics show "
+                "their Monte Carlo 95% interval over draws.",
                 "## Quality loss (1 - trueQuality) by dataset group",
                 "How much true quality each method gives up relative to the best possible assignment.",
                 qualityShiftTable(rows)]
