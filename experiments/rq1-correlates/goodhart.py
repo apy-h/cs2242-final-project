@@ -4,8 +4,8 @@ same constraints PM/python/algorithms.py uses (paper sums == ellp, reviewer load
 0 <= x <= maxprob), plus a floor on reported quality matched to a PM run.
 
 If the correlates capture what matters, these should do at least as well as PM on the desiderata,
-since they beat PM on the correlate at the same quality. These are our own programs, not from any
-paper. Support size is not included: maximizing it is combinatorial.
+since they beat PM on the correlate at the same quality. The programs are introduced here; no prior
+work defines them. Support size is not included: maximizing it is combinatorial.
 """
 
 import gurobipy as gp
@@ -48,7 +48,8 @@ def runGoodhart(algorithm, similarity, ellp, ellr, maxprob, qualityFloor):
             for v in var:
                 model.setPWLObj(v, points.tolist(), values.tolist())
     else:
-        raise ValueError(f"unknown Goodhart algorithm {algorithm!r}; expected one of {GOODHART_ALGORITHMS}")
+        raise ValueError(f"unknown Goodhart algorithm {algorithm!r}; "
+                         f"expected one of {GOODHART_ALGORITHMS}")
     model.optimize()
     if model.Status != gp.GRB.OPTIMAL:
         raise RuntimeError(f"{algorithm} failed with Gurobi status {model.Status}")

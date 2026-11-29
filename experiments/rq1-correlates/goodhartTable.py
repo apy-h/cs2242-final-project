@@ -17,7 +17,8 @@ import csv
 import json
 from pathlib import Path
 
-from partialCorrelation import DIRECTION
+import experimentPaths  # noqa: F401
+from desiderata import DIRECTIONS
 
 PROGRAMS = [("maxEntropy", "Max entropy", "entropy"), ("minL2", "Min L2 norm", "l2Norm"),
             ("minAvgMaxProb", "Min AvgMaxProb", "avgMaxProb")]
@@ -42,7 +43,8 @@ def winLoss(runDir):
         for metric in [m for m, _ in SYNTHETIC_COLUMNS + REAL_COLUMNS] + [c for _, _, c in PROGRAMS]:
             if metric not in rows[0]:
                 continue
-            diffs = [DIRECTION[metric] * (float(r[metric]) - float(baseline[r["instance"], r["maxprob"]][metric]))
+            diffs = [DIRECTIONS[metric]
+                     * (float(r[metric]) - float(baseline[r["instance"], r["maxprob"]][metric]))
                      for r in candidates]
             counts[program, metric] = (sum(d > TOLERANCE for d in diffs), sum(d < -TOLERANCE for d in diffs),
                                        len(diffs))
@@ -60,25 +62,29 @@ def main(argv=None):
     nSynthetic = synthetic[PROGRAMS[0][0], SYNTHETIC_COLUMNS[0][0]][2]
     nReal = real[PROGRAMS[0][0], REAL_COLUMNS[0][0]][2]
 
-    cell = lambda c: f"{c[0]}/{c[1]}"  # noqa: E731
+    def cell(counts):
+        wins, losses, _ = counts
+        return f"{wins}/{losses}"
+
     with open(args.out / "rq1Goodhart.csv", "w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["program", "data", "metric", "wins", "losses", "pairs"])
         for program, _, _ in PROGRAMS:
             for data, counts in (("synthetic", synthetic), ("real", real)):
-                for (p, metric), (w, l, n) in counts.items():
+                for (p, metric), (wins, losses, pairs) in counts.items():
                     if p == program:
-                        writer.writerow([program, data, metric, w, l, n])
+                        writer.writerow([program, data, metric, wins, losses, pairs])
 
     lines = [
         r"\begin{tabular}{l cccc cccc}",
         r"\toprule",
-        rf"& \multicolumn{{4}}{{c}}{{Synthetic: collusion ring ({nSynthetic} pairs)}} & \multicolumn{{4}}{{c}}{{Real: coordinated group ({nReal} pairs)}} \\",
+        rf"& \multicolumn{{4}}{{c}}{{Synthetic: collusion ring ({nSynthetic} pairs)}} "
+        rf"& \multicolumn{{4}}{{c}}{{Real: coordinated group ({nReal} pairs)}} \\",
         r"\cmidrule(lr){2-5} \cmidrule(lr){6-9}",
         "Program & " + " & ".join(label for _, label in SYNTHETIC_COLUMNS + REAL_COLUMNS) + r" \\",
         r"\midrule",
     ]
-    for program, label, own in PROGRAMS:
+    for program, label, _ in PROGRAMS:
         cells = [cell(synthetic[program, m]) for m, _ in SYNTHETIC_COLUMNS]
         cells += [cell(real[program, m]) for m, _ in REAL_COLUMNS]
         lines.append(f"{label} & " + " & ".join(cells) + r" \\")

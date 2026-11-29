@@ -1,6 +1,6 @@
 # RQ1 report: real-quick
 
-2 real datasets (preflib1, preflib2), Q in [0.5, 1.0], 30 BVN samples, 2 single and 2 coordinated manipulation trials (groups of 3) per assignment.
+2 real datasets (preflib1, preflib2), Q in [0.5, 1.0], 30 BvN samples, 2 single and 2 coordinated manipulation trials (groups of 3) per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), manipulationGain (lower = better), reviewerSetCollision (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better).
 

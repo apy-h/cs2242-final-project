@@ -30,26 +30,12 @@ import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
+import experimentPaths  # noqa: E402,F401
+from analyze import correlation, residualize  # noqa: E402
 from correlationMatrix import CORRELATES, REAL_DESIDERATA, SYNTHETIC_DESIDERATA, loadGroups  # noqa: E402
+from desiderata import DIRECTIONS  # noqa: E402
 
 CONTROLS = ("maxprob", "reportedQuality")
-# +1 if higher is better, -1 if lower is better.
-DIRECTION = {"avgMaxProb": -1, "supportSize": 1, "entropy": 1, "l2Norm": -1,
-             "colluderMass": -1, "ringHitProb": -1, "ringMajorityProb": -1, "manipulationGain": -1,
-             "regionDiversity": 1, "seniorCoverage": 1, "reviewerSetCollision": -1,
-             "groupMass": -1, "groupHitProb": -1, "groupMajorityProb": -1}
-
-
-def residualize(values, controls):
-    design = np.column_stack([np.ones(len(values))] + controls)
-    coef, *_ = np.linalg.lstsq(design, values, rcond=None)
-    return values - design @ coef
-
-
-def correlation(a, b):
-    if np.std(a) < 1e-9 or np.std(b) < 1e-9:
-        return np.nan
-    return float(np.corrcoef(a, b)[0, 1])
 
 
 def partialBlock(groups, desiderata):
@@ -61,8 +47,8 @@ def partialBlock(groups, desiderata):
                  for k in [c for c, _ in CORRELATES] + [d for d, _ in desiderata] + list(CONTROLS)}
         controls = [ranks[k] for k in CONTROLS]
         ranks = {k: residualize(v, controls) for k, v in ranks.items()}
-        matrices.append([[DIRECTION[c] * DIRECTION[d] * correlation(ranks[c], ranks[d]) for d, _ in desiderata]
-                         for c, _ in CORRELATES])
+        matrices.append([[DIRECTIONS[c] * DIRECTIONS[d] * correlation(ranks[c], ranks[d])
+                          for d, _ in desiderata] for c, _ in CORRELATES])
     stack = np.array(matrices)
     n = stack.shape[0]
     with warnings.catch_warnings():
@@ -90,7 +76,7 @@ def partialMatrix(groups, metrics):
     """Oriented partial Spearman correlation of every metric with every other: mean over groups and
     95% t-interval half-width."""
     keys = [k for k, _ in metrics]
-    sign = np.array([DIRECTION[k] for k in keys])
+    sign = np.array([DIRECTIONS[k] for k in keys])
     matrices = []
     for rows in groups.values():
         ranks = {k: rankdata([float(r[k]) for r in rows]) for k in keys + list(CONTROLS)}
@@ -153,9 +139,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
-    noQuality = lambda desiderata: [(k, label) for k, label in desiderata if k != "trueQuality"]  # noqa: E731
-    datasets = [("Synthetic", loadGroups(args.synthetic, "instance"), noQuality(SYNTHETIC_DESIDERATA), "instances"),
-                ("Real", loadGroups(args.real, "dataset"), noQuality(REAL_DESIDERATA), "datasets")]
+    # Quality is a control, so it is not plotted.
+    synthetic = [(k, label) for k, label in SYNTHETIC_DESIDERATA if k != "trueQuality"]
+    real = [(k, label) for k, label in REAL_DESIDERATA if k != "trueQuality"]
+    datasets = [("Synthetic", loadGroups(args.synthetic, "instance"), synthetic, "instances"),
+                ("Real", loadGroups(args.real, "dataset"), real, "datasets")]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4), layout="constrained",
                              gridspec_kw={"width_ratios": [len(d) for _, _, d, _ in datasets]})
     for ax, (name, groups, desiderata, unit) in zip(axes, datasets):
@@ -169,9 +157,9 @@ def main(argv=None):
     print(f"wrote {args.out / 'rq1PartialCorrelation.pdf'}")
 
     # Sized for a 5.5in NeurIPS text width, so fonts print at their set sizes.
+    widths = [len(CORRELATES) + len(d) for _, _, d, _ in datasets]
     fig, axes = plt.subplots(1, 2, figsize=(7, 3.05), layout="constrained",
-                             gridspec_kw={"width_ratios": [len(CORRELATES) + len(d) for _, _, d, _ in datasets],
-                                          "wspace": 0.08})
+                             gridspec_kw={"width_ratios": widths, "wspace": 0.08})
     for ax, (name, groups, desiderata, unit) in zip(axes, datasets):
         metrics = CORRELATES + desiderata
         mean, half = partialMatrix(groups, metrics)

@@ -31,7 +31,8 @@ CORRELATES = [("avgMaxProb", "AvgMaxProb"), ("supportSize", "Support size"), ("e
 SYNTHETIC_DESIDERATA = [("trueQuality", "True quality"), ("colluderMass", "Colluder mass"),
                         ("ringHitProb", "Ring hit prob."), ("ringMajorityProb", "Ring majority prob."),
                         ("manipulationGain", "Manipulation gain"), ("regionDiversity", "Region diversity"),
-                        ("seniorCoverage", "Senior coverage"), ("reviewerSetCollision", "Reviewer-set collision")]
+                        ("seniorCoverage", "Senior coverage"),
+                        ("reviewerSetCollision", "Reviewer-set collision")]
 REAL_DESIDERATA = [("trueQuality", "Quality"), ("manipulationGain", "Manipulation gain"),
                    ("groupMass", "Group mass"), ("groupHitProb", "Group hit prob."),
                    ("groupMajorityProb", "Group majority prob."),

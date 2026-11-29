@@ -6,7 +6,7 @@ For every assignment it records PM's structural correlates and the ground-truth 
 One row per (instance, Q, algorithm, parameter) goes to <out>/assignments.csv; analyze.py reads it.
 
 Run from the repo root (needs Gurobi and `make -C RAMP/common` for the sampler):
-    .venv/bin/python experiments/rq1-correlates/sweep.py --quick                      # ~1 minute smoke run
+    .venv/bin/python experiments/rq1-correlates/sweep.py --quick      # ~1 minute smoke run
     .venv/bin/python experiments/rq1-correlates/sweep.py --out experiments/rq1-correlates/results/main
 """
 
@@ -27,6 +27,9 @@ from syntheticInstance import generateInstance, manipulationTrials
 
 FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
           + list(CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "solveSeconds"])
+# A Goodhart program's quality floor sits this fraction below PM-Q's quality, so solver tolerance cannot
+# make the matched program infeasible.
+FLOOR_SLACK = 1e-7
 
 
 def quality(similarity, x):
@@ -39,6 +42,21 @@ def configLabel(algorithm, param):
     if algorithm == "PME":
         return f"PME(alpha={param:g})"
     return algorithm
+
+
+def sweepConfigs(args, skipPme=False, skipGoodhart=()):
+    """(algorithm, param) for PLRA, PM-Q over the betas, PM-E over the alphas, then the Goodhart programs."""
+    return ([("PLRA", None)] + [("PMQ", b) for b in args.betas]
+            + ([] if skipPme else [("PME", a) for a in args.alphas])
+            + [(g, None) for g in args.goodhart if g not in skipGoodhart])
+
+
+def goodhartFloor(ratio, plraQuality):
+    """
+    Quality floor matching PM-Q(goodhartBeta): its quality as a fraction of PLRA's at the same Q (ratio),
+    applied to PLRA's quality on the same input.
+    """
+    return ratio * plraQuality * (1 - FLOOR_SLACK)
 
 
 def solveConfig(algorithm, param, similarity, instance, maxprob, qualityFloor=None):
@@ -58,8 +76,7 @@ def runInstance(args, index, writer):
                                  runPm("PLRA", instance.trueSimilarity, instance.ellp, instance.ellr, 1.0))
     defaultReportedQuality = quality(reported, runPm("PLRA", reported, instance.ellp, instance.ellr, 1.0))
 
-    configs = ([("PLRA", None)] + [("PMQ", b) for b in args.betas] + [("PME", a) for a in args.alphas]
-               + [(g, None) for g in args.goodhart])
+    configs = sweepConfigs(args)
     manipulatedSimilarity = []
     for paper, reviewer in trials:
         s = reported.copy()
@@ -73,16 +90,16 @@ def runInstance(args, index, writer):
             label = configLabel(algorithm, param)
             floor, manipulatedFloors = None, [None] * len(trials)
             if algorithm in GOODHART_ALGORITHMS:
-                # Match quality to PMQ(goodhartBeta) at this Q, as a fraction of PLRA's quality.
-                floor = goodhartRatio * plraQuality * (1 - 1e-7)
-                manipulatedFloors = [goodhartRatio * q * (1 - 1e-7) for q in plraManipulatedQuality]
+                floor = goodhartFloor(goodhartRatio, plraQuality)
+                manipulatedFloors = [goodhartFloor(goodhartRatio, q) for q in plraManipulatedQuality]
 
             start = time.time()
             x = solveConfig(algorithm, param, reported, instance, maxprob, floor)
             solveSeconds = time.time() - start
             manipulated = [solveConfig(algorithm, param, s, instance, maxprob, f)
                            for s, f in zip(manipulatedSimilarity, manipulatedFloors)]
-            gains = [m[paper, reviewer] - x[paper, reviewer] for (paper, reviewer), m in zip(trials, manipulated)]
+            gains = [m[paper, reviewer] - x[paper, reviewer]
+                     for (paper, reviewer), m in zip(trials, manipulated)]
 
             if algorithm == "PLRA":
                 plraQuality = quality(reported, x)
@@ -118,10 +135,11 @@ def parseArgs(argv=None):
     parser.add_argument("--maxprobs", type=float, nargs="+", default=[0.3, 0.5, 0.7, 1.0])
     parser.add_argument("--betas", type=float, nargs="+", default=[0.25, 0.5, 1.0])
     parser.add_argument("--alphas", type=float, nargs="+", default=[1.0, 3.0])
-    parser.add_argument("--goodhart", nargs="*", default=list(GOODHART_ALGORITHMS), choices=GOODHART_ALGORITHMS)
+    parser.add_argument("--goodhart", nargs="*", default=list(GOODHART_ALGORITHMS),
+                        choices=GOODHART_ALGORITHMS)
     parser.add_argument("--goodhart-beta", dest="goodhartBeta", type=float, default=0.5,
                         help="Goodhart programs match the reported quality of PMQ with this beta")
-    parser.add_argument("--samples", type=int, default=200, help="BVN draws per assignment")
+    parser.add_argument("--samples", type=int, default=200, help="BvN draws per assignment")
     parser.add_argument("--trials", type=int, default=5, help="manipulation trials per instance")
     parser.add_argument("--quick", action="store_true", help="tiny smoke run")
     args = parser.parse_args(argv)

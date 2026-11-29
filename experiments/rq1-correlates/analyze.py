@@ -33,14 +33,16 @@ from reporting import directions, fmt, loadRows, table
 TEXT_FIELDS = ("algorithm", "label", "param", "dataset")
 
 
-def _residualize(values, controls):
+def residualize(values, controls):
+    """values minus their least-squares fit on the controls (and an intercept)."""
     design = np.column_stack([np.ones(len(values))] + controls)
     coef, *_ = np.linalg.lstsq(design, values, rcond=None)
     return values - design @ coef
 
 
-def _corr(a, b):
-    if np.std(a) < 1e-12 or np.std(b) < 1e-12:
+def correlation(a, b):
+    """Pearson correlation; NaN when either side is constant (up to float noise on residualized ranks)."""
+    if np.std(a) < 1e-9 or np.std(b) < 1e-9:
         return np.nan
     return float(np.corrcoef(a, b)[0, 1])
 
@@ -60,8 +62,8 @@ def correlationTable(rows, partial, desiderata):
             for d, dSign in desiderata.items():
                 a, b = ranks[c], ranks[d]
                 if partial:
-                    a, b = _residualize(a, controls), _residualize(b, controls)
-                perPair[c, d].append(cSign * dSign * _corr(a, b))
+                    a, b = residualize(a, controls), residualize(b, controls)
+                perPair[c, d].append(cSign * dSign * correlation(a, b))
     body = []
     for d in desiderata:
         cells = [d]
@@ -117,14 +119,16 @@ def buildReport(runDir):
     # Real-data runs (realSweep.py) measure a different set of desiderata; use whichever are present.
     desiderata = {k: v for k, v in ALL_DESIDERATA.items() if k in rows[0]}
     metrics = {**CORRELATES, **desiderata}
-    if "datasets" in config:
-        setting = (f"{numInstances} real datasets ({', '.join(config['datasets'])}), Q in {config['maxprobs']}, "
-                   f"{config['samples']} BVN samples, {config['trials']} single and {config['groupTrials']} "
-                   f"coordinated manipulation trials (groups of {config['groupSize']}) per assignment.")
+    c = config
+    if "datasets" in c:
+        present = dict.fromkeys(r["dataset"] for r in rows)  # a dataset whose run did not finish is absent
+        setting = (f"{numInstances} real datasets ({', '.join(present)}), Q in {c['maxprobs']}, "
+                   f"{c['samples']} BvN samples, {c['trials']} single and {c['groupTrials']} coordinated "
+                   f"manipulation trials (groups of {c['groupSize']}) per assignment.")
     else:
-        setting = (f"{numInstances} instances, {config['papers']} papers x {config['reviewers']} reviewers, "
-                   f"{config['rings']} rings of {config['ringSize']}, Q in {config['maxprobs']}, "
-                   f"{config['samples']} BVN samples and {config['trials']} manipulation trials per assignment.")
+        setting = (f"{numInstances} instances, {c['papers']} papers x {c['reviewers']} reviewers, "
+                   f"{c['rings']} rings of {c['ringSize']}, Q in {c['maxprobs']}, "
+                   f"{c['samples']} BvN samples and {c['trials']} manipulation trials per assignment.")
     sections = [
         f"# RQ1 report: {runDir.name}",
         setting,
@@ -146,8 +150,10 @@ def buildReport(runDir):
         "when it ranks exactly like reported quality, as on real data where they are the same).",
         correlationTable(rows, True, desiderata),
         "## 4. PM vs PLRA at the same Q",
-        "Mean oriented difference (positive = PM better) and [share of (instance, Q) pairs where PM is better].",
-        pairedTable(rows, lambda r: r["algorithm"] == "PLRA", lambda r: r["algorithm"] in ("PMQ", "PME"), metrics),
+        "Mean oriented difference (positive = PM better) and [share of (instance, Q) pairs where PM is "
+        "better].",
+        pairedTable(rows, lambda r: r["algorithm"] == "PLRA", lambda r: r["algorithm"] in ("PMQ", "PME"),
+                    metrics),
     ]
     if any(r["algorithm"] in GOODHART_ALGORITHMS for r in rows):
         sections += [

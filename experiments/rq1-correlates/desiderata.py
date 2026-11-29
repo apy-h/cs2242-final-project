@@ -6,7 +6,7 @@ Exact (from the marginals x):
 - colluderMass: expected number of colluders on a ring paper (mean over ring papers).
 - conflictMass: expected number of authors reviewing their own paper (PM/ has no COI constraint).
 
-Monte Carlo (from BVN samples, because they depend on the joint distribution, not just x):
+Monte Carlo (from BvN samples, because they depend on the joint distribution, not just x):
 - ringHitProb: P(a ring paper gets >= 1 colluder).
 - ringMajorityProb: P(a ring paper gets a majority of its ellp reviewers from its ring).
 - regionDiversity: distinct regions among a paper's reviewers / min(ellp, numRegions).
@@ -52,6 +52,7 @@ CORRELATES = {
     "entropy": +1,
     "l2Norm": -1,
 }
+DIRECTIONS = {**CORRELATES, **ALL_DESIDERATA}  # every metric's direction, for orienting comparisons
 
 
 def reviewerSetCollision(samples):

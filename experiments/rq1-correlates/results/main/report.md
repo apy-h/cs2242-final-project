@@ -1,6 +1,6 @@
 # RQ1 report: main
 
-10 instances, 100 papers x 60 reviewers, 5 rings of 3, Q in [0.3, 0.5, 0.7, 1.0], 200 BVN samples and 5 manipulation trials per assignment.
+10 instances, 100 papers x 60 reviewers, 5 rings of 3, Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples and 5 manipulation trials per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), colluderMass (lower = better), ringHitProb (lower = better), ringMajorityProb (lower = better), manipulationGain (lower = better), regionDiversity (higher = better), seniorCoverage (higher = better), reviewerSetCollision (lower = better).
 

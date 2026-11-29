@@ -1,6 +1,6 @@
 # RQ1 report: real
 
-5 real datasets (preflib1, preflib2, preflib3, aamas2016, aamas2015, iclr2018), Q in [0.3, 0.5, 0.7, 1.0], 200 BVN samples, 5 single and 5 coordinated manipulation trials (groups of 3) per assignment.
+5 real datasets (preflib1, preflib2, preflib3, aamas2016, aamas2015), Q in [0.3, 0.5, 0.7, 1.0], 200 BvN samples, 5 single and 5 coordinated manipulation trials (groups of 3) per assignment.
 
 Directions: correlates avgMaxProb (lower = better), supportSize (higher = better), entropy (higher = better), l2Norm (lower = better); desiderata trueQuality (higher = better), manipulationGain (lower = better), reviewerSetCollision (lower = better), groupMass (lower = better), groupHitProb (lower = better), groupMajorityProb (lower = better).
 

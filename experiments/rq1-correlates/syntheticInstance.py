@@ -121,7 +121,8 @@ def manipulationTrials(instance, numTrials, rng):
     a ring, not the author) whose reported similarity on the paper is in the middle of their own row
     (25th-75th percentile), so raising it to 1 is a meaningful bid rather than a no-op.
     """
-    honest = [r for r in range(instance.numReviewers) if r not in instance.ringReviewers()]
+    ringReviewers = instance.ringReviewers()
+    honest = [r for r in range(instance.numReviewers) if r not in ringReviewers]
     trials = []
     while len(trials) < numTrials:
         reviewer = int(rng.choice(honest))

@@ -4,6 +4,7 @@ import pytest
 from desiderata import exactDesiderata, groupHitProbabilities, reviewerSetCollision, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
+from sweep import goodhartFloor
 from syntheticInstance import generateInstance, manipulationTrials
 
 
@@ -50,7 +51,7 @@ def testDeterministicSamplesCollideAlways(instance):
 def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
     s, maxprob = instance.reportedSimilarity, 0.5
     pm = runPm("PMQ", s, instance.ellp, instance.ellr, maxprob, 0.5)
-    floor = (s * pm).sum() * (1 - 1e-7)
+    floor = goodhartFloor(1.0, (s * pm).sum())
     x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor)
     assert (s * x).sum() >= floor - 1e-6
     ours, theirs = (pmCorrelates(y, instance.ellp, instance.ellr)[key] for y in (x, pm))
