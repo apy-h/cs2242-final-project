@@ -4,12 +4,15 @@ min L2, min AvgMaxProb) is compared with PM-Q(beta = goodhartBeta) at the same Q
 quality, one pair per (instance, Q) on synthetic data and per (dataset, Q) on real data.
 
 A cell is "wins/losses": in how many pairs the program is strictly better / strictly worse than PM-Q
-(by more than 1e-6); the remaining pairs are ties. The first column is the correlate the program targets,
-so it should always win there; those counts go to the CSV and stdout, not the table.
+(by more than 1e-6); the remaining pairs are ties. The correlate each program targets is not a column (it
+should always win there); those counts go to the CSV and stdout.
+
+The chart shows the same counts as shares of pairs: wins to the right in blue, losses to the left in red
+(figureStyle's color meanings), one row per program and outcome, synthetic and real side by side.
 
 Usage (repo root):
     .venv/bin/python experiments/rq1-correlates/goodhartTable.py
-Writes rq1Goodhart.tex and rq1Goodhart.csv to --out.
+Writes rq1Goodhart.tex, rq1Goodhart.png and rq1Goodhart.csv to --out.
 """
 
 import argparse
@@ -17,16 +20,24 @@ import csv
 import json
 from pathlib import Path
 
-import experimentPaths  # noqa: F401
-from desiderata import DIRECTIONS
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+import experimentPaths  # noqa: E402,F401
+from desiderata import DIRECTIONS  # noqa: E402
+from figureStyle import BAD, GOOD, LABELS, savePng  # noqa: E402
 
 PROGRAMS = [("maxEntropy", "Max entropy", "entropy"), ("minL2", "Min L2 norm", "l2Norm"),
             ("minAvgMaxProb", "Min AvgMaxProb", "avgMaxProb")]
-# Short labels so the table fits a 5.5in text width; the group headers say ring vs coordinated group.
-SYNTHETIC_COLUMNS = [("colluderMass", "Mass"), ("ringHitProb", "Hit"), ("ringMajorityProb", "Majority"),
-                     ("manipulationGain", "Manip.")]
-REAL_COLUMNS = [("groupMass", "Mass"), ("groupHitProb", "Hit"), ("groupMajorityProb", "Majority"),
-                ("manipulationGain", "Manip.")]
+# In figureStyle's metric order. Short labels so the table fits a 5.5in text width; the group headers say
+# ring vs coordinated group.
+SYNTHETIC_COLUMNS = [("manipulationGain", "Manip."), ("colluderMass", "Mass"), ("ringHitProb", "Hit"),
+                     ("ringMajorityProb", "Majority")]
+REAL_COLUMNS = [("manipulationGain", "Manip."), ("groupMass", "Mass"), ("groupHitProb", "Hit"),
+                ("groupMajorityProb", "Majority")]
 TOLERANCE = 1e-6
 
 
@@ -49,6 +60,32 @@ def winLoss(runDir):
             counts[program, metric] = (sum(d > TOLERANCE for d in diffs), sum(d < -TOLERANCE for d in diffs),
                                        len(diffs))
     return counts
+
+
+def drawChart(panels, path):
+    """panels: [(title, counts, columns)]. Wins (blue, right) and losses (red, left) as shares of pairs."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(10, 4.2), layout="constrained")
+    for ax, (title, counts, columns) in zip(axes, panels):
+        labels, wins, losses = [], [], []
+        for program, programLabel, _ in PROGRAMS:
+            for metric, _ in columns:
+                won, lost, pairs = counts[program, metric]
+                labels.append(f"{programLabel}: {LABELS[metric]}")
+                wins.append(won / pairs)
+                losses.append(lost / pairs)
+        y = np.arange(len(labels))[::-1]
+        ax.barh(y, wins, color=GOOD, label="better than PM-Q")
+        ax.barh(y, -np.array(losses), color=BAD, label="worse than PM-Q")
+        ax.axvline(0, color="k", linewidth=0.8)
+        for boundary in range(len(columns), len(labels), len(columns)):  # separate the programs
+            ax.axhline(len(labels) - boundary - 0.5, color="0.8", linewidth=0.6)
+        ax.set_xlim(-1, 1)
+        ax.set_xticks([-1, -0.5, 0, 0.5, 1], ["100%", "50%", "0", "50%", "100%"])
+        ax.set_yticks(y, labels, fontsize=7)
+        ax.set_xlabel("share of pairs (losses left, wins right; the rest are ties)")
+        ax.set_title(title, fontsize=9)
+    axes[0].legend(loc="lower left", fontsize=7)
+    savePng(fig, path)
 
 
 def main(argv=None):
@@ -94,6 +131,8 @@ def main(argv=None):
               f"real {cell(real[program, own])}")
     (args.out / "rq1Goodhart.tex").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
+    drawChart([(f"Synthetic: collusion ring ({nSynthetic} pairs)", synthetic, SYNTHETIC_COLUMNS),
+               (f"Real: coordinated group ({nReal} pairs)", real, REAL_COLUMNS)], args.out / "rq1Goodhart.png")
 
 
 if __name__ == "__main__":

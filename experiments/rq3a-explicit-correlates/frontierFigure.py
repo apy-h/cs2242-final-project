@@ -23,15 +23,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from analyzeFrontier import TEXT_FIELDS, interpolate  # noqa: E402
+from analyzeFrontier import FAMILY_ORDER, TEXT_FIELDS, interpolate  # noqa: E402
+from figureStyle import methodColor, methodLabel, savePng  # noqa: E402
 from reporting import loadRows  # noqa: E402
 
 # P(ring hits its paper) is left out: it shows the same ordering as colluders per ring paper.
 PANELS = [("manipulationGain", "Manipulation gain"), ("colluderMass", "Colluders per ring paper")]
-# Matplotlib's default style and color cycle (C0, C1, ...); only explicit AvgMaxProb is drawn thicker.
-FAMILIES = [("PLRA", "PLRA (cap $Q$)"), ("PMQ", "PM-Q"), ("PME", "PM-E"),
-            ("explicit-avgMaxProb", "Explicit AvgMaxProb"), ("explicit-l2", "Explicit L2"),
-            ("explicit-entropy", "Explicit entropy"), ("explicit-support", "Explicit support")]
+# Every family in figureStyle's color; only explicit AvgMaxProb is drawn thicker.
+FAMILIES = [(f, "PLRA (cap $Q$)" if f == "PLRA" else methodLabel(f)) for f in FAMILY_ORDER]
 HIGHLIGHT = "explicit-avgMaxProb"
 GRID = np.round(np.arange(0.80, 0.9801, 0.005), 3)
 
@@ -67,18 +66,18 @@ def main(argv=None):
 
     fig, axes = plt.subplots(1, len(PANELS), figsize=(9, 4), layout="constrained", sharex=True)
     for ax, (metric, label) in zip(axes, PANELS):
-        for k, (family, name) in enumerate(FAMILIES):
+        for family, name in FAMILIES:
             mean, se = curves[family, metric]
-            ax.fill_between(GRID, mean - se, mean + se, color=f"C{k}", alpha=0.2, linewidth=0)
-            ax.plot(GRID, mean, color=f"C{k}", label=name, linewidth=3 if family == HIGHLIGHT else None)
+            ax.fill_between(GRID, mean - se, mean + se, color=methodColor(family), alpha=0.2, linewidth=0)
+            ax.plot(GRID, mean, color=methodColor(family), label=name,
+                    linewidth=3 if family == HIGHLIGHT else None)
         ax.set_title(label)
         ax.set_xlabel("True quality")
         ax.set_ylim(bottom=0)
     axes[0].set_ylabel(f"Mean over {numInstances} instances (lower = more robust)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=4)
-    fig.savefig(args.out / "rq3Frontier.png", bbox_inches="tight", dpi=200)
-    print(f"wrote {args.out / 'rq3Frontier.png'}")
+    savePng(fig, args.out / "rq3Frontier.png")
 
 
 if __name__ == "__main__":

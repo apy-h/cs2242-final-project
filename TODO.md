@@ -54,8 +54,7 @@ them. Runtimes are from the previous runs; the new ones are longer (more dataset
   ```
 - [ ] **RQ1 figures and table** (seconds, after both RQ1 runs).
   ```bash
-  .venv/bin/python experiments/rq1-correlates/correlationMatrix.py
-  .venv/bin/python experiments/rq1-correlates/partialCorrelation.py
+  .venv/bin/python experiments/rq1-correlates/correlationFigures.py
   .venv/bin/python experiments/rq1-correlates/goodhartTable.py
   ```
 - [ ] **RQ2 benchmark** (~40 min; previously ~25 min without AAMAS 2016). The defaults now are the

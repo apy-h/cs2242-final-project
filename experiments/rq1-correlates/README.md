@@ -129,11 +129,13 @@ cd experiments/rq1-correlates && ../../.venv/bin/python -m pytest -q            
 `sweep.py --help` lists the knobs: instance size, rings, noise, the Q/β/α grids, samples and
 manipulation trials. Results go under `results/` and are committed, so the whole team has the same numbers.
 
-`correlationMatrix.py` draws the raw Spearman correlation heatmap of the four correlates and the desiderata,
-synthetic and real side by side (`results/figures/rq1CorrelationMatrix.png`). `partialCorrelation.py` draws
-the paper's figure, the same matrix as partial correlations controlling for Q and quality
-(`rq1PartialCorrelationFull.png`). `goodhartTable.py` writes the Goodhart test as a LaTeX table of
-wins/losses against PM-Q(β = 0.5) (`rq1Goodhart.tex`).
+`correlationFigures.py` draws the Spearman correlations of the four correlates and the desiderata,
+synthetic and real side by side, as plain and as partial correlations (controlling for Q and quality),
+each in a raw version (`rq1CorrelationRaw.png`, `rq1PartialCorrelationRaw.png`) and an oriented one where
+blue means "both better together" (`rq1CorrelationOriented.png`, `rq1PartialCorrelationOriented.png`), plus
+the oriented correlates × desiderata summary (`rq1PartialCorrelation.png`). `goodhartTable.py` writes the
+Goodhart test as a LaTeX table and a chart of wins/losses against PM-Q(β = 0.5) (`rq1Goodhart.tex`,
+`rq1Goodhart.png`). Every figure follows `experiments/shared/figureStyle.py` (metric order, colors).
 
 ## Caveats
 

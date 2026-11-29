@@ -21,11 +21,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
+from figureStyle import DATASET_COLORS, datasetLabel, savePng  # noqa: E402
 from methods import METHODS, RANDOMIZED  # noqa: E402
+from pmDatasets import REAL_DATASETS  # noqa: E402
 
-DATASETS = [("preflib1", "PrefLib 1 (bids)"), ("preflib2", "PrefLib 2 (bids)"),
-            ("preflib3", "PrefLib 3 (bids)"), ("aamas2016", "AAMAS 2016 (bids)"), ("aamas2015", "AAMAS 2015 (bids)"),
-            ("iclr2018", "ICLR 2018 (text)")]
+DATASETS = [(name, datasetLabel(name)) for name in REAL_DATASETS]
 # The desiderata only; PM's structural correlates (AvgMaxProb etc.) are not desiderata. Coverage and conflict
 # mass are left out because every method gets them exactly right.
 # Top row: the share-valued desiderata; bottom row: the rule-violation counts.
@@ -81,7 +81,8 @@ def main(argv=None):
         for k, (dataset, label) in enumerate(datasets):
             mean, low, high = np.array([values[dataset, method, metric] for method in METHODS]).T
             ax.bar(positions + (k - (len(datasets) - 1) / 2) * width, mean, width, label=label,
-                   yerr=[mean - low, high - mean], capsize=1.5, error_kw={"elinewidth": 0.8})
+                   color=DATASET_COLORS[dataset], yerr=[mean - low, high - mean], capsize=1.5,
+                   error_kw={"elinewidth": 0.8})
         if metric in ZOOMED:
             lowest = min(values[d, m, metric][1] for d, _ in datasets for m in METHODS)
             ax.set_ylim(np.floor(lowest * 20) / 20 - 0.05, 1.0)
@@ -93,8 +94,7 @@ def main(argv=None):
     handles, labels = axes.flat[0].get_legend_handles_labels()
     legendAx.legend(handles, labels, loc="center", title=f"Randomized methods at $Q = {args.maxprob:g}$;\n"
                     "error bars: 95% CI of the mean over draws")
-    fig.savefig(args.out / "rq2Bars.png", bbox_inches="tight", dpi=200)
-    print(f"wrote {args.out / 'rq2Bars.png'}")
+    savePng(fig, args.out / "rq2Bars.png")
 
 
 if __name__ == "__main__":

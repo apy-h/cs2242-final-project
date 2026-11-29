@@ -39,6 +39,28 @@ def table(header, body):
     return "\n".join(lines)
 
 
+def meanCi(values, axis=0, level=0.95):
+    """
+    Mean and the half-width of its t confidence interval over `axis`, ignoring NaNs. The half-width is NaN
+    where fewer than two values are finite.
+    """
+    import numpy as np
+    from scipy import stats
+
+    values = np.asarray(values, dtype=float)
+    n = np.isfinite(values).sum(axis=axis)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = np.nansum(values, axis=axis) / n
+        sd = np.sqrt(np.nansum((values - np.expand_dims(mean, axis)) ** 2, axis=axis) / (n - 1))
+        half = stats.t.ppf(0.5 + level / 2, np.maximum(n - 1, 1)) * sd / np.sqrt(n)
+    return mean, np.where(n >= 2, half, np.nan)
+
+
+def fmtCi(mean, half):
+    """'0.123 ± 0.045', or just the mean when there is no interval."""
+    return fmt(mean) if half is None or not math.isfinite(float(half)) else f"{fmt(mean)} ± {fmt(half)}"
+
+
 def directions(signs):
     """'a (higher = better), b (lower = better)' for a {metric: +1 / -1} dict."""
     return ", ".join(f"{k} ({'higher' if s > 0 else 'lower'} = better)" for k, s in signs.items())
