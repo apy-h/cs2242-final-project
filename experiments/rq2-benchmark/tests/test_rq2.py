@@ -190,3 +190,42 @@ def testReportOrdersKindsAndShowsRingColumnsOnlyWhereRecorded(tmp_path):
     sections = report.split("\n## ")[2:]  # after the quality-loss section
     assert [s.split(" (")[0] for s in sections] == ["adversarial", "benchmark bids", "preflib1"]
     assert ["colluderMass" in s for s in sections] == [True, False, False]
+
+
+def testBenchmarkRunsFirmOnItsOwnDraws(tmp_path):
+    """FIRM rows: its own runs as draws, no rule broken in any, correlates blank, Q shown in the report."""
+    import csv
+
+    import benchmark
+    from instances import generateAdversarial
+
+    args = benchmark.parseArgs(["--quick", "--methods", "FIRM-PLRA", "FIRM-PM-Q", "--maxprobs", "0.5",
+                                "--out", str(tmp_path)])
+    instance = generateAdversarial(numPapers=12, numReviewers=16, numRings=1, seed=3)
+    with open(tmp_path / "benchmark.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=benchmark.FIELDS, restval="")
+        writer.writeheader()
+        benchmark.runInstance(args, instance, writer)
+    with open(tmp_path / "benchmark.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["method"] for r in rows] == ["FIRM-PLRA", "FIRM-PM-Q"]
+    for row in rows:
+        assert int(row["draws"]) == args.samples and row["firmC"] != ""
+        assert float(row["coauthorCoReviews"]) == 0 and float(row["twoCycles"]) == 0  # hard rules
+        assert float(row["seniorCoverage"]) == 1 and float(row["regionDiversity"]) == 1
+        assert float(row["conflictMass"]) == 0 and abs(float(row["coverage"]) - 1) < 1e-9
+        assert row["avgMaxProb"] == "" and row["ringHitProb"] != ""
+    report = buildReport(tmp_path)
+    assert "| FIRM-PLRA (Q=0.5) |" in report and "FIRM rows" in report
+
+
+def testFirmDrawsAreKeyedOnTheInstance():
+    """runFirmMethod with the same instance stream gives the same assignments (instances.instanceRng)."""
+    from instances import generateBenchmark, instanceRng
+    from methods import runFirmMethod
+
+    instance = generateBenchmark("text", numPapers=20, numReviewers=30, seed=1)
+    first, second = (runFirmMethod(instance, "FIRM-PLRA", 0.5, 3, instanceRng(0, instance.name))
+                     for _ in range(2))
+    assert all((a == b).all() for a, b in zip(first.assignments, second.assignments))
+    assert np.allclose(first.x, np.mean(first.assignments, axis=0)) and first.x.max() <= 1

@@ -15,7 +15,7 @@ Each experiment has a README in the same format (Question, Method, Data, Results
 | Folder | Question |
 |---|---|
 | [`rq1-correlates/`](experiments/rq1-correlates/README.md) | **RQ1:** do PM's structural correlates (AvgMaxProb, entropy, support size, L2 norm) track robustness and diversity? |
-| [`rq2-benchmark/`](experiments/rq2-benchmark/README.md) | **RQ2:** how do all seven algorithms (Default, MILP, HotCRP, PLRA, PM-Q, PM-E, RAMP) compare on the same instances and metrics, across similarity models (bids, text, mixed)? |
+| [`rq2-benchmark/`](experiments/rq2-benchmark/README.md) | **RQ2:** how do all seven algorithms (Default, MILP, HotCRP, PLRA, PM-Q, PM-E, RAMP) compare on the same instances and metrics, across similarity models (bids, text, mixed)? FIRM (RQ4) runs on the same instances and metrics as an eighth method. |
 | [`rq3a-explicit-correlates/`](experiments/rq3a-explicit-correlates/README.md) | **RQ3(a):** does optimizing PM's correlates explicitly beat PM, and how fast and accurate are the approximations? |
 | [`rq3c-random-perturbation/`](experiments/rq3c-random-perturbation/README.md) | **RQ3(c):** does randomizing PM's perturbation function help, the way a random hash function does? |
 | [`rq3d-quantization/`](experiments/rq3d-quantization/README.md) | **RQ3(d):** does quantizing similarities to a few levels (PM's Theorem 3 assumption) help or hurt PM? |
@@ -60,7 +60,7 @@ How the randomized methods differ:
 | `PLRA/` | PLRA (plus fairness and institution variants) | Jecmen et al., NeurIPS 2020 | [theryanl/mitigating_manipulation_via_randomized_reviewer_assignment](https://github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment) @ `f1f382b` | Gurobi |
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** (run on Gurobi here) |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), a Python port written for this repository | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
-| `experiments/` | The experiments above, plus `shared/`: the canonical instances (`instances.py`), metric definitions (`evaluation.py`), runners for all seven methods (`methods.py`), wrappers of `PM/python` and RAMP's BvN sampler, report and figure conventions | — | — | Gurobi |
+| `experiments/` | The experiments above, plus `shared/`: the canonical instances (`instances.py`), metric definitions (`evaluation.py`), runners for all seven methods and FIRM (`methods.py`), FIRM itself (`firm.py`, `marginals.py`, `rules.py`), wrappers of `PM/python` and RAMP's BvN sampler, report and figure conventions | — | — | Gurobi |
 | `rerun/` | Scripts that rerun every experiment in parallel lanes (see `TODO.md`) | — | — | — |
 
 - **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the

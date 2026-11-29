@@ -14,7 +14,7 @@ for pidFile in logs/rerun-*.pid; do
 done
 [ "$alive" -eq 0 ] && echo "  none running"
 
-for lane in 1 2 3; do
+for lane in 1 2 3 4; do
     log="logs/lane$lane.log"
     echo "Lane $lane:"
     if [ ! -e "$log" ]; then echo "  not started"; continue; fi
