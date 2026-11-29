@@ -57,7 +57,6 @@ How the randomized methods differ:
 | `experiments/rq3d-quantization/` | **PM quantization** (our code): does quantizing continuous similarities to k levels (PM's Theorem 3 assumption) change PM's quality and robustness? See [`experiments/rq3d-quantization/README.md`](experiments/rq3d-quantization/README.md) | — | — | Gurobi |
 | `experiments/rq4-candidate-graph/` | **Random candidate graph** (our code, from the team's Nov 2 draft): sample per-paper candidate lists from PLRA/PM/RAMP marginals, then an exact MILP with every rule hard; compared with BvN. See [`experiments/rq4-candidate-graph/README.md`](experiments/rq4-candidate-graph/README.md) | — | — | Gurobi |
 | `experiments/rq3c-random-perturbation/` | **RQ3(c)** (our code): randomized perturbation functions (random global β, per-pair β) vs fixed-β PM against best-responding attackers. See [`experiments/rq3c-random-perturbation/README.md`](experiments/rq3c-random-perturbation/README.md) | — | — | Gurobi |
-| `archive/` | Retired: our own RAMP re-implementation and a Taylor (2008) Default | — | — | — |
 
 **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the probability
 cap at 1.
@@ -110,7 +109,7 @@ This is deliberate: it lets us compare the original implementations with the RAM
 |---|---|
 | PLRA | `PLRA/core/LP_TPMS.py` (original), `PM/python/algorithms.py::PLRA`, `RAMP/plra/` |
 | PM | `PM/python/algorithms.py::PMQ` (original), `RAMP/pm/` |
-| Default | `RAMP/default/` (the archived Taylor version is not in use) |
+| Default | `RAMP/default/`; the experiments use `PM/python/algorithms.py::PLRA` at Q = 1 (the same LP) |
 
 How the two PMs differ:
 
@@ -126,9 +125,19 @@ The optimization model (objective and constraints) is the same in both.
 
 ## Things to watch out for
 
-- **Solvers and licenses.** Everything except `MILP/` needs Gurobi. The pip-bundled license is limited to
-  about 2000 variables; get a free academic license (steps in [`archive/ramp-reimplementation/README.md`](archive/ramp-reimplementation/README.md)).
-  `MILP/` needs IBM CPLEX (free for academics). Never commit `*.lic` files.
+- **Solvers and licenses.** Everything except `MILP/` needs Gurobi. The license bundled with
+  `pip install gurobipy` is limited to about 2000 variables/constraints: enough for most tests, not for
+  the real datasets. To get a free academic license:
+  1. Register at <https://portal.gurobi.com> with a university email, choosing **Academic**.
+  2. Under **Licenses → Request**, choose **Academic WLS License** (it works with plain
+     `pip install gurobipy` on any machine). In the [Web License Manager](https://license.gurobi.com),
+     create an API key and download `gurobi.lic`.
+  3. Move it to your home directory (`~/gurobi.lic`).
+  4. Check: `.venv/bin/python -c "import gurobipy as gp; gp.Model()"` no longer prints the
+     "Restricted license" banner.
+
+  `MILP/` was written for IBM CPLEX; RQ2 runs it on Gurobi instead (`experiments/rq2-benchmark/milpGurobi.py`).
+  Never commit `*.lic` files.
 - **Data formats differ per repo.** `experiments/rq2-benchmark/methods.py` converts one instance into each format:
   - `RAMP/` reads five CSVs.
   - `PM/` reads `.in` text files.
