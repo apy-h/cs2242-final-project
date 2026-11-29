@@ -1,7 +1,7 @@
 """
 RQ2 benchmark: run Default, MILP, HotCRP, PLRA, PM-Q, PM-E and RAMP on the six real datasets
 (AAMAS 2015/2016 and PrefLib 1-3 = bids, ICLR 2018 = text) and on synthetic instances under each similarity generation model
-(text, bids, mixed), with synthetic metadata attached, and score them all with benchMetrics.
+(text, bids, mixed), with synthetic metadata attached, and score them all with evaluation.BENCHMARK_METRICS.
 
 Randomized methods (PLRA, PM-Q, PM-E, RAMP) are run at each cap Q and scored on BvN draws: PLRA and PM
 with plain dependent rounding (PM/python has no sampler), RAMP with its own sampler mode
@@ -22,14 +22,14 @@ from pathlib import Path
 
 import experimentPaths  # noqa: F401
 from instances import BENCHMARK_OBSERVATIONS, generateBenchmark, realInstance
-from benchMetrics import DRAW_METRICS, METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
+from evaluation import BENCHMARK_METRICS, DRAW_METRICS, DrawMetrics, exactMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from pmDatasets import REAL_DATASETS
 from methods import METHODS, runDefault, runHotcrp, runMilp, runPlra, runPme, runPmq, runRamp
 from reporting import writeConfig
 
 FIELDS = (["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method", "maxprob",
-           "seconds", "draws"] + list(METRICS) + [f"{k}Se" for k in DRAW_METRICS])
+           "seconds", "draws"] + list(BENCHMARK_METRICS) + [f"{k}Se" for k in DRAW_METRICS])
 
 
 def instances(args):

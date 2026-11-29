@@ -2,7 +2,7 @@
 Many-draw rerun of RQ2's randomized methods (PLRA, PM-Q, PM-E, RAMP) on the real datasets, for confidence
 intervals. Each method is solved once at cap Q exactly as benchmark.py does; then the sampler is run
 --draws times and every draw's desiderata are recorded: realized true quality (sum of true similarity
-over the drawn pairs / the best achievable) plus benchMetrics' per-draw metrics.
+over the drawn pairs / the best achievable) plus evaluation's per-draw metrics.
 
 Writes <out>/draws.npz (one array of per-draw values per "dataset/method/metric") and <out>/intervals.csv
 (mean, standard deviation, and the 95% confidence interval of the mean, mean +- 1.96 sd / sqrt(draws)).
@@ -22,7 +22,7 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from instances import realInstance
-from benchMetrics import DrawMetrics, optimalTrueQuality
+from evaluation import DrawMetrics, optimalTrueQuality
 from bvnSampler import BvnSampler
 from methods import RANDOMIZED_RUNNERS
 from pmDatasets import REAL_DATASETS

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from instances import Instance, attachMetadata, generateBenchmark, loadRealInstance
-from benchMetrics import METRICS, DrawMetrics
+from evaluation import BENCHMARK_METRICS, DrawMetrics
 from methods import (MILP_PYTHON, SIMILARITY_FLOOR, feasibleSimilarity, runDefault, runHotcrp, runMilp,
                      runPlra, runPme, runPmq, runRamp, writeRampDataset)
 from report import buildReport
@@ -141,9 +141,9 @@ def testDrawMetricsCountCoauthorsAndTwoCycles():
 
 def testReportOrdersMethodsAndShowsSeedIntervals(tmp_path):
     header = ["instance", "source", "similarityModel", "seed", "numPapers", "numReviewers", "method",
-              "maxprob", "seconds", "draws"] + list(METRICS)
+              "maxprob", "seconds", "draws"] + list(BENCHMARK_METRICS)
     rows = [["synthetic-text-" + str(seed), "synthetic", "text", seed, 2, 2, method, maxprob, 1, 1]
-            + [value] * len(METRICS)
+            + [value] * len(BENCHMARK_METRICS)
             for seed, value in [(0, 0.8), (1, 0.9)] for method, maxprob in [("PM-Q", 0.5), ("Default", 1.0)]]
     (tmp_path / "benchmark.csv").write_text("\n".join(",".join(map(str, r)) for r in [header] + rows) + "\n")
     report = buildReport(tmp_path)

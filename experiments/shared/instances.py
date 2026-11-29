@@ -23,12 +23,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from pmDatasets import iclrConflicts, isBids, readSimilarity
+from pmDatasets import REAL_DATASETS, iclrConflicts, isBids, readSimilarity
 
-NUM_REGIONS = 8     # synthetic regions per instance (RQ4's guarantee is stated for 8)
+NUM_REGIONS = 8     # synthetic regions per instance (FIRM's guarantee is stated for 8)
 METADATA_SEED = 0   # seed of the synthetic metadata on the empirical datasets
 KINDS = ("adversarial", "benchmark", "empirical")
 BENCHMARK_OBSERVATIONS = ("text", "bids", "mixed")
+# The synthetic instances every experiment runs on (suite), so results line up across experiments.
+SUITE_SIZE = {"adversarial": (100, 60), "benchmark": (200, 120)}   # (papers, reviewers)
+SUITE_SEEDS = {"adversarial": 10, "benchmark": 3}
+QUICK_SIZE, QUICK_SEEDS = (40, 24), 1
 
 
 @dataclass
@@ -286,6 +290,33 @@ def generateSynthetic(kind, observation=None, **kwargs):
     if kind == "benchmark":
         return generateBenchmark(observation, **kwargs)
     raise ValueError(f"unknown synthetic kind {kind!r}; expected 'adversarial' or 'benchmark'")
+
+
+def suite(kind, quick=False, seeds=None, observations=BENCHMARK_OBSERVATIONS, datasets=REAL_DATASETS):
+    """
+    The canonical instances of one kind, which every experiment runs on:
+    - adversarial: seeds 0..9, 100 papers x 60 reviewers;
+    - benchmark: every observation (text, bids, mixed) x seeds 0..2, 200 x 120;
+    - empirical: the six datasets, smallest first.
+    quick: one small (40 x 24) seed per synthetic setting, or PrefLib 1-2. seeds / observations /
+    datasets narrow the set (an experiment that needs, e.g., continuous scores passes observations).
+    """
+    if kind == "empirical":
+        names = [d for d in REAL_DATASETS if d in datasets]
+        for name in names[:2] if quick else names:
+            yield realInstance(name)
+        return
+    if kind not in SUITE_SIZE:
+        raise ValueError(f"unknown kind {kind!r}; expected one of {KINDS}")
+    numPapers, numReviewers = QUICK_SIZE if quick else SUITE_SIZE[kind]
+    seedRange = range(seeds if seeds is not None else QUICK_SEEDS if quick else SUITE_SEEDS[kind])
+    if kind == "adversarial":
+        for seed in seedRange:
+            yield generateAdversarial(numPapers=numPapers, numReviewers=numReviewers, seed=seed)
+    else:
+        for observation in observations:
+            for seed in seedRange:
+                yield generateBenchmark(observation, numPapers=numPapers, numReviewers=numReviewers, seed=seed)
 
 
 def manipulationTrials(instance, numTrials, rng):

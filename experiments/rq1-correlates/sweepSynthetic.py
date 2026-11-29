@@ -20,17 +20,16 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from assignmentMetrics import withMonteCarloSe
-from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
+from evaluation import CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, optimalTrueQuality, sampledDesiderata
 from goodhart import GOODHART_ALGORITHMS
 from instances import generateAdversarial, manipulationTrials
-from benchMetrics import optimalTrueQuality
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "solveSeconds"]
-          + [f"{k}Se" for k in SAMPLED])
+          + list(CORRELATES) + ["maxProb"] + list(RING_DESIDERATA) + ["conflictMass", "solveSeconds"]
+          + [f"{k}Se" for k in RING_SAMPLED])
 def runInstance(args, index, writer):
     seed = args.seed + index
     instance = generateAdversarial(numPapers=args.papers, numReviewers=args.reviewers, numRings=args.rings,

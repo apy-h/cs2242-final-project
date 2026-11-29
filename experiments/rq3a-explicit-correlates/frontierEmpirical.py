@@ -3,7 +3,7 @@ RQ3(a) frontier on real data: the same family sweep as frontierSynthetic.py (PLR
 alpha, and the explicit-correlate programs over lambda), on the real datasets in PM/datasets.
 
 The real datasets have no planted rings, regions or seniority, so every assignment is scored on RQ1's
-desiderata.REAL_DESIDERATA, computed as in experiments/rq1-correlates/sweepEmpirical.py:
+evaluation.ATTACK_DESIDERATA, computed as in experiments/rq1-correlates/sweepEmpirical.py:
 - quality on the real scores;
 - single-reviewer manipulation gain;
 - coordinated manipulation by a group of reviewers on one target paper (groupMass, groupHitProb,
@@ -28,7 +28,7 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, reviewerSetCollision, withMonteCarloSe
-from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
+from evaluation import ATTACK_DESIDERATA, ATTACK_SAMPLED, CORRELATES
 from families import addFamilyArguments, configs, solve
 from pmBridge import pmCorrelates, runPm
 from instances import realInstance
@@ -37,8 +37,8 @@ from attackTrials import drawTrials
 from reporting import writeConfig
 
 FIELDS = (["dataset", "instance", "seed", "family", "param", "maxprob", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "seconds"]
-          + [f"{k}Se" for k in REAL_SAMPLED])
+          + list(CORRELATES) + ["maxProb"] + list(ATTACK_DESIDERATA) + ["conflictMass", "seconds"]
+          + [f"{k}Se" for k in ATTACK_SAMPLED])
 
 
 def runDataset(args, index, name, writer):

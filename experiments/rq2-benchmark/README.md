@@ -104,7 +104,7 @@ data, not a label in the file.
   used. Ties are broken with the run's `--seed`, like HotCRP's shuffle, so it gives one reproducible
   0/1 matching. Many pairs tie on bid data, so a different seed can give a different matching.
 
-## Metrics (`benchMetrics.py`)
+## Metrics (`shared/evaluation.py`)
 
 - From the marginals:
   - `trueQuality` (vs. the best possible on the latent or true similarity);

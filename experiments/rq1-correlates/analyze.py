@@ -3,7 +3,7 @@ RQ1 analysis: read <run>/assignments.csv from sweepSynthetic.py and write <run>/
 
 Every correlation and difference is oriented so that a POSITIVE number means "a better structural
 correlate goes with a better desideratum" (or "the first method is better"), using the directions in
-desiderata.CORRELATES and desiderata.DESIDERATA.
+evaluation.CORRELATES and evaluation.RING_DESIDERATA.
 
 1. Means of every metric per method and cap Q.
 2. Spearman correlation between each correlate and each desideratum, computed within each instance
@@ -25,7 +25,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 import experimentPaths  # noqa: F401
-from desiderata import ALL_DESIDERATA, CORRELATES
+from evaluation import ALL_DESIDERATA, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import PM_ALGORITHMS
 from reporting import directions, fmt, fmtCi, loadRows, meanCi, meanCiCell, table

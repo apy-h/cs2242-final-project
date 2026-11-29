@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
-from desiderata import DIRECTIONS  # noqa: E402
+from evaluation import DIRECTIONS
 from figureStyle import BAD, GOOD, LABELS, savePng  # noqa: E402
 
 PROGRAMS = [("maxEntropy", "Max entropy", "entropy"), ("minL2", "Min L2 norm", "l2Norm"),

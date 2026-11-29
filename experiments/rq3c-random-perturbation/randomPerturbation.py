@@ -43,7 +43,7 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES
+from evaluation import CORRELATES
 from perturbation import solvePmq
 from pmBridge import pmCorrelates, runPm
 from instances import generateAdversarial, manipulationTrials, realInstance

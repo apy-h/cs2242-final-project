@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from desiderata import exactDesiderata, sampledDesiderata
+from evaluation import exactDesiderata, sampledDesiderata
 from goodhart import runGoodhart
 from pmBridge import pmCorrelates, runPm
 from sweepSetup import goodhartFloor
@@ -33,7 +33,7 @@ def testExactDesiderataOnHandBuiltAssignment(instance):
     paper, colluders = instance.ringPapers()[0]
     x[paper, colluders[0]] = 0.5
     x[paper, instance.ringPaperAuthors[0][1]] = 0.25
-    out = exactDesiderata(instance, x, optimalTrueQuality=1.0)
+    out = exactDesiderata(instance, x, bestTrueQuality=1.0)
     assert out["colluderMass"] == pytest.approx(0.5 / len(instance.ringPapers()))
     assert out["conflictMass"] == pytest.approx(0.25)
 

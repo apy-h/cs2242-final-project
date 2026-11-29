@@ -10,7 +10,7 @@ then averaged over instances. A family that never reaches a target level gets "â
 2. Per target and desideratum: which family is best, and whether the best explicit program beats
    the best PM variant (PM-Q / PM-E).
 
-Runs from frontierEmpirical.py (real datasets, with a "dataset" column) are scored on RQ1's REAL_DESIDERATA
+Runs from frontierEmpirical.py (real datasets, with a "dataset" column) are scored on RQ1's ATTACK_DESIDERATA
 and reported per dataset, since datasets are not interchangeable instances.
 
 Usage: .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-synthetic
@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 
 import experimentPaths  # noqa: F401
-from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
+from evaluation import ATTACK_DESIDERATA, CORRELATES, RING_DESIDERATA
 from reporting import directions, fmtCi, loadRows, meanCi, table
 
 TARGETS = (0.85, 0.90, 0.95)
@@ -71,12 +71,12 @@ def matchedValues(rows, metrics):
 def buildReport(runDir):
     rows = loadRows(runDir / "frontier.csv", TEXT_FIELDS)
     if "dataset" not in rows[0]:
-        return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", DESIDERATA, "##")
+        return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", RING_DESIDERATA, "##")
     sections = [f"# RQ3(a) frontier report on real data: {runDir.name}",
                 "trueQuality = quality on the real scores, relative to Default."]
     for dataset in dict.fromkeys(r["dataset"] for r in rows):
         sections.append(reportSections([r for r in rows if r["dataset"] == dataset], f"## {dataset}",
-                                       REAL_DESIDERATA, "###"))
+                                       ATTACK_DESIDERATA, "###"))
     return "\n\n".join(sections) + "\n"
 
 

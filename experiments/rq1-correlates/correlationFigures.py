@@ -33,7 +33,7 @@ from scipy.stats import rankdata  # noqa: E402
 
 import experimentPaths  # noqa: E402,F401
 from analyze import correlation, residualize  # noqa: E402
-from desiderata import CORRELATES, DESIDERATA, DIRECTIONS, REAL_DESIDERATA  # noqa: E402
+from evaluation import ATTACK_DESIDERATA, CORRELATES, DIRECTIONS, RING_DESIDERATA
 from figureStyle import (LABELS, ORIENTED_CMAP, RAW_CMAP, orderMetrics, savePng,  # noqa: E402
                          staircase)
 from pmBridge import PM_ALGORITHMS  # noqa: E402
@@ -67,9 +67,9 @@ def correlationMatrices(groups, keys, partial):
 
 def panels(args):
     """(name, groups, metric keys, unit) for the synthetic and real runs, in the shared metric order."""
-    return [("Synthetic", loadGroups(args.synthetic, "instance"), orderMetrics({**CORRELATES, **DESIDERATA}),
+    return [("Synthetic", loadGroups(args.synthetic, "instance"), orderMetrics({**CORRELATES, **RING_DESIDERATA}),
              "instances"),
-            ("Real", loadGroups(args.real, "dataset"), orderMetrics({**CORRELATES, **REAL_DESIDERATA}),
+            ("Real", loadGroups(args.real, "dataset"), orderMetrics({**CORRELATES, **ATTACK_DESIDERATA}),
              "datasets")]
 
 

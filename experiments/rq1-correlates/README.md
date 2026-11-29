@@ -21,7 +21,7 @@ or on how x *responds* when someone games their input.
    - PM-Q over Q × β;
    - PM-E over Q × α.
 3. **Structural correlates** from PM's own `PM/python/metrics.py`.
-4. **Ground-truth desiderata** (`desiderata.py`). Integral assignments are drawn with the RAMP
+4. **Ground-truth desiderata** (`shared/evaluation.py`). Integral assignments are drawn with the RAMP
    authors' BVN sampler (`RAMP/common/cpp/bvn.cpp`, baseline mode = marginal-preserving dependent
    rounding):
 

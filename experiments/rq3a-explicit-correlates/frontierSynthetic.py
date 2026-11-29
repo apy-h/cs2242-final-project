@@ -23,18 +23,16 @@ import numpy as np
 
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
-from desiderata import CORRELATES as RQ1_CORRELATES
+from evaluation import CORRELATES as RQ1_CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, optimalTrueQuality, sampledDesiderata
 from assignmentMetrics import withMonteCarloSe
-from desiderata import DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
 from families import addFamilyArguments, configs, solve
 from instances import generateAdversarial, manipulationTrials
-from benchMetrics import optimalTrueQuality
 from pmBridge import pmCorrelates, runPm
 from reporting import writeConfig
 
 FIELDS = (["instance", "seed", "family", "param", "maxprob", "reportedQuality"]
-          + list(RQ1_CORRELATES) + ["maxProb"] + list(DESIDERATA) + ["conflictMass", "seconds"]
-          + [f"{k}Se" for k in SAMPLED])
+          + list(RQ1_CORRELATES) + ["maxProb"] + list(RING_DESIDERATA) + ["conflictMass", "seconds"]
+          + [f"{k}Se" for k in RING_SAMPLED])
 
 
 def runInstance(args, index, writer):

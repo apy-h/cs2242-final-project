@@ -8,7 +8,7 @@ others. PM cannot forbid pairs, so conflicted pairs get similarity 0 (the Goodha
 them) and any leftover mass is reported as conflictMass.
 
 No regions, seniority, authorship or rings exist in these datasets, so the desiderata are
-desiderata.REAL_DESIDERATA: quality on the real scores, single-reviewer manipulation gain, coordinated
+evaluation.ATTACK_DESIDERATA: quality on the real scores, single-reviewer manipulation gain, coordinated
 manipulation by a group of reviewers on one target paper, and reviewer-set predictability.
 
 Run from the repo root (needs Gurobi and `make -C RAMP/common`):
@@ -27,7 +27,7 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from assignmentMetrics import groupHitProbabilities, meanOfProportionsSe, reviewerSetCollision, withMonteCarloSe
-from desiderata import CORRELATES, REAL_DESIDERATA, REAL_SAMPLED
+from evaluation import ATTACK_DESIDERATA, ATTACK_SAMPLED, CORRELATES
 from goodhart import GOODHART_ALGORITHMS
 from pmBridge import pmCorrelates, runPm
 from instances import realInstance
@@ -37,8 +37,8 @@ from attackTrials import drawTrials
 from sweepSetup import configLabel, goodhartFloor, quality, solveConfig, sweepConfigs
 
 FIELDS = (["dataset", "instance", "seed", "maxprob", "algorithm", "param", "label", "reportedQuality"]
-          + list(CORRELATES) + ["maxProb"] + list(REAL_DESIDERATA) + ["conflictMass", "solveSeconds"]
-          + [f"{k}Se" for k in REAL_SAMPLED])
+          + list(CORRELATES) + ["maxProb"] + list(ATTACK_DESIDERATA) + ["conflictMass", "solveSeconds"]
+          + [f"{k}Se" for k in ATTACK_SAMPLED])
 
 
 def runDataset(args, index, name, writer):

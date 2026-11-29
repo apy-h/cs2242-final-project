@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 import experimentPaths  # noqa: F401
-from benchMetrics import METRICS
+from evaluation import BENCHMARK_METRICS
 from methods import METHODS, RANDOMIZED
 from reporting import directions, fmtCi, loadRows, meanCi, meanCiCell, table
 
@@ -42,7 +42,7 @@ def groupTable(rows):
     byMethod = defaultdict(list)
     for row in rows:
         byMethod[methodKey(row)].append(row)
-    columns = list(METRICS) + ["seconds"]
+    columns = list(BENCHMARK_METRICS) + ["seconds"]
     body = [[methodLabel(k), str(len(byMethod[k]))] + [meanCiCell(byMethod[k], c) for c in columns]
             for k in sorted(byMethod, key=methodOrder)]
     return table(["method", "n"] + columns, body)
@@ -61,7 +61,7 @@ def qualityShiftTable(rows):
 
 def buildReport(runDir):
     rows = loadRows(runDir / "benchmark.csv", TEXT_FIELDS)
-    sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(METRICS)}.",
+    sections = [f"# RQ2 report: {runDir.name}", f"Directions: {directions(BENCHMARK_METRICS)}.",
                 "Synthetic groups: mean ± 95% CI over seeds; real datasets (one run each): BvN-sampled metrics show "
                 "their Monte Carlo 95% interval over draws.",
                 "## Quality loss (1 - trueQuality) by dataset group",

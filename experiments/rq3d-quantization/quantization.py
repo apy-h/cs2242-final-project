@@ -31,15 +31,15 @@ import numpy as np
 import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from assignmentMetrics import withMonteCarloSe
-from desiderata import CORRELATES, DESIDERATA, SAMPLED, exactDesiderata, sampledDesiderata
+from evaluation import CORRELATES, RING_DESIDERATA, RING_SAMPLED, exactDesiderata, sampledDesiderata
 from pmBridge import pmCorrelates, runPm
 from instances import generateBenchmark, generateAdversarial, manipulationTrials, realInstance
 from reporting import fmtCi, meanCi, table, writeConfig
 
 HERE = Path(__file__).resolve().parent
 SCHEMES = ("quantile", "uniform")
-ROBUSTNESS = [k for k in DESIDERATA if k != "trueQuality"]
-ROBUSTNESS_SE = [f"{k}Se" for k in SAMPLED]
+ROBUSTNESS = [k for k in RING_DESIDERATA if k != "trueQuality"]
+ROBUSTNESS_SE = [f"{k}Se" for k in RING_SAMPLED]
 FIELDS = (["dataset", "seed", "scheme", "levels", "distinctLevels", "method", "maxprob", "beta",
            "trueQuality", "observedQuality", "conflictMass", "seconds"] + list(CORRELATES) + ROBUSTNESS
           + ROBUSTNESS_SE)
