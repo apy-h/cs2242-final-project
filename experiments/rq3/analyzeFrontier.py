@@ -27,6 +27,7 @@ from desiderata import CORRELATES, DESIDERATA, REAL_DESIDERATA
 from reporting import directions, fmt, loadRows, table
 
 TARGETS = (0.85, 0.90, 0.95)
+TEXT_FIELDS = ("family", "dataset")
 FAMILY_ORDER = ["PLRA", "PMQ", "PME", "explicit-avgMaxProb", "explicit-l2", "explicit-entropy", "explicit-support"]
 
 
@@ -64,7 +65,7 @@ def matchedValues(rows, metrics):
 
 
 def buildReport(runDir):
-    rows = loadRows(runDir / "frontier.csv", textFields=("family", "dataset"))
+    rows = loadRows(runDir / "frontier.csv", TEXT_FIELDS)
     if "dataset" not in rows[0]:
         return reportSections(rows, f"# RQ3(a) frontier report: {runDir.name}", DESIDERATA, "##")
     sections = [f"# RQ3(a) frontier report on real data: {runDir.name}",

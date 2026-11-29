@@ -22,7 +22,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from analyzeFrontier import interpolate, loadRows  # noqa: E402
+import rq3Paths  # noqa: E402,F401
+from analyzeFrontier import TEXT_FIELDS, interpolate  # noqa: E402
+from reporting import loadRows  # noqa: E402
 
 # P(ring hits its paper) is left out: it shows the same ordering as colluders per ring paper.
 PANELS = [("manipulationGain", "Manipulation gain"), ("colluderMass", "Colluders per ring paper")]
@@ -59,7 +61,7 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=Path("experiments/rq3/results/figures"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    rows = loadRows(args.run / "frontier.csv")
+    rows = loadRows(args.run / "frontier.csv", TEXT_FIELDS)
     curves = frontiers(rows)
     numInstances = len({r["instance"] for r in rows})
 
