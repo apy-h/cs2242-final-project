@@ -6,7 +6,7 @@ input. Synthetic text is the mean ± 95% CI over seeds.
 
 Usage (repo root, after quantization.py):
     .venv/bin/python experiments/rq3d-quantization/qualityFigure.py [--run <run dir>]
-Writes rq3dQuality.png to the run directory.
+Writes rq3dQuality.png to --out.
 """
 
 import argparse
@@ -47,7 +47,9 @@ def loadQuality(path, maxprob=1.0):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--run", type=Path, default=Path("experiments/rq3d-quantization/results/main"))
+    parser.add_argument("--out", type=Path, default=Path("experiments/rq3d-quantization/results/figures"))
     args = parser.parse_args(argv)
+    args.out.mkdir(parents=True, exist_ok=True)
     quality = loadQuality(args.run / "quantization.csv")
     levels = sorted({k for (_, _, k) in quality if k != CONTINUOUS})
     xs = np.log2(levels + [levels[-1] * 2])  # continuous sits one octave past the largest k
@@ -69,7 +71,7 @@ def main(argv=None):
     ax.tick_params(labelsize=8)
     ax.grid(axis="y", linewidth=0.4, alpha=0.5)
     fig.legend(fontsize=6.5, frameon=False, loc="outside lower center", ncols=2)
-    savePng(fig, args.run / "rq3dQuality.png")
+    savePng(fig, args.out / "rq3dQuality.png")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ instances (synthetic seeds) are averaged.
 
 Usage (repo root, after run.py):
     .venv/bin/python experiments/rq4-candidate-graph/firmFigure.py [--runs <run dir> ...]
-Writes rq4Firm.png to the first run directory.
+Writes rq4Firm.png to --out.
 """
 
 import argparse
@@ -55,7 +55,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--runs", type=Path, nargs="+", default=[Path("experiments/rq4-candidate-graph/results/main"),
                                                                  Path("experiments/rq4-candidate-graph/results/preflib")])
+    parser.add_argument("--out", type=Path, default=Path("experiments/rq4-candidate-graph/results/figures"))
     args = parser.parse_args(argv)
+    args.out.mkdir(parents=True, exist_ok=True)
     summary = loadSummary(args.runs)
     datasets = [(d, label) for d, label in DATASETS
                 if all((d, o, p) in summary for o, _ in OBJECTIVES for p in ("FIRM", "BvN"))]
@@ -81,7 +83,7 @@ def main(argv=None):
     violAx.set_yticks(rows, [label for _, label in datasets], fontsize=8)
     fig.legend(*violAx.get_legend_handles_labels(), loc="outside upper center", ncols=len(OBJECTIVES),
                fontsize=7, frameon=False, title="Step-1 objective", title_fontsize=7)
-    savePng(fig, args.runs[0] / "rq4Firm.png")
+    savePng(fig, args.out / "rq4Firm.png")
 
 
 if __name__ == "__main__":

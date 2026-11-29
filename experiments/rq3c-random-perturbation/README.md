@@ -62,7 +62,7 @@ Each random arm is compared with the fixed-β and PLRA frontiers, interpolated a
 ```bash
 .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py --quick                            # ~10 s
 .venv/bin/python experiments/rq3c-random-perturbation/randomPerturbation.py --out experiments/rq3c-random-perturbation/results/main
-.venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py                                         # value of hiding f -> results/main/rq3cHiding.png
+.venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py                                         # value of hiding f -> results/figures/rq3cHiding.png
 cd experiments/rq3c-random-perturbation && ../../.venv/bin/python -m pytest -q
 ```
 

@@ -6,7 +6,7 @@ average the instances.
 
 Usage (repo root, after randomPerturbation.py):
     .venv/bin/python experiments/rq3c-random-perturbation/hidingFigure.py [--run <run dir>]
-Writes rq3cHiding.png to the run directory.
+Writes rq3cHiding.png to --out.
 """
 
 import argparse
@@ -39,7 +39,9 @@ def loadGains(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--run", type=Path, default=Path("experiments/rq3c-random-perturbation/results/main"))
+    parser.add_argument("--out", type=Path, default=Path("experiments/rq3c-random-perturbation/results/figures"))
     args = parser.parse_args(argv)
+    args.out.mkdir(parents=True, exist_ok=True)
     gains = loadGains(args.run / "rq3c.csv")
     present = [d for d, _ in gains if all((d, arm) in gains for arm, _ in ARMS)]
     datasets = [(d, dataLabel(d)) for d in orderData(present)]  # the shared dataset order, top to bottom
@@ -57,7 +59,7 @@ def main(argv=None):
     axes[0].set_yticks(rows, [label for _, label in datasets], fontsize=8)
     fig.supxlabel("Worst-case expected gain (attackers on target)", fontsize=8)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7, frameon=False)
-    savePng(fig, args.run / "rq3cHiding.png")
+    savePng(fig, args.out / "rq3cHiding.png")
 
 
 if __name__ == "__main__":
