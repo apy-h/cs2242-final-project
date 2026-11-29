@@ -8,7 +8,7 @@ _status.json. analyze_sol.parse_solution then reads <variables><variable name= v
 `lp_solver` module before running iter_solve.py's command line, so MILP/ itself is untouched.
 
 Usage (paths in the MILP config are relative to the working directory, so run from there):
-    cd MILP && ../.venv/bin/python ../experiments/rq2-benchmark/milpGurobi.py --config_file toy_config.yml \
+    cd MILP && ../.venv/bin/python ../experiments/shared/milpGurobi.py --config_file toy_config.yml \
         --add_soft_constraints --output_files_prefix ./results/toy
 """
 

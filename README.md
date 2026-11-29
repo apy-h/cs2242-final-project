@@ -136,9 +136,9 @@ The optimization model (objective and constraints) is the same in both.
   4. Check: `.venv/bin/python -c "import gurobipy as gp; gp.Model()"` no longer prints the
      "Restricted license" banner.
 
-  `MILP/` was written for IBM CPLEX; RQ2 runs it on Gurobi instead (`experiments/rq2-benchmark/milpGurobi.py`).
+  `MILP/` was written for IBM CPLEX; RQ2 runs it on Gurobi instead (`experiments/shared/milpGurobi.py`).
   Never commit `*.lic` files.
-- **Data formats differ per repo.** `experiments/rq2-benchmark/methods.py` converts one instance into each format:
+- **Data formats differ per repo.** `experiments/shared/methods.py` converts one instance into each format:
   - `RAMP/` reads five CSVs.
   - `PM/` reads `.in` text files.
   - `PLRA/` reads `.npz` files, with matrices oriented **reviewers × papers**, transposed relative to the others.

@@ -1,7 +1,7 @@
 """
 RQ3(a) frontier sweep: does explicitly optimizing a PM correlate beat PM's implicit formulation?
 
-On RQ1's synthetic adversarial instances (experiments/rq1-correlates/instanceSynthetic.py), each method family
+On RQ1's synthetic adversarial instances (experiments/shared/instanceSynthetic.py), each method family
 is swept over its knob to trace a quality-vs-randomness frontier:
 - PLRA over the cap Q; PM-Q over beta; PM-E over alpha (PM/python/algorithms.py, unmodified)
 - explicit avgMaxProb / l2 / entropy / support over lambda (explicitCorrelates.py), with

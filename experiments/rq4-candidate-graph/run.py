@@ -7,7 +7,7 @@ For each dataset and each Stage-A objective (PLRA, PM, RAMP):
 - FIRM: Stage-A LP at cap q = Q0/c with the region/senior/derated-capacity rows, then `runs` independent
   executions of Steps 2-4. Per run: quality, rule violations, number of candidate graphs (redraws), list
   attempts per paper, MILP size and time.
-- BvN baseline: the unmodified method at cap Q0 (experiments/rq2-benchmark/methods.py: PLRA and PM from PM/python,
+- BvN baseline: the unmodified method at cap Q0 (experiments/shared/methods.py: PLRA and PM from PM/python,
   RAMP from RAMP/ramp), then `bvnDraws` BvN draws (RAMP's own sampling mode for RAMP).
 
 Data: one synthetic instance (400 papers x 440 reviewers, l = 3, u = 6) whose similarity combines bids
