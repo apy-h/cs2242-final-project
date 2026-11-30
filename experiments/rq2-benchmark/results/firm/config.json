@@ -1,0 +1,35 @@
+{
+  "out": "experiments/rq2-benchmark/results/firm",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "seed": 0,
+  "methods": [
+    "FIRM-PLRA",
+    "FIRM-PM-Q",
+    "FIRM-RAMP"
+  ],
+  "maxprobs": [
+    0.5,
+    0.9
+  ],
+  "beta": 0.5,
+  "alpha": 1.0,
+  "samples": 100,
+  "empiricalSamples": 30,
+  "milpMaxIter": 10,
+  "firmC": 4,
+  "firmRho": 0.5,
+  "firmMaxGraphs": 50,
+  "quick": false
+}
