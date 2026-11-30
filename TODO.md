@@ -142,7 +142,7 @@ alternative is to stop that session, rerun the step with
 
 Runs (tick each when its folder is committed):
 - [x] rq1-adversarial
-- [ ] rq1-benchmark
+- [x] rq1-benchmark
 - [ ] rq1-empirical
 - [x] rq2
 - [x] rq2-intervals
