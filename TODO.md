@@ -147,7 +147,7 @@ Runs (tick each when its folder is committed):
 - [ ] rq2
 - [ ] rq2-intervals
 - [ ] rq2-firm
-- [ ] rq3a-frontier-adversarial
+- [x] rq3a-frontier-adversarial
 - [ ] rq3a-frontier-benchmark
 - [ ] rq3a-frontier-empirical
 - [ ] rq3a-approximation
