@@ -145,7 +145,7 @@ Runs (tick each when its folder is committed):
 - [ ] rq1-benchmark
 - [ ] rq1-empirical
 - [x] rq2
-- [ ] rq2-intervals
+- [x] rq2-intervals
 - [ ] rq2-firm
 - [x] rq3a-frontier-adversarial
 - [ ] rq3a-frontier-benchmark
