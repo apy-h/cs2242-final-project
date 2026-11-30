@@ -1,0 +1,54 @@
+{
+  "data": "benchmark",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/frontier-benchmark",
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "seed": 0,
+  "maxprob": 1.0,
+  "plraMaxprobs": [
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.85,
+    1.0
+  ],
+  "betas": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.5
+  ],
+  "alphas": [
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    5.0
+  ],
+  "correlates": [
+    "avgMaxProb",
+    "l2",
+    "entropy",
+    "support"
+  ],
+  "samples": 200,
+  "trials": 5,
+  "groupTrials": 5,
+  "groupSize": 3,
+  "groupSamples": 100,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyTrials": 3,
+  "quick": false
+}
