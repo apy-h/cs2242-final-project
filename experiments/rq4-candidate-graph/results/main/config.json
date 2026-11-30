@@ -1,19 +1,19 @@
 {
-  "out": "experiments/candidateGraph/results/main",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq4-candidate-graph/results/main",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
   "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
     "aamas2015",
     "iclr2018"
   ],
-  "syntheticModels": [
-    "text",
-    "bids",
-    "mixed"
-  ],
-  "seeds": 1,
   "seed": 0,
-  "papers": 400,
-  "reviewers": 440,
-  "regions": 8,
   "objectives": [
     "PLRA",
     "PM",
