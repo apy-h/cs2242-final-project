@@ -153,11 +153,11 @@ Runs (tick each when its folder is committed):
 - [ ] rq3a-approximation
 - [x] rq3c
 - [ ] rq3d
-- [ ] rq4
+- [x] rq4
 
 Removals (only after the replacement step is `DONE`):
 - [ ] After `rq3a-approximation`: `git rm -r experiments/rq3a-explicit-correlates/results/approx-{small,preflib,iclr}`
-- [ ] After `rq4`: `git rm -r experiments/rq4-candidate-graph/results/{document,preflib}`
+- [x] After `rq4`: `git rm -r experiments/rq4-candidate-graph/results/{document,preflib}`
 
 Reports and figures (seconds each, after all runs):
 ```bash
