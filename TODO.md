@@ -152,7 +152,7 @@ Runs (tick each when its folder is committed):
 - [ ] rq3a-frontier-empirical
 - [ ] rq3a-approximation
 - [x] rq3c
-- [ ] rq3d
+- [x] rq3d (without ICLR 2018: 1 of 13 settings in ~4.5 h; dropped)
 - [x] rq4
 
 Removals (only after the replacement step is `DONE`):
