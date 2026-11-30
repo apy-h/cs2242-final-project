@@ -1,21 +1,19 @@
 {
-  "out": "experiments/rq2/results/all7",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq2-benchmark/results/all7",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
   "datasets": [
-    "aamas2015",
-    "iclr2018",
     "preflib1",
     "preflib2",
-    "preflib3"
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
   ],
-  "syntheticModels": [
-    "text",
-    "bids",
-    "mixed"
-  ],
-  "seeds": 3,
   "seed": 0,
-  "papers": 200,
-  "reviewers": 120,
   "methods": [
     "Default",
     "MILP",
@@ -32,7 +30,10 @@
   "beta": 0.5,
   "alpha": 1.0,
   "samples": 100,
-  "realSamples": 30,
+  "empiricalSamples": 30,
   "milpMaxIter": 10,
+  "firmC": 4,
+  "firmRho": 0.5,
+  "firmMaxGraphs": 50,
   "quick": false
 }
