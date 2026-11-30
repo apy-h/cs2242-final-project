@@ -1,14 +1,15 @@
 {
-  "out": "experiments/rq1/results/main",
-  "instances": 10,
+  "data": "adversarial",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq1-correlates/results/adversarial",
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
   "seed": 0,
-  "papers": 100,
-  "reviewers": 60,
-  "ellp": 3,
-  "ellr": 6,
-  "rings": 5,
-  "ringSize": 3,
-  "noise": 0.05,
   "maxprobs": [
     0.3,
     0.5,
@@ -32,5 +33,13 @@
   "goodhartBeta": 0.5,
   "samples": 200,
   "trials": 5,
+  "groupTrials": 5,
+  "groupSize": 3,
+  "groupSamples": 100,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyTrials": 3,
+  "heavySamples": 100,
   "quick": false
 }
