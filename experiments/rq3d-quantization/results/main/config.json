@@ -1,9 +1,9 @@
 {
-  "out": "experiments/quantization/results/main",
-  "datasets": [
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3d-quantization/results/main",
+  "data": [
     "adversarial",
-    "synthetic-text",
-    "iclr2018"
+    "benchmark",
+    "empirical"
   ],
   "levels": [
     2,
@@ -22,10 +22,15 @@
     1.0
   ],
   "beta": 0.5,
-  "seeds": 5,
-  "papers": 100,
-  "reviewers": 60,
   "samples": 200,
   "trials": 5,
-  "quick": false
+  "groupTrials": 5,
+  "groupSize": 3,
+  "groupSamples": 100,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyTrials": 3,
+  "quick": false,
+  "report": null
 }
