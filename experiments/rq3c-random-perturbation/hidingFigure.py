@@ -61,7 +61,10 @@ def main(argv=None):
     fig.supxlabel("Worst-case expected gain (attackers on target)", fontsize=8)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7,
                frameon=False)
-    savePng(fig, args.out / "rq3cHiding.png")
+    savePng(fig, args.out / "rq3cHiding.png",
+            caption="No error bars: gains are exact expectations over the drawn perturbation (no sampling); "
+                    "adversarial and benchmark points\nare means over their instances, empirical points "
+                    "single instances.")
 
 
 if __name__ == "__main__":

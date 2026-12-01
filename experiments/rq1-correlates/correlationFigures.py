@@ -40,6 +40,8 @@ from pmBridge import PM_ALGORITHMS  # noqa: E402
 from reporting import meanCi  # noqa: E402
 
 CONTROLS = ("maxprob", "reportedQuality")
+STAR_CAPTION = ("*: the 95% CI of the mean correlation over the panel's $n$ instances excludes 0. "
+                "Correlations are computed within each instance, so this spread is between instances.")
 CORRELATE_LIST = orderMetrics(CORRELATES)
 
 
@@ -105,7 +107,7 @@ def drawPair(data, partial, oriented, path):
     bar = fig.colorbar(im, ax=axes, shrink=0.7, aspect=25)
     bar.set_label(f"{kind}\n({meaning})", fontsize=6.5)
     bar.ax.tick_params(labelsize=6)
-    savePng(fig, path)
+    savePng(fig, path, caption=STAR_CAPTION)
 
 
 def drawBlock(data, path, csvDir):
@@ -137,7 +139,7 @@ def drawBlock(data, path, csvDir):
                 writer.writerow([c] + [f"{v:.4f}" for v in block[i]] + [f"{v:.4f}" for v in blockHalf[i]])
     fig.colorbar(im, ax=axes, label="Partial Spearman correlation\n(oriented: + = both better together)",
                  shrink=0.9)
-    savePng(fig, path)
+    savePng(fig, path, caption=STAR_CAPTION)
 
 
 def writeRawCsv(data, csvDir):

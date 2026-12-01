@@ -116,7 +116,7 @@ def empiricalValues(rows, intervalsPath, panels, maxprob, firmMethod):
     return out
 
 
-def drawFigure(values, panels, path, legendTitle):
+def drawFigure(values, panels, path, legendTitle, caption):
     """One bar chart per panel (methods on the x-axis, one bar per dataset) plus a legend panel."""
     datasets = orderData(key[0] for key in values)
     methods = [m for m in BAR_METHODS if any((d, m, panels[0][0]) in values for d in datasets)]
@@ -128,9 +128,14 @@ def drawFigure(values, panels, path, legendTitle):
         for k, dataset in enumerate(datasets):
             cells = [values.get((dataset, m, metric), (np.nan,) * 3) for m in methods]
             mean, low, high = np.array(cells).T
-            ax.bar(positions + (k - (len(datasets) - 1) / 2) * width, mean, width, label=dataLabel(dataset),
-                   color=dataColor(dataset), yerr=[mean - low, high - mean], capsize=1.5,
-                   error_kw={"elinewidth": 0.8})
+            x = positions + (k - (len(datasets) - 1) / 2) * width
+            ax.bar(x, mean, width, label=dataLabel(dataset), color=dataColor(dataset))
+            # Error bars only where there is an interval: deterministic methods have none to show.
+            withInterval = high > low
+            if withInterval.any():
+                ax.errorbar(x[withInterval], mean[withInterval],
+                            yerr=[(mean - low)[withInterval], (high - mean)[withInterval]],
+                            fmt="none", ecolor="k", elinewidth=0.8, capsize=1.5)
         if metric in ZOOMED:
             lowest = np.nanmin([values[key][1] for key in values if key[2] == metric])
             ax.set_ylim(np.floor(lowest * 20) / 20 - 0.05, 1.0)
@@ -140,7 +145,7 @@ def drawFigure(values, panels, path, legendTitle):
         ax.axis("off")
     handles, labels = axes.flat[0].get_legend_handles_labels()
     axes.flat[len(panels)].legend(handles, labels, loc="center", title=legendTitle)
-    savePng(fig, path)
+    savePng(fig, path, caption=caption)
 
 
 def main(argv=None):
@@ -164,15 +169,22 @@ def main(argv=None):
         panels = PANELS + (RING_PANELS if kind == "adversarial" else [])
         if kind == "empirical":
             values = empiricalValues(rows, args.draws / "intervals.csv", panels, args.maxprob, args.firmMethod)
-            errors = "error bars: 95% CI over draws\n(FIRM: ±1.96 SE; none for deterministic methods)"
+            caption = (r"Error bars: 95% CI of the mean over $m$ draws of one fixed dataset, "
+                       r"$\bar{x} \pm 1.96\, s/\sqrt{m}$ ($m = 10^4$ BvN draws; FIRM: $m = 30$)." "\n"
+                       "Each dataset is a single instance, so only sampling error exists; deterministic "
+                       "methods (Default, MILP, HotCRP) have none.")
         else:
             values = syntheticValues(rows, kind, panels, args.maxprob, args.firmMethod)
-            errors = "error bars: 95% CI over instances"
+            n = len({r["instance"] for r in rows if r.get("kind") == kind
+                     and rowDataset(r, kind) == orderData(k[0] for k in values)[0]}) if values else 0
+            caption = (r"Error bars: 95% CI of the mean over the dataset's $n$ instances, "
+                       rf"$\bar{{x}} \pm t_{{0.975,\,n-1}}\, s/\sqrt{{n}}$ ($n = {n}$)." "\n"
+                       "The spread is between instances (seeds), which dominates the sampling error within each.")
         if not values:
             print(f"{kind}: no rows, skipped")
             continue
-        title = f"Randomized methods and FIRM at $Q = {args.maxprob:g}$;\n{errors}"
-        drawFigure(values, panels, args.out / f"rq2Bars{kind.capitalize()}.png", title)
+        title = f"Randomized methods and FIRM at $Q = {args.maxprob:g}$"
+        drawFigure(values, panels, args.out / f"rq2Bars{kind.capitalize()}.png", title, caption)
 
 
 if __name__ == "__main__":

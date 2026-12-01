@@ -46,13 +46,21 @@ CORRELATE_KEYS = ("avgMaxProb", "supportSize", "entropy", "l2Norm")
 DATASET_LABELS = {"preflib1": "PrefLib 1", "preflib2": "PrefLib 2", "preflib3": "PrefLib 3",
                   "aamas2016": "AAMAS 2016", "aamas2015": "AAMAS 2015", "iclr2018": "ICLR 2018"}
 DATASET_KIND = {name: "text" if name == "iclr2018" else "bids" for name in EMPIRICAL_DATASETS}
-# One color per dataset of every kind: greys for the synthetic kinds (dark = adversarial), Dark2 hues for
-# the empirical datasets.
-DATASET_COLORS = {"adversarial": "#252525", "benchmark text": "#555555", "benchmark bids": "#7f7f7f",
-                  "benchmark mixed": "#a6a6a6",
-                  **dict(zip(EMPIRICAL_DATASETS, ["#1b9e77", "#66a61e", "#e6ab02", "#7570b3", "#a6761d", "#e7298a"]))}
-SYNTHETIC_LABELS = {"adversarial": "Adversarial (synthetic)", "benchmark text": "Benchmark text (synthetic)",
-                    "benchmark bids": "Benchmark bids (synthetic)", "benchmark mixed": "Benchmark mixed (synthetic)"}
+# One color per dataset, one hue family per kind of data, so a dataset's kind reads from its color:
+# - adversarial: purple;
+# - benchmark: oranges, dark -> light (text, bids, mixed);
+# - empirical: greens for PrefLib 1-3 (dark -> light), teals for AAMAS 2016 / 2015 (dark, light), and a
+#   deep teal-blue for ICLR 2018, the one text-score dataset.
+# Red and blue stay reserved for GOOD / BAD. Built in OKLCH (lightness 0.47-0.78, chroma >= 0.10) and
+# checked: every pair adjacent in DATA_ORDER is >= 14 OKLab dE apart under protan/deutan simulation and
+# >= 15 for normal vision.
+DATASET_COLORS = {"adversarial": "#863ca4",
+                  "benchmark text": "#933d08", "benchmark bids": "#c76b00", "benchmark mixed": "#eaa82b",
+                  "preflib1": "#0e6d2c", "preflib2": "#4a9c42", "preflib3": "#89c963",
+                  "aamas2016": "#0f9485", "aamas2015": "#4fccc5", "iclr2018": "#036b9a"}
+# Adversarial and benchmark instances are synthetic by definition, so their labels need not say so.
+SYNTHETIC_LABELS = {"adversarial": "Adversarial", "benchmark text": "Benchmark text",
+                    "benchmark bids": "Benchmark bids", "benchmark mixed": "Benchmark mixed"}
 DATA_ORDER = (*SYNTHETIC_LABELS, *EMPIRICAL_DATASETS)
 # Names used by runs made before the adversarial / benchmark split.
 DATA_ALIASES = {"synthetic": "adversarial", **{f"synthetic{sep}{o}": f"benchmark {o}"
@@ -116,7 +124,7 @@ def dataColor(name):
 
 
 def dataLabel(name):
-    """Display label of any dataset: 'Adversarial (synthetic)', 'ICLR 2018 (text)', ..."""
+    """Display label of any dataset: 'Adversarial', 'ICLR 2018 (text)', ..."""
     key = dataKey(name)
     if key in SYNTHETIC_LABELS:
         return SYNTHETIC_LABELS[key]
@@ -183,9 +191,20 @@ def staircase(ax, mean, labels, cmap, stars=None, split=None, title=None, fontsi
     return im
 
 
-def savePng(fig, path, dpi=200):
+def savePng(fig, path, dpi=200, caption=None):
+    """
+    Save as PNG. caption: a short note set in the bottom-left corner, below everything else, stating
+    what the figure's error bars or bands are (one kind per figure) and why.
+    """
     import matplotlib.pyplot as plt
 
+    if caption:
+        # Below the lowest artist (legends placed outside the axes can sit below the figure's edge).
+        fig.set_dpi(dpi)  # lay out at the saving resolution, so positions match the saved file
+        fig.canvas.draw()  # place everything (constrained layout ignores the caption, so nothing moves)
+        bottom = fig.get_tightbbox(fig.canvas.get_renderer()).y0 / fig.get_figheight()
+        fig.text(0.0, bottom - 0.01, caption, ha="left", va="top", fontsize=7, color="0.25",
+                 transform=fig.transFigure)
     fig.savefig(path, bbox_inches="tight", dpi=dpi)
     plt.close(fig)
     print(f"wrote {path}")

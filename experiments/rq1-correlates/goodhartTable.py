@@ -91,7 +91,8 @@ def drawChart(panels, path):
         ax.set_xlabel("share of pairs (losses left, wins right; the rest are ties)")
         ax.set_title(title, fontsize=9)
     axes[0].legend(loc="lower left", fontsize=7)
-    savePng(fig, path)
+    savePng(fig, path, caption="No error bars: bars are shares of (instance, Q) pairs where the program is "
+            "strictly better or worse than PM-Q (|difference| > $10^{-6}$), counts rather than estimates.")
 
 
 def main(argv=None):

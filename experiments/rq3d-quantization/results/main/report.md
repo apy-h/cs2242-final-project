@@ -2,7 +2,7 @@
 
 Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality is measured on the original similarity: trueQuality vs. the best possible, observedQuality vs. Default on the unquantized input.
 
-## Adversarial (synthetic)
+## Adversarial
 
 | method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm | colluderMass | ringHitProb | ringMajorityProb | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision | groupMass | groupHitProb | groupMajorityProb |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Each value is the mean ± 95% CI over seeds (one value for ICLR 2018). Quality i
 | PMQ Q=1 | uniform k=32 | 33 | 0.898 ± 0.00208 | 0.896 ± 0.00165 | 0.414 ± 0.00434 | 1.41e+03 ± 39 | 401 ± 6.82 | 9.37 ± 0.0972 | 0.967 ± 0.0217 | 0.766 ± 0.0109 | 0.2 ± 0.0168 | 0.409 ± 0.0174 | 0.736 ± 0.0214 | 0.888 ± 0.032 | 0.0153 ± 0.0012 | 1.12 ± 0.0334 | 0.813 ± 0.0201 | 0.298 ± 0.0144 |
 | PMQ Q=1 | continuous | 5680 | 0.898 ± 0.00204 | 0.896 ± 0.00161 | 0.414 ± 0.00453 | 1.41e+03 ± 36.9 | 401 ± 6.66 | 9.37 ± 0.0965 | 0.971 ± 0.0212 | 0.766 ± 0.00652 | 0.202 ± 0.0141 | 0.412 ± 0.0172 | 0.736 ± 0.0207 | 0.887 ± 0.0314 | 0.0154 ± 0.00113 | 1.13 ± 0.0331 | 0.816 ± 0.025 | 0.293 ± 0.0193 |
 
-## Benchmark text (synthetic)
+## Benchmark text
 
 | method | input | distinct levels | trueQuality | observedQuality | avgMaxProb | supportSize | entropy | l2Norm | manipulationGain | regionDiversity | seniorCoverage | reviewerSetCollision | groupMass | groupHitProb | groupMajorityProb |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

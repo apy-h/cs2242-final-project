@@ -2,7 +2,7 @@
 
 Gains = expected number of attackers on the target after the attack minus before (lower = more robust). worstGain: the attacker best-responds to the family without seeing the draw. valueOfHidingF = (attacker who sees the draw) - (attacker who does not). Adversarial and benchmark rows average over seeds (mean ± 95% CI).
 
-## Adversarial (synthetic)
+## Adversarial
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.901 ± 0.000844 | 1.56 ± 0.113 | 1.56 ± 0.113 | 0 ± 0 | 0.961 ± 0.0266 | 0.834 ± 0.0112 | 0.497 ± 0.00293 | – |
 | per-pair beta | U[0.1,1] | 0.905 ± 0.00137 | 1.5 ± 0.101 | 1.64 ± 0.0776 | 0.141 ± 0.045 | 0.933 ± 0.0258 | 0.783 ± 0.012 | 0.527 ± 0.00638 | 0.0359 ± 0.000239 |
 
-## Benchmark text (synthetic)
+## Benchmark text
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.917 ± 0.00464 | 1.65 ± 0.0204 | 1.65 ± 0.0204 | 0 ± 0 | 0.95 ± 0.043 | – | 0.391 ± 0.00982 | – |
 | per-pair beta | U[0.1,1] | 0.922 ± 0.00337 | 1.5 ± 0.142 | 1.79 ± 0.435 | 0.287 ± 0.314 | 0.909 ± 0.129 | – | 0.426 ± 0.0173 | 0.156 ± 0.00539 |
 
-## Benchmark bids (synthetic)
+## Benchmark bids
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Gains = expected number of attackers on the target after the attack minus before
 | A_mix | average of fixed | 0.898 ± 0.00374 | 1.4 ± 0.329 | 1.4 ± 0.329 | 0 ± 0 | 0.93 ± 0.179 | – | 0.628 ± 0.0187 | – |
 | per-pair beta | U[0.1,1] | 0.904 ± 0.00689 | 1.52 ± 0.101 | 1.73 ± 0.471 | 0.215 ± 0.49 | 0.944 ± 0.103 | – | 0.702 ± 0.00793 | 0.15 ± 0.00692 |
 
-## Benchmark mixed (synthetic)
+## Benchmark mixed
 
 | arm | param | quality | worstGain | awareWorstGain | valueOfHidingF | groupHitProb | ringHitProb | avgMaxProb | solve s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -188,24 +188,24 @@ Lower is better for every metric here. '–' = the frontier does not reach that 
 
 | dataset | random arm | quality | metric | random arm | fixed beta at same quality | PLRA at same quality | A_mix |
 |---|---|---|---|---|---|---|---|
-| Adversarial (synthetic) | random beta | 0.901 | worstGain | 1.56 ± 0.113 | 1.38 ± 0.0873 | 1.12 ± 0.0156 | 1.56 ± 0.113 |
-| Adversarial (synthetic) | random beta | 0.901 | groupHitProb | 0.872 ± 0.0214 | 0.907 ± 0.0317 | 0.875 ± 0.0201 | 0.961 ± 0.0266 |
-| Adversarial (synthetic) | random beta | 0.901 | ringHitProb | 0.778 ± 0.00746 | 0.785 ± 0.0111 | 0.645 ± 0.00747 | 0.834 ± 0.0112 |
-| Adversarial (synthetic) | per-pair beta | 0.905 | worstGain | 1.5 ± 0.101 | 1.43 ± 0.0977 | 1.15 ± 0.0148 | – |
-| Adversarial (synthetic) | per-pair beta | 0.905 | groupHitProb | 0.933 ± 0.0258 | 0.914 ± 0.0299 | 0.888 ± 0.024 | – |
-| Adversarial (synthetic) | per-pair beta | 0.905 | ringHitProb | 0.783 ± 0.012 | 0.797 ± 0.0114 | 0.657 ± 0.00576 | – |
-| Benchmark text (synthetic) | random beta | 0.917 | worstGain | 1.65 ± 0.0204 | 1.46 ± 0.0109 | – | 1.65 ± 0.0204 |
-| Benchmark text (synthetic) | random beta | 0.917 | groupHitProb | 0.866 ± 0.0277 | 0.914 ± 0.0228 | – | 0.95 ± 0.043 |
-| Benchmark text (synthetic) | per-pair beta | 0.922 | worstGain | 1.5 ± 0.142 | 1.58 ± 0.0617 | – | – |
-| Benchmark text (synthetic) | per-pair beta | 0.922 | groupHitProb | 0.909 ± 0.129 | 0.927 ± 0.021 | – | – |
-| Benchmark bids (synthetic) | random beta | 0.898 | worstGain | 1.4 ± 0.329 | 1.48 ± 0.273 | 1.64 ± 0.371 | 1.4 ± 0.329 |
-| Benchmark bids (synthetic) | random beta | 0.898 | groupHitProb | 0.915 ± 0.0707 | 0.958 ± 0.0459 | 1 ± 0 | 0.93 ± 0.179 |
-| Benchmark bids (synthetic) | per-pair beta | 0.904 | worstGain | 1.52 ± 0.101 | 1.5 ± 0.279 | 1.67 ± 0.44 | – |
-| Benchmark bids (synthetic) | per-pair beta | 0.904 | groupHitProb | 0.944 ± 0.103 | 0.965 ± 0.0434 | 1 ± 0 | – |
-| Benchmark mixed (synthetic) | random beta | 0.884 | worstGain | 1.83 ± 0.296 | 1.67 ± 0.204 | 1.42 ± 0.0317 | 1.83 ± 0.296 |
-| Benchmark mixed (synthetic) | random beta | 0.884 | groupHitProb | 0.919 ± 0.0274 | 0.967 ± 0.0514 | 0.971 ± 0.0331 | 0.987 ± 0.0379 |
-| Benchmark mixed (synthetic) | per-pair beta | 0.889 | worstGain | 1.82 ± 0.387 | 1.71 ± 0.193 | 1.45 ± 0.0553 | – |
-| Benchmark mixed (synthetic) | per-pair beta | 0.889 | groupHitProb | 0.961 ± 0.0696 | 0.969 ± 0.0475 | 0.982 ± 0.0237 | – |
+| Adversarial | random beta | 0.901 | worstGain | 1.56 ± 0.113 | 1.38 ± 0.0873 | 1.12 ± 0.0156 | 1.56 ± 0.113 |
+| Adversarial | random beta | 0.901 | groupHitProb | 0.872 ± 0.0214 | 0.907 ± 0.0317 | 0.875 ± 0.0201 | 0.961 ± 0.0266 |
+| Adversarial | random beta | 0.901 | ringHitProb | 0.778 ± 0.00746 | 0.785 ± 0.0111 | 0.645 ± 0.00747 | 0.834 ± 0.0112 |
+| Adversarial | per-pair beta | 0.905 | worstGain | 1.5 ± 0.101 | 1.43 ± 0.0977 | 1.15 ± 0.0148 | – |
+| Adversarial | per-pair beta | 0.905 | groupHitProb | 0.933 ± 0.0258 | 0.914 ± 0.0299 | 0.888 ± 0.024 | – |
+| Adversarial | per-pair beta | 0.905 | ringHitProb | 0.783 ± 0.012 | 0.797 ± 0.0114 | 0.657 ± 0.00576 | – |
+| Benchmark text | random beta | 0.917 | worstGain | 1.65 ± 0.0204 | 1.46 ± 0.0109 | – | 1.65 ± 0.0204 |
+| Benchmark text | random beta | 0.917 | groupHitProb | 0.866 ± 0.0277 | 0.914 ± 0.0228 | – | 0.95 ± 0.043 |
+| Benchmark text | per-pair beta | 0.922 | worstGain | 1.5 ± 0.142 | 1.58 ± 0.0617 | – | – |
+| Benchmark text | per-pair beta | 0.922 | groupHitProb | 0.909 ± 0.129 | 0.927 ± 0.021 | – | – |
+| Benchmark bids | random beta | 0.898 | worstGain | 1.4 ± 0.329 | 1.48 ± 0.273 | 1.64 ± 0.371 | 1.4 ± 0.329 |
+| Benchmark bids | random beta | 0.898 | groupHitProb | 0.915 ± 0.0707 | 0.958 ± 0.0459 | 1 ± 0 | 0.93 ± 0.179 |
+| Benchmark bids | per-pair beta | 0.904 | worstGain | 1.52 ± 0.101 | 1.5 ± 0.279 | 1.67 ± 0.44 | – |
+| Benchmark bids | per-pair beta | 0.904 | groupHitProb | 0.944 ± 0.103 | 0.965 ± 0.0434 | 1 ± 0 | – |
+| Benchmark mixed | random beta | 0.884 | worstGain | 1.83 ± 0.296 | 1.67 ± 0.204 | 1.42 ± 0.0317 | 1.83 ± 0.296 |
+| Benchmark mixed | random beta | 0.884 | groupHitProb | 0.919 ± 0.0274 | 0.967 ± 0.0514 | 0.971 ± 0.0331 | 0.987 ± 0.0379 |
+| Benchmark mixed | per-pair beta | 0.889 | worstGain | 1.82 ± 0.387 | 1.71 ± 0.193 | 1.45 ± 0.0553 | – |
+| Benchmark mixed | per-pair beta | 0.889 | groupHitProb | 0.961 ± 0.0696 | 0.969 ± 0.0475 | 0.982 ± 0.0237 | – |
 | PrefLib 1 (bids) | random beta | 0.884 | worstGain | 1.91 | 1.85 | 1.44 | 1.91 |
 | PrefLib 1 (bids) | random beta | 0.884 | groupHitProb | 0.954 | 0.989 | 1 | 0.99 |
 | PrefLib 1 (bids) | per-pair beta | 0.885 | worstGain | 1.97 | 1.85 | 1.43 | – |

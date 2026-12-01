@@ -81,8 +81,11 @@ def main(argv=None):
                + [Line2D([], [], color="k", linestyle=LINESTYLES[s], label=f"{s} bins") for s in SCHEMES]
                + [Line2D([], [], color="k", marker="s", linestyle="", markersize=4,
                          label="continuous (unquantized)")])
-    fig.legend(handles=handles, fontsize=6.5, frameon=False, loc="outside lower center", ncols=3, handlelength=2.5)
-    savePng(fig, args.out / "rq3dQuality.png")
+    fig.legend(handles=handles, fontsize=6.5, frameon=False, loc="outside upper center", ncols=3, handlelength=2.5)
+    savePng(fig, args.out / "rq3dQuality.png",
+            caption=r"Bands and bars: 95% CI of the mean over the dataset's $n$ instances, "
+                    r"$\bar{x} \pm t_{0.975,\,n-1}\, s/\sqrt{n}$ (adversarial $n = 10$, benchmark text $n = 3$)." "\n"
+                    "True quality is exact within an instance, so the spread is between instances (seeds).")
 
 
 if __name__ == "__main__":

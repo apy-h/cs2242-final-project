@@ -79,7 +79,9 @@ def main(argv=None):
     violAx.set_yticks(rows, [label for _, label in datasets], fontsize=8)
     fig.legend(*violAx.get_legend_handles_labels(), loc="outside upper center", ncols=len(OBJECTIVES),
                fontsize=7, frameon=False, title="Step-1 objective", title_fontsize=7)
-    savePng(fig, args.out / "rq4Firm.png")
+    savePng(fig, args.out / "rq4Firm.png",
+            caption="No error bars: each point is a mean over FIRM's runs or BvN's draws (and over instances "
+                    "for adversarial and benchmark).")
 
 
 if __name__ == "__main__":
