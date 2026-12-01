@@ -327,7 +327,7 @@ From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --methods FIRM-PLRA FIRM-PM-Q FIRM-RAMP --out experiments/rq2-benchmark/results/firm   # FIRM
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7 experiments/rq2-benchmark/results/firm   # one merged report.md (in all7)
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs
-.venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                             # paper figure: results/figures/rq2Bars.png
+.venv/bin/python experiments/rq2-benchmark/barFigure.py                                      # figures: results/figures/rq2Bars<Kind>.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                 # tests
 ```
 
@@ -354,10 +354,15 @@ Outputs:
   and records every draw's desiderata. It writes `results/draws-empirical/draws.npz` (per-draw values) and
   `intervals.csv` (mean, standard deviation and the 95% confidence interval of the mean). `--jobs`
   (default 4) sets the number of parallel processes.
-- `barFigureEmpirical.py` draws one bar chart per desideratum on the empirical datasets: the randomized
-  methods at `--maxprob` (default 0.9) from `intervals.csv`, with 95% intervals, and the deterministic
-  ones from `results/all7/benchmark.csv`. Rule violations are per 100 papers.
-- `drawIntervalsEmpirical.py` and `barFigureEmpirical.py` are empirical-only by design.
+- `barFigure.py` draws one figure per kind of data (`rq2BarsAdversarial.png`, `rq2BarsBenchmark.png`,
+  `rq2BarsEmpirical.png`; `--data` picks kinds): one bar chart per desideratum, the seven methods and FIRM
+  (with PLRA as Step 1) on the x-axis, one bar color per dataset, randomized methods and FIRM at
+  `--maxprob` (default 0.9). Adversarial figures add the two collusion-ring panels. Rule violations are
+  per 100 papers. Error bars: 95% CI over instances on synthetic data; on empirical data the randomized
+  methods' 95% CI over `intervals.csv`'s draws, FIRM's ±1.96 SE over its draws, and none for the
+  deterministic methods.
+- `drawIntervalsEmpirical.py` is empirical-only by design: synthetic kinds get their intervals from the
+  seeds.
 
 ### MILP environment
 

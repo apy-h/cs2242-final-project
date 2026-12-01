@@ -6,7 +6,7 @@ over the drawn pairs / the best achievable) plus evaluation's per-draw metrics.
 
 Writes <out>/draws.npz (one array of per-draw values per "dataset/method/metric") and <out>/intervals.csv
 (mean, standard deviation, and the 95% confidence interval of the mean, mean +- 1.96 sd / sqrt(draws)).
-The deterministic methods have nothing to resample and are read from benchmark.csv by barFigureEmpirical.py.
+The deterministic methods have nothing to resample and are read from benchmark.csv by barFigure.py.
 
 Usage (repo root; needs Gurobi and `make -C RAMP/common`):
     .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py [--draws 10000] [--jobs 4]

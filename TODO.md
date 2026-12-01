@@ -166,7 +166,7 @@ for k in adversarial benchmark empirical; do $P $E/rq1-correlates/analyze.py $E/
 $P $E/rq1-correlates/correlationFigures.py
 $P $E/rq1-correlates/goodhartTable.py
 $P $E/rq2-benchmark/report.py $E/rq2-benchmark/results/all7 $E/rq2-benchmark/results/firm > /dev/null
-$P $E/rq2-benchmark/barFigureEmpirical.py
+$P $E/rq2-benchmark/barFigure.py
 for k in adversarial benchmark empirical; do $P $E/rq3a-explicit-correlates/analyzeFrontier.py $E/rq3a-explicit-correlates/results/frontier-$k > /dev/null; done
 $P $E/rq3a-explicit-correlates/frontierFigure.py
 $P $E/rq3c-random-perturbation/randomPerturbation.py --report $E/rq3c-random-perturbation/results/main > /dev/null
