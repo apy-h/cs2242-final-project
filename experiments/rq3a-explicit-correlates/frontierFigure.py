@@ -1,6 +1,7 @@
 """
-RQ3(a) figure: each family's frontier of true quality vs two robustness outcomes, one row of panels per
-kind of data whose frontier.py run exists (adversarial, benchmark, empirical, in the shared order):
+RQ3(a) figure: each family's frontier of true quality vs two robustness outcomes, one column per kind of
+data whose frontier.py run exists (adversarial, benchmark, empirical, in the shared order), one row per
+outcome:
 - manipulation gain (one honest reviewer raises one score);
 - attackers on their target paper: colluders per ring paper on adversarial instances (colluderMass),
   elsewhere the expected members of a 3-reviewer group on the paper they all bid up (groupMass; the
@@ -87,24 +88,26 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     data = loadRuns(args.runs, args.data)
 
-    fig, axes = plt.subplots(len(data), 2, figsize=(9, 0.6 + 3.4 * len(data)), layout="constrained",
+    # One column per kind of data; top row: manipulation gain, bottom row: attackers on their target paper.
+    fig, axes = plt.subplots(2, len(data), figsize=(0.6 + 4.4 * len(data), 7.6), layout="constrained",
                              sharex=True, squeeze=False)
-    for row, (kind, rows) in zip(axes, data):
+    for column, (kind, rows) in zip(axes.T, data):
         panels = PANELS.get(kind, DEFAULT_PANELS)
         curves = frontiers(rows, panels)
         numInstances = len({r["instance"] for r in rows})
-        for ax, (metric, label) in zip(row, panels):
+        unit = "datasets" if kind == "empirical" else "instances"
+        for ax, (metric, label) in zip(column, panels):
             for family, name in FAMILIES:
                 mean, se = curves[family, metric]
                 ax.fill_between(GRID, mean - se, mean + se, color=methodColor(family), alpha=0.2, linewidth=0)
                 ax.plot(GRID, mean, color=methodColor(family), label=name,
                         linewidth=3 if family == HIGHLIGHT else None)
-            ax.set_title(f"{kind.capitalize()}: {label}" if len(data) > 1 else label)
+            ax.set_title(label, fontsize=10)
             ax.set_ylim(bottom=0)
-        unit = "datasets" if kind == "empirical" else "instances"
-        row[0].set_ylabel(f"Mean over {numInstances} {unit}\n(lower = more robust)")
-    for ax in axes[-1]:
-        ax.set_xlabel(LABELS["trueQuality"])
+        column[0].set_title(f"{kind.capitalize()} (mean over {numInstances} {unit})\n{panels[0][1]}", fontsize=10)
+        column[-1].set_xlabel(LABELS["trueQuality"])
+    for ax in axes[:, 0]:
+        ax.set_ylabel("lower = more robust")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=4)
     savePng(fig, args.out / "rq3Frontier.png")
