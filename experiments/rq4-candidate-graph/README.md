@@ -119,69 +119,65 @@ Two parameters adapt per instance:
 
 ## Results
 
-> **These results predate the canonical suite.** They predate the consistency changes in `TODO.md` (the
-> canonical instance suite, six datasets, the same conflicts in every experiment) and will be updated
-> after the rerun. The earlier synthetic instance was 400 papers × 440 reviewers (mixed model), where
-> capacity allowed ρ = ½.
+Run on the canonical suite: 10 adversarial instances, 9 benchmark instances (3 seeds × text / bids /
+mixed) and the six empirical datasets. Q₀ = ½, c = 4 (3 on PrefLib 2); 20 FIRM runs and 100 BvN draws per
+instance and Step-1 objective. Full tables are in `results/main/report.md`; figure:
+`results/figures/rq4Firm.png`. Synthetic rows average their instances.
 
-Q₀ = ½, c = 4; 20 FIRM runs and 100 BvN draws per row. Full tables are in `results/document/report.md`.
-
-| Quality vs Default (mean) | synthetic (400 × 440) | AAMAS 2015 | ICLR 2018 |
+| Quality vs Default: FIRM / BvN status quo (PLRA · PM · RAMP Step 1) | PLRA | PM | RAMP |
 |---|---|---|---|
-| FIRM (PLRA / PM / RAMP Step 1) | 0.894 / 0.894 / 0.893 | 0.767 / 0.764 / 0.762 | 0.850 / 0.850 / 0.849 |
-| BvN status quo (PLRA / PM / RAMP at cap Q₀) | 0.954 / 0.915 / 0.947 | 0.833 / 0.826 / 0.806 | 0.909 / 0.855 / 0.888 |
-| Rule violations per assignment, FIRM | 0 | 0 | 0 |
-| Rule violations per assignment, BvN (PLRA / PM / RAMP) | 328 / 318 / 210 | 455 / 449 / 230 | 1,140 / 984 / 570 |
+| adversarial | 0.845 / 0.941 | 0.845 / 0.895 | 0.845 / 0.937 |
+| benchmark text | 0.927 / 0.967 | **0.927 / 0.912** | 0.927 / 0.960 |
+| benchmark bids | 0.690 / 0.848 | 0.689 / 0.844 | 0.692 / 0.843 |
+| benchmark mixed | 0.795 / 0.898 | 0.794 / 0.871 | 0.792 / 0.880 |
+| PrefLib 1 | 0.775 / 0.831 | 0.771 / 0.833 | 0.778 / 0.817 |
+| PrefLib 2 | 0.759 / 0.838 | 0.759 / 0.831 | 0.741 / 0.817 |
+| PrefLib 3 | 0.771 / 0.847 | 0.771 / 0.843 | 0.773 / 0.840 |
+| AAMAS 2016 | 0.747 / 0.812 | 0.745 / 0.807 | 0.737 / 0.779 |
+| AAMAS 2015 | 0.767 / 0.832 | 0.767 / 0.824 | 0.762 / 0.806 |
+| ICLR 2018 | 0.851 / 0.909 | **0.850 / 0.856** | 0.851 / 0.888 |
 
-1. **G1 holds exactly.**
-   - Every FIRM output obeyed every rule.
-   - BvN outputs broke hundreds of rules per assignment:
-     - mostly same-region reviewers on a paper;
-     - plus 53–108 papers with no senior reviewer;
-     - plus coauthor pairs and 2-cycles: 1–60 per assignment on synthetic data and AAMAS (fewer with
-       RAMP, whose penalties act on bid data), and 111–297 on ICLR, whose real coauthors are many
-       (6,450 pairs).
-2. **The cost is up to 7 points of similarity**, from the smaller Step-1 cap q = Q₀/c = ⅛ and the hard
-   rules.
-   - It is smallest against PM on ICLR (0.5 points), where PM's BvN already gives up quality.
-   - After the MILP, the Step-1 objective hardly matters: PLRA, PM and RAMP end within 0.005 of each
-     other.
-3. **FIRM's measured quantities are favorable on every dataset:**
-   - **γ = 1:** every list was accepted on the first draw (theoretical lower bound: 0.922);
-   - **δ = 0 except ICLR with RAMP (δ ≈ 0.05):** one run in 20 needed a second candidate graph; every
-     other run's MILP was feasible on the first;
-   - the MILP has 12 variables per paper and solves in under 0.4 s;
-   - the 2-cycle and coauthor constraint counts match their expected values.
-4. **RAMP as Step 1 cuts the 2-cycle constraints on AAMAS from about 750 to 32**, because RAMP's 2-cycle
-   penalty already steers x away from mutual-review pairs. It has no such effect on ICLR, which has no
-   bids.
+| Rule violations per assignment | FIRM | BvN (PLRA / PM / RAMP) |
+|---|---|---|
+| synthetic | 0 | 108–224 |
+| PrefLib 1–3 | 0 | 22–105 |
+| AAMAS 2016 / 2015 | 0 | 154–454 |
+| ICLR 2018 | 0 | 570–1,130 |
 
-### PrefLib 1–3
+1. **G1 holds exactly.** Every FIRM output obeyed every rule, on all 10 datasets. BvN outputs broke tens to
+   over a thousand rules per assignment: mostly same-region reviewers on a paper, plus papers with no
+   senior reviewer, coauthor pairs and 2-cycles (fewer with RAMP, whose penalties act on bid data).
+2. **The cost in quality depends on the similarity model.**
+   - Empirical data: 3–8 points on PrefLib, 4–7 on AAMAS and 0.6–6 on ICLR, smallest against PM, whose
+     BvN already gives up quality.
+   - Synthetic text: small (about 4 points against PLRA and RAMP), and FIRM *beats* PM's BvN (0.927 vs
+     0.912), as on ICLR.
+   - Synthetic bids: large, about 15 points: with sparse bids, the small Step-1 cap q = Q₀/c = ⅛ and the hard
+     rules leave few good candidates. Mixed: 8–10 points; adversarial: 5–10.
+   - After the MILP, the Step-1 objective hardly matters: PLRA, PM and RAMP end within about 0.02.
+3. **Against planted collusion rings, FIRM is far more robust** (adversarial instances):
 
-Same settings, from an earlier separate run (full tables in `results/preflib/report.md`); the default run
-now includes PrefLib 1–3 in `results/main`. ρ is raised by demand: about
-0.96 on PrefLib 1, 1 on PrefLib 2 and 0.66 on PrefLib 3. PrefLib 2 uses c = 3 (see Data).
+   | | colluders per ring paper | P(ring paper gets ≥ 1 colluder) |
+   |---|---|---|
+   | FIRM (any Step 1) | **0.25** | **0.59–0.60** |
+   | BvN status quo | 0.93–1.0 | 0.75–0.80 |
 
-| Quality vs Default (PLRA / PM / RAMP Step 1) | PrefLib 1 | PrefLib 2 | PrefLib 3 |
-|---|---|---|---|
-| FIRM | 0.765 / 0.770 / 0.781 | 0.756 / 0.750 / 0.749 | 0.773 / 0.766 / 0.771 |
-| BvN status quo | 0.831 / 0.830 / 0.815 | 0.836 / 0.834 / 0.825 | 0.847 / 0.844 / 0.839 |
-| Rule violations per assignment, FIRM | 0 | 0 | 0 |
-| Rule violations per assignment, BvN | 40 / 43 / 22 | 44 / 47 / 24 | 103 / 105 / 67 |
+   The 0.25 is the Step-1 cap q = ⅛ binding for each of a ring paper's two colluders.
+4. **FIRM's measured quantities are favorable on every dataset:**
+   - **γ = 1:** every list was accepted on the first draw (theoretical lower bound 0.922; 0.762 on
+     PrefLib 2, where c = 3);
+   - **δ = 0 except ICLR with RAMP (0.05) and adversarial with PLRA (0.005):** about one run in 20, or one
+     in 200, needed a second candidate graph; no MILP hit its time limit;
+   - the 2-cycle and coauthor constraint counts match their expected values (c/γ)²X;
+   - the MILPs are small: 12 variables per paper.
+5. **RAMP as Step 1 cuts the 2-cycle constraints on empirical bids** (AAMAS 2016: 552 → 31, AAMAS 2015:
+   736 → 32, PrefLib 3: 56 → 2, PrefLib 1–2: about −35%), because RAMP's 2-cycle penalty already steers x
+   away from mutual-review pairs. It has no such effect on ICLR (no bids) or on the synthetic instances.
 
-The findings above carry over:
-- **G1 holds exactly.** There are 0 violations in every run, against 22–105 per BvN assignment.
-- **The cost is 3–8 points of quality,** slightly more than on the larger datasets.
-- **γ = 1 everywhere.** On PrefLib 2, the lower bound on γ is weaker (0.762) because c = 3.
-- **δ = 0 except PrefLib 2 with PM (δ ≈ 0.05).** One run in 20 needed a second candidate graph, as on
-  ICLR with RAMP.
-- **RAMP as Step 1 again cuts 2-cycle constraints:**
-  - PrefLib 3: from 51–68 to about 2;
-  - PrefLib 1 and 2: by about 35%.
-
-**Takeaway:** FIRM obeys every rule in every run, where BvN breaks tens to hundreds per assignment. It
-costs up to 7 points of quality (3–8 on PrefLib), and its measured quantities (γ, δ, constraint counts)
-are favorable everywhere.
+**Takeaway:** FIRM obeys every rule in every run, where BvN breaks tens to over a thousand per assignment,
+and it is far more robust against planted rings. It costs 1–8 points of quality on empirical data and text,
+more on sparse synthetic bids (about 15), and its measured quantities (γ, δ, constraint counts) are
+favorable everywhere.
 
 ## Reproduce
 
@@ -203,7 +199,7 @@ Outputs:
 - `run.py` writes `summary.csv` (one row per instance × objective × method), `report.md` and the run's
   config to its `--out` folder. `report.md` has four sections: quality and rule violations; violations by
   rule; FIRM's measured quantities; collusion rings (adversarial instances only).
-- `firmFigure.py` combines run folders (default `results/main` and `results/preflib`; missing ones are
+- `firmFigure.py` combines run folders (default `results/main`, plus the old `results/preflib` if present; missing ones are
   skipped) into `rq4Firm.png`, following `experiments/shared/figureStyle.py`:
   - left: rule violations per assignment under BvN (log scale); the script checks that FIRM has none;
   - right: quality (share of Default's), BvN (hollow) against FIRM (filled);
