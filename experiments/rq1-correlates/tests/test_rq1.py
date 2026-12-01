@@ -42,14 +42,28 @@ def testDeterministicSamplesCollideAlways(instance):
 @pytest.mark.parametrize("algorithm, key, better", [
     ("minL2", "l2Norm", -1), ("minAvgMaxProb", "avgMaxProb", -1), ("maxEntropy", "entropy", +1)])
 def testGoodhartBeatsPmOnItsOwnCorrelate(instance, algorithm, key, better):
+    """
+    On PM's own feasible set (no pair forbidden), the program does at least as well as PM on its correlate.
+    Forbidding conflicted pairs would shrink the program's feasible set below PM's, which on this tiny
+    instance can leave PM ahead; that is tested separately below.
+    """
     s, maxprob = instance.similarity, 0.5
     pm = runPm("PMQ", s, instance.ellp, instance.ellr, maxprob, 0.5)
     floor = goodhartFloor(1.0, (s * pm).sum())
-    x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor, instance.conflicts())
-    assert x[instance.conflicts()].sum() == 0  # conflicted pairs are forbidden
+    x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, maxprob, floor)
     assert (s * x).sum() >= floor - 1e-6
     ours, theirs = (pmCorrelates(y, instance.ellp, instance.ellr)[key] for y in (x, pm))
     assert better * (ours - theirs) >= -1e-3 * abs(theirs)  # entropy is piecewise-linear, so allow slack
+
+
+@pytest.mark.parametrize("algorithm", ["minL2", "minAvgMaxProb", "maxEntropy"])
+def testGoodhartForbidsConflictedPairs(instance, algorithm):
+    """As in the sweep: PM on the conflict-zeroed similarity sets the floor; the program forbids conflicts."""
+    conflicts = instance.conflicts()
+    s = np.where(conflicts, 0.0, instance.similarity)
+    pm = runPm("PMQ", s, instance.ellp, instance.ellr, 0.5, 0.5)
+    x = runGoodhart(algorithm, s, instance.ellp, instance.ellr, 0.5, goodhartFloor(1.0, (s * pm).sum()), conflicts)
+    assert x[conflicts].sum() == 0
 
 
 def testConflictsAreEachAuthorsOwnPaper(instance):
