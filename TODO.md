@@ -118,21 +118,21 @@ Rules for the whole run:
 
 ### Steps, their lane, and the folder to commit
 
-| Step (log name) | Lane | Results folder to commit | Estimate |
-|---|---|---|---|
-| `rq1-empirical` | 1 | `experiments/rq1-correlates/results/empirical` (must contain `iclr2018` rows) | 2–3 h |
-| `rq3a-frontier-empirical` | 1 | `experiments/rq3a-explicit-correlates/results/frontier-empirical` | 3–6 h |
-| `rq3a-approximation` | 1 | `experiments/rq3a-explicit-correlates/results/approximation` | ~2 h |
-| `rq3c` | 2 | `experiments/rq3c-random-perturbation/results/main` | ~4 h |
-| `rq3d` | 2 | `experiments/rq3d-quantization/results/main` | 2–5 h (group attacks add ICLR re-solves) |
-| `rq4` | 2 | `experiments/rq4-candidate-graph/results/main` | ~1 h |
-| `rq1-adversarial` | 3 | `experiments/rq1-correlates/results/adversarial` | ~30 min |
-| `rq3a-frontier-adversarial` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~30 min |
-| `rq2` | 3 | `experiments/rq2-benchmark/results/all7` | ~1 h |
-| `rq2-intervals` | 3 | `experiments/rq2-benchmark/results/draws-empirical` | ~1 h |
-| `rq2-firm` | 4 | `experiments/rq2-benchmark/results/firm` | 2–4 h (new; least certain) |
-| `rq1-benchmark` | 3 | `experiments/rq1-correlates/results/benchmark` | 2–3 h |
-| `rq3a-frontier-benchmark` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~2 h |
+| Step (log name) | Lane | Results folder to commit | Estimate | Actual |
+|---|---|---|---|---|
+| `rq1-empirical` | 1 | `experiments/rq1-correlates/results/empirical` (must contain `iclr2018` rows) | 2–3 h | 7 h 40 m (ICLR ~half) |
+| `rq3a-frontier-empirical` | 1 | `experiments/rq3a-explicit-correlates/results/frontier-empirical` | 3–6 h | ~3 h 50 m without ICLR + 3 h 57 m ICLR alone |
+| `rq3a-approximation` | 1 | `experiments/rq3a-explicit-correlates/results/approximation` | ~2 h | 37 m |
+| `rq3c` | 2 | `experiments/rq3c-random-perturbation/results/main` | ~4 h | 1 h 55 m |
+| `rq3d` | 2 | `experiments/rq3d-quantization/results/main` | 2–5 h (group attacks add ICLR re-solves) | ~45 m without ICLR; ICLR 1 of 13 settings in ~4.5 h (dropped) |
+| `rq4` | 2 | `experiments/rq4-candidate-graph/results/main` | ~1 h | 7 m |
+| `rq1-adversarial` | 3 | `experiments/rq1-correlates/results/adversarial` | ~30 min | 37 m |
+| `rq3a-frontier-adversarial` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~30 min | 41 m |
+| `rq2` | 3 | `experiments/rq2-benchmark/results/all7` | ~1 h | 25 m |
+| `rq2-intervals` | 3 | `experiments/rq2-benchmark/results/draws-empirical` | ~1 h | 1 h 24 m |
+| `rq2-firm` | 4 | `experiments/rq2-benchmark/results/firm` | 2–4 h (new; least certain) | 20 m |
+| `rq1-benchmark` | 3 | `experiments/rq1-correlates/results/benchmark` | 2–3 h | 1 h 43 m |
+| `rq3a-frontier-benchmark` | 3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~2 h | 1 h 47 m |
 
 If `rq3a-frontier-empirical` is still on ICLR after 6 h, ask the human whether to wait. The
 alternative is to stop that session, rerun the step with
@@ -175,11 +175,11 @@ $P $E/rq3d-quantization/quantization.py --report $E/rq3d-quantization/results/ma
 $P $E/rq3d-quantization/qualityFigure.py
 $P $E/rq4-candidate-graph/firmFigure.py --runs $E/rq4-candidate-graph/results/main
 ```
-- [ ] Reports and figures regenerated and committed.
+- [x] Reports and figures regenerated and committed.
 
 ## After the runs
 
-- [ ] Every test suite passes with the full license:
+- [ ] Every test suite passes with the full license (all pass except 2 RQ1 Goodhart tests, `testGoodhartBeatsPmOnItsOwnCorrelate[minL2-l2Norm--1]` and `[maxEntropy-entropy-1]`, which already failed at cf773ca before the reruns):
   ```bash
   for d in experiments/shared experiments/rq1-correlates experiments/rq2-benchmark experiments/rq3a-explicit-correlates \
            experiments/rq3c-random-perturbation experiments/rq3d-quantization experiments/rq4-candidate-graph; do
@@ -187,8 +187,8 @@ $P $E/rq4-candidate-graph/firmFigure.py --runs $E/rq4-candidate-graph/results/ma
   done
   (cd HOTCRP && ../.venv/bin/python -m pytest -q) || echo "TESTS FAILED: HOTCRP"
   ```
-- [ ] Actual runtimes written next to the estimates in the steps table.
-- [ ] `gurobi.env` deleted; results committed and pushed.
+- [x] Actual runtimes written next to the estimates in the steps table.
+- [x] `gurobi.env` deleted; results committed and pushed.
 - [ ] Then the README numbers (RQ1, RQ2, RQ3(a), RQ3(c), RQ3(d), RQ4) and their "predate the suite"
       notes are updated in the README pass. Flag anything that changed a conclusion, not just a number.
 - [ ] Delete this file and `rerun/` once every box is checked.
