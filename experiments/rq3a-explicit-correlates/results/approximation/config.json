@@ -1,0 +1,26 @@
+{
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/approximation",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "seeds": 2,
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "lambdaScales": [
+    0.1,
+    0.5
+  ],
+  "maxprob": 1.0,
+  "timeLimit": 600,
+  "skip": [
+    "iclr2018:entropy:exact"
+  ]
+}
