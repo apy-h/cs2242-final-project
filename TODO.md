@@ -150,13 +150,13 @@ Runs (tick each when its folder is committed):
 - [x] rq3a-frontier-adversarial
 - [x] rq3a-frontier-benchmark
 - [x] rq3a-frontier-empirical (merged: five datasets + ICLR alone, 3 h 57 m)
-- [ ] rq3a-approximation
+- [x] rq3a-approximation
 - [x] rq3c
 - [x] rq3d (without ICLR 2018: 1 of 13 settings in ~4.5 h; dropped)
 - [x] rq4
 
 Removals (only after the replacement step is `DONE`):
-- [ ] After `rq3a-approximation`: `git rm -r experiments/rq3a-explicit-correlates/results/approx-{small,preflib,iclr}`
+- [x] After `rq3a-approximation`: `git rm -r experiments/rq3a-explicit-correlates/results/approx-{small,preflib,iclr}`
 - [x] After `rq4`: `git rm -r experiments/rq4-candidate-graph/results/{document,preflib}`
 
 Reports and figures (seconds each, after all runs):
