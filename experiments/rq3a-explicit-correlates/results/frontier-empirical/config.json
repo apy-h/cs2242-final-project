@@ -1,9 +1,13 @@
 {
-  "out": "experiments/rq3/results/frontier-real",
+  "data": "empirical",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/frontier-empirical",
   "datasets": [
     "preflib1",
     "preflib2",
-    "preflib3"
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
   ],
   "seed": 0,
   "maxprob": 1.0,
@@ -42,5 +46,9 @@
   "groupTrials": 5,
   "groupSize": 3,
   "groupSamples": 100,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyTrials": 3,
   "quick": false
 }
