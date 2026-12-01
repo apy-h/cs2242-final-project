@@ -127,111 +127,105 @@ conflicts as authorship.
 
 ## Results
 
-> These results predate the canonical suite. The frontier ran on the adversarial instances (single-reviewer
-> trials only, no coordinated attacks) and on PrefLib 1–3 (without region and seniority measures); the
-> approximation study ran on one adversarial instance (`dataset` = `synthetic` in its CSV), AAMAS 2015,
-> ICLR 2018 and PrefLib 1–3, in three folders (`results/approx-small`, `approx-iclr`, `approx-preflib`).
-> They will be updated after the rerun in `TODO.md`. The committed reports were regenerated with the
-> current analyzer; only their order and labels changed.
+Run on the canonical suite. The frontier ran on every kind of data (10 adversarial instances, 9 benchmark
+instances, the six empirical datasets); the approximation study on 14 instances (the first 2 seeds of each
+synthetic setting, `--seeds 2`, and the six empirical datasets). Full tables: `results/frontier-<kind>/
+report.md`; figure: `results/figures/rq3Frontier.png`.
 
 ### 1. The frontier study
 
-#### Frontier on adversarial instances (10 instances, 100 × 60, compared at equal true quality)
+All values are interpolated at true quality 0.90 and averaged over a kind's instances (lower = more
+robust for every measure below).
 
-Full tables: `results/frontier-adversarial/report.md`.
+#### Adversarial instances (10 instances, 100 × 60)
 
-| At true quality 0.90 | AvgMaxProb | colluders per ring paper | P(ring hits its paper) | manipulation gain |
-|---|---|---|---|---|
-| PLRA (cap Q) | 0.35 | **0.71** | **0.61** | 0.35 |
-| PM-Q | 0.41 | 0.98 | 0.77 | 0.44 |
-| PM-E | 0.43 | 1.07 | 0.80 | 0.47 |
-| **explicit AvgMaxProb** | **0.33** | 0.88 | 0.72 | **0.33** |
-| explicit L2 | 0.44 | 1.10 | 0.82 | 0.49 |
-| explicit entropy | 0.59 | 1.58 | 0.95 | 0.73 |
-| explicit support | 0.91 | 1.93 | 0.99 | 0.91 |
+| At true quality 0.90 | AvgMaxProb | colluders per ring paper | P(ring hits its paper) | manipulation gain | group members on target |
+|---|---|---|---|---|---|
+| PLRA (cap Q) | 0.36 | **0.73** | **0.63** | **0.36** | **1.09** |
+| PM-Q | 0.42 | 0.99 | 0.78 | 0.42 | 1.15 |
+| PM-E | 0.44 | 1.07 | 0.81 | 0.45 | 1.18 |
+| explicit AvgMaxProb | **0.34** | 0.90 | 0.73 | 0.37 | 1.10 |
+| explicit L2 | 0.45 | 1.11 | 0.83 | 0.47 | 1.26 |
+| explicit entropy | 0.60 | 1.58 | 0.94 | 0.65 | 1.49 |
+| explicit support | 0.91 | 1.92 | 0.99 | 0.83 | 1.83 |
 
-1. **Explicit AvgMaxProb beats PM** on every collusion and manipulation measure at quality 0.85 and
-   0.90. At 0.85 it is the best of all families: PLRA can't get that low in quality with Q ≥ 0.3.
-   At 0.95 it still clearly beats PM on manipulation (0.60 vs 0.73), and ties PM on the collusion
-   measures.
-2. **Explicit entropy and explicit support are much worse than PM.**
-   - Explicit support lets a ring reach its paper about 99% of the time.
-   - Rewarding "many pairs with some probability" also hands probability to the colluders' inflated
-     pairs. This confirms RQ1's sign flip.
-3. **Explicit L2 ≈ PM, slightly worse.** As expected, because PM-Q is itself a similarity-weighted L2
-   penalty.
-4. **Plain PLRA (just tighten the cap) is best against collusion at quality 0.90–0.95.** At the same
-   quality, a uniform cap beats every perturbation, implicit or explicit, on the ring measures.
-   Explicit AvgMaxProb is the closest, and the best on manipulation at 0.90.
-5. Region diversity and senior coverage barely move (±0.01) across families in this threat model.
-   Reviewer-set unpredictability (`reviewerSetCollision`) is best for PM and explicit L2.
+1. **Explicit AvgMaxProb beats PM** on every collusion and manipulation measure, including coordinated
+   groups.
+2. **Explicit entropy and explicit support are much worse than PM.** Explicit support lets a ring reach
+   its paper 99% of the time: rewarding "many pairs with some probability" also hands probability to the
+   colluders' inflated pairs. This confirms RQ1's sign flip.
+3. **Explicit L2 ≈ PM, slightly worse,** as expected: PM-Q is itself a similarity-weighted L2 penalty.
+4. **Plain PLRA (just tighten the cap) is best on every robustness measure at quality 0.90,** with
+   explicit AvgMaxProb close behind.
+5. Region diversity barely moves (±0.01) across families. Reviewer-set unpredictability is best for PM
+   and explicit L2.
 
-**Answer to RQ3(a):** explicit optimization beats PM's implicit formulation only for AvgMaxProb.
-For entropy and support size it backfires, and for L2 it adds nothing. At high quality, a simple
-cap remains hard to beat on collusion.
+#### Benchmark instances (3 seeds each of text, bids, mixed; 200 × 120)
 
-#### Frontier on empirical data: PrefLib 1–3 (`results/frontier-empirical`)
+| At true quality 0.90 | manipulation gain (text / bids / mixed) | group members on target (text / bids / mixed) |
+|---|---|---|
+| PLRA (cap Q) | – / **0.64** / **0.46** | – / 1.31 / **1.38** |
+| PM-Q | 0.56 / 0.72 / 0.53 | **1.48** / 1.28 / 1.47 |
+| PM-E | 0.59 / 0.69 / 0.56 | 1.54 / 1.29 / 1.50 |
+| explicit AvgMaxProb | **0.37** / 0.81 / 0.50 | 1.92 / **1.27** / 1.60 |
+| explicit L2 | 0.70 / 0.74 / 0.63 | 1.78 / 1.28 / 1.68 |
+| explicit entropy | 0.99 / 0.74 / 0.84 | 2.52 / 1.30 / 1.90 |
+| explicit support | 1.00 / 0.76 / 1.00 | 2.74 / 1.28 / 2.21 |
 
-The three PrefLib bid datasets have no planted rings, so every assignment was scored on:
-- single-reviewer manipulation gain;
-- a 3-reviewer group raising its bids on one paper: P(≥ 1 of them lands on it), from 100 BvN draws;
-- reviewer-set predictability.
+'–': PLRA never reaches quality 0.90 on the text instances.
 
-Each dataset is reported separately.
+1. **The similarity model decides who wins.** On text, explicit AvgMaxProb is by far the best against a
+   single manipulator (0.37 vs PM-Q's 0.56) but among the worst against coordinated groups (1.92 vs
+   1.48). On bids it is the *worst* against single manipulators (0.81). On mixed, plain PLRA is best on
+   both measures.
+2. **Explicit entropy and support backfire on text and mixed,** as on the adversarial instances. On bids
+   every family lands within about 0.05 on group attacks.
 
-| At quality 0.90 | manipulation gain (P1 / P2 / P3) | P(group lands) (P1 / P2 / P3) | reviewer-set collision (P1 / P2 / P3) |
-|---|---|---|---|
-| PLRA (cap Q) | 0.66 / 0.47 / **0.49** | 0.99 / 0.97 / 0.89 | 0.15 / 0.12 / 0.12 |
-| PM-Q | 0.59 / 0.50 / 0.53 | 0.95 / 0.94 / 0.82 | **0.05** / **0.07** / **0.05** |
-| PM-E | 0.61 / 0.50 / 0.52 | **0.95** / 0.93 / 0.82 | 0.06 / 0.08 / 0.06 |
-| explicit AvgMaxProb | **0.59** / **0.41** / 0.59 | 0.99 / 0.96 / 0.84 | 0.26 / 0.15 / 0.17 |
-| explicit L2 | 0.62 / 0.51 / 0.55 | 0.95 / 0.95 / 0.84 | 0.05 / 0.07 / 0.06 |
-| explicit entropy | – / 0.53 / 0.54 | – / **0.91** / **0.80** | – / 0.09 / 0.08 |
-| explicit support | – / – / – | – / – / – | – / – / – |
+#### Empirical datasets (six, each one instance)
 
-'–' means the family's sweep never reaches quality 0.90 on that dataset.
+| At true quality 0.90: manipulation gain | PrefLib 1 | PrefLib 2 | PrefLib 3 | AAMAS 2016 | AAMAS 2015 | ICLR 2018 |
+|---|---|---|---|---|---|---|
+| PLRA (cap Q) | 0.53 | 0.59 | **0.50** | 0.68 | 0.66 | **0.47** |
+| PM-Q | **0.52** | 0.54 | 0.55 | 0.77 | 0.63 | 0.96 |
+| PM-E | 0.55 | 0.55 | 0.57 | 0.81 | 0.64 | 1.00 |
+| explicit AvgMaxProb | 0.57 | **0.45** | 0.51 | **0.67** | **0.60** | 1.00 |
+| explicit L2 | 0.55 | 0.58 | 0.58 | 0.88 | 0.69 | 1.00 |
+| explicit entropy | – | 0.58 | 0.65 | 0.94 | 0.76 | 1.00 |
+| explicit support | – | – | – | 0.98 | 0.65 | 1.00 |
 
-1. **On empirical bids no family dominates, and the gaps are small.** At matched quality, the chance that
-   a 3-reviewer group lands its paper varies by 0.04–0.10 across families.
-2. **Explicit AvgMaxProb is the best against single-reviewer manipulation on PrefLib 1–2** (P2: 0.41 vs
-   PM-Q's 0.50), as on the adversarial instances. It pays for it by being the most predictable: the same
-   reviewer set repeats 2–5× more often than under PM. It does not help on PrefLib 3, where plain PLRA is
-   best.
-3. **Explicit entropy and support mostly cannot even reach 90% quality.** Where they can, they are no
-   better than PM, except at the edges (e.g. explicit support at 0.95 on PrefLib 3). Their adversarial
-   backfire is about collusion rings, which the empirical data does not have.
-4. **Explicit L2 ≈ PM-Q,** as on the adversarial instances.
+'–': the family's sweep never reaches quality 0.90 on that dataset.
 
-**On empirical data, then, RQ3(a) still holds:** optimizing a correlate directly does not reliably beat PM.
-The one consistent gain, explicit AvgMaxProb against single manipulators, comes with more predictable
-reviewer sets.
+1. **No family dominates on the bid datasets.** Explicit AvgMaxProb is best against single
+   manipulators on PrefLib 2 and both AAMAS datasets, and PLRA or PM-Q on PrefLib 1 and 3; the gaps are
+   mostly a few hundredths. Explicit AvgMaxProb pays twice: its reviewer sets are the most predictable
+   (the same set repeats 2–5× more often than under PM), and it often loses to PM on coordinated groups
+   (e.g. AAMAS 2016: 2.61 vs 2.04 group members on the target paper).
+2. **On ICLR only the cap protects.** At quality 0.90 every family but PLRA has manipulation gain ≈ 1
+   and ≈ 3 of 3 group members on the target paper: the attackers always get it. ICLR's scores are tiny
+   (mean ≈ 0.1), so a reported 1 dominates every objective, and the PM and explicit families run with
+   the cap at 1. PLRA reaches quality 0.90 with a cap near 0.47, and that cap is exactly its manipulation
+   gain.
+3. **Explicit entropy and support often cannot reach quality 0.90,** and where they can they are no better
+   than PM.
+
+**Answer to RQ3(a):** optimizing a correlate explicitly beats PM's implicit formulation only for
+AvgMaxProb, and only against planted rings and single-reviewer manipulation on adversarial and text-like
+data; not on bids, not against coordinated groups, and not on ICLR. Explicit entropy and support backfire,
+and explicit L2 adds nothing. Throughout, a plain cap on each pair's probability is hard to beat, and on
+ICLR it is the only protection.
 
 ### 2. The approximation study
 
-#### Approximation: speed and accuracy (`results/approx-small`, `results/approx-iclr`, `results/approx-preflib`)
-
-- **RAMP's linearization and PM's network flow reach exactly the same objective in every case.**
-  Both solve the same problem discretized at 0.1 (RAMP's grid step = PM's w = 10), so only their
-  speed differs.
-- **That 0.1 discretization is accurate for L2 (≤ 2% objective gap) and support (0%; the exact MIP
-  matches). It is not accurate for entropy:** up to 33% on AAMAS at λ = 0.5, because the entropy
-  optimum uses many probabilities below 0.1.
-- **Speed.** PM's network flow is slowest because its Dijkstra is dense: O((P+R)²) per flow unit.
-
-  | Seconds per solve | AAMAS 2015 (613 × 201) | ICLR 2018 (911 × 2435), λ̃ = 0.1 |
-  |---|---|---|
-  | AvgMaxProb, exact LP | 2.2–2.4 | 16 |
-  | L2: exact QP / RAMP linearization / PM flow | 0.5–0.9 / 1.0–1.2 / ~10.6 | 18 / 23 / 324 |
-  | Entropy: RAMP linearization / PM flow | 1.2–1.4 / ~10.6 | 34 / 627 |
-  | Support: exact MIP / RAMP linearization / PM flow | 2.8 / 1.2–1.6 / ~9.9 | 72 / 28 / 362 |
-
-  On ICLR all three methods again reach the same objective (L2 gap to exact: 0.03%). RAMP's
-  linearization is 10–20× faster than PM's network flow, and every correlate solves in under 75 s.
-  Peak memory was 5.4 GB.
-- **PrefLib 1–3** (`results/approx-preflib`): the conclusions match AAMAS and ICLR. The linearization and
-  the flow reach the same objective in every case; the 0.1 grid is exact for support, within 1.3% for L2
-  and off by up to 29% for entropy (PrefLib 3, λ̃ = 0.5). Every solve takes under 1 s, and the
-  linearization is 2–3× faster than the flow.
+- **RAMP's linearization and PM's network flow reach the same objective in every case** (84 of 84; largest
+  relative difference 4 × 10⁻¹⁰). Both solve the same problem discretized at 0.1 (RAMP's grid step = PM's
+  w = 10), so only their speed differs.
+- **That 0.1 discretization is accurate for L2 (≤ 1.9% objective gap) and support (0%: the exact MIP
+  matches). It is not accurate for entropy:** up to 33% (median 4%), because the entropy optimum uses
+  many probabilities below 0.1.
+- **Every exact solve reached optimality.**
+- **Speed:** PM's network flow is about an order of magnitude slower than RAMP's linearization, on every
+  dataset from PrefLib to ICLR, because its Dijkstra is dense (O((P + R)²) per flow unit). The exact LP /
+  QP solves are about as fast as the linearization; the exact support MIP is a few times slower.
 
 ## Reproduce
 
@@ -281,5 +275,8 @@ Every kind by default, into `results/approximation`.
 - **Entropy's "exact" solve is a fine piecewise grid** (step 0.01), a reference rather than a true exact
   optimum.
 - **AvgMaxProb has no fast approximation**: it is not separable, so only its exact LP runs.
-- **The results predate the canonical suite** (see the note at the top of Results): the adversarial
-  frontier has no coordinated attacks, and the PrefLib frontier no region or seniority measures.
+- **The PM and explicit families run with the cap at 1** (`--maxprob`), while PLRA sweeps its cap. Where
+  scores are small (ICLR), that cap is what limits manipulation, so the comparison there is between a cap
+  and no cap rather than between perturbations.
+- **Timings are only good to an order of magnitude:** the runs shared the machine with other experiments,
+  and the flow solver is single-threaded C++ while Gurobi was thread-capped.
