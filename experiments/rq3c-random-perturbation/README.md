@@ -115,56 +115,53 @@ empirical name) and `kind` the instance kind. Reports and the figure list datase
 
 ## Results
 
-> **These results predate the shared instance suite.** `results/main` was produced by the earlier script:
-> 5 adversarial seeds (100 × 60, called `synthetic` in its CSV) plus all 6 empirical datasets, with
-> single-reviewer attacks on adversarial instances drawn by a since-removed honest-reviewer generator and
-> group attacks that could include ring members. It has no benchmark rows. Its report and figure have been
-> regenerated with the current labels and dataset order only; the numbers are unchanged.
+Run on the canonical suite: 10 adversarial instances, 9 benchmark instances (3 seeds × text / bids /
+mixed) and the six empirical datasets. Full tables are in `results/main/report.md`; figure:
+`results/figures/rq3cHiding.png`. Gains count expected attackers on the target paper; lower is more
+robust. "Same quality" means the fixed-β or PLRA frontier interpolated at the random arm's own quality;
+synthetic rows average over seeds.
 
-Full tables are in `results/main/report.md`. Gains count expected attackers on the target paper; lower is
-more robust. "Same quality" means the fixed-β or PLRA frontier interpolated at the random arm's own quality.
+| Dataset | quality of random β | worstGain: random β (= A_mix) / fixed β / PLRA, same quality | groupHitProb: random β / A_mix / fixed β | valueOfHidingF: random β / per-pair β |
+|---|---|---|---|---|
+| Adversarial | 0.90 | 1.56 / 1.38 / **1.12** | **0.87** / 0.96 / 0.91 | 0.02 / 0.14 |
+| Benchmark text | 0.92 | 1.65 / **1.46** / – | **0.87** / 0.95 / 0.91 | 0.02 / 0.29 |
+| Benchmark bids | 0.90 | **1.40** / 1.48 / 1.64 | **0.92** / 0.93 / 0.96 | 0.02 / 0.22 |
+| Benchmark mixed | 0.88 | 1.83 / 1.67 / **1.42** | **0.92** / 0.99 / 0.97 | 0.01 / 0.22 |
+| PrefLib 1 | 0.88 | 1.91 / 1.85 / **1.44** | **0.95** / 0.99 / 0.99 | 0 / 0.06 |
+| PrefLib 2 | 0.88 | **1.54** / 1.68 / 1.80 | **0.96** / 0.97 / 1.00 | 0.07 / 0.06 |
+| PrefLib 3 | 0.89 | 1.77 / **1.76** / 1.84 | **0.95** / 1.00 / 1.00 | 0.00 / 0.04 |
+| AAMAS 2016 | 0.86 | 2.12 / 2.08 / **1.81** | **0.94** / 1.00 / 1.00 | 0.00 / 0.22 |
+| AAMAS 2015 | 0.87 | 1.84 / **1.68** / 1.75 | **0.94** / 0.99 / 1.00 | 0.02 / 0.32 |
+| ICLR 2018 | 0.88 | 2.39 / 2.75 / **1.20** | **0.98** / 1.00 / 1.00 | 0 / 0.08 |
 
-ICLR's per-pair-β row was recomputed separately with the same seed, after a dropped connection to Gurobi's
-license server cut off the end of the full run.
-
-| | adversarial | PrefLib 1 | PrefLib 2 | PrefLib 3 | AAMAS 2016 | AAMAS 2015 | ICLR 2018 |
-|---|---|---|---|---|---|---|---|
-| quality of random β | 0.90 | 0.88 | 0.89 | 0.90 | 0.86 | 0.87 | 0.88 |
-| worstGain: random β (= A_mix) | 1.47 | 1.62 | 1.56 | 2.11 | 2.11 | 2.13 | 2.39 |
-| worstGain: fixed β, same quality | 1.27 | 1.86 | 1.70 | 2.05 | 2.00 | 2.19 | 2.75 |
-| worstGain: PLRA, same quality | **1.11** | 1.88 | **1.28** | **1.83** | **1.80** | **1.74** | **1.20** |
-| groupHitProb: random β | 0.85 | 0.96 | 0.94 | 0.94 | 0.96 | 0.95 | 0.98 |
-| groupHitProb: A_mix | 0.93 | 0.98 | 0.99 | 1.00 | 1.00 | 0.98 | 1.00 |
-| groupHitProb: fixed β, same quality | 0.88 | 0.99 | 0.99 | 0.99 | 1.00 | 0.99 | 1.00 |
-| valueOfHidingF: random β / per-pair β | 0.02 / 0.15 | 0.03 / 0.17 | 0.02 / 0.07 | 0.01 / 0 | 0.01 / 0.04 | 0.01 / 0.14 | 0 / 0.003 |
+'–': PLRA never reaches the random arm's quality on the benchmark text instances.
 
 1. **Runtime: no benefit, as predicted.** Every random arm costs one PM-Q solve per assignment, the same
-   as fixed β (ICLR: ~27 s; PLRA's LP takes ~9 s).
-2. **Expected manipulation gain: random β is exactly A_mix.** Against fixed β at the same quality it wins
-   on 4 datasets and loses on 3.
-   - It wins only where the fixed-β frontier is bent (e.g. PrefLib 1, where β from 0.1 to 0.5 all allow
-     gain ≈ 2), so averaging two ends beats the middle.
+   as fixed β.
+2. **Expected manipulation gain: random β is exactly A_mix, and rarely better than fixed β.** At the same
+   quality it beats fixed β on 3 of 10 datasets (benchmark bids, PrefLib 2, ICLR) and loses on the rest.
+   - It wins only where the fixed-β frontier is bent, so averaging two ends beats the middle.
    - That is a convexification effect, not a hashing effect.
 3. **Joint events: the one real benefit.** Random β lowers the chance that a coordinated 3-reviewer group
-   lands its target on all 7 datasets:
-   - relative to A_mix (0.85 vs 0.93 on adversarial instances);
-   - relative to fixed β at the same quality.
+   lands its target on all 10 datasets, relative to both A_mix and fixed β at the same quality:
+   - by 0.03–0.09 on synthetic data (e.g. 0.87 vs 0.96 on adversarial instances) and 0.02–0.06 on
+     empirical data.
 
-   Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group. Rounding
-   the average never does. The effect is small on empirical data (0.01–0.05), and planted collusion rings
-   do not benefit (0.78 vs fixed β 0.78).
-4. **Hiding f is worth almost nothing.** An attacker who sees the drawn β gains only 0.00–0.03 more than
-   one who doesn't, because the most profitable attack is the same under every β. Per-pair β hides more
-   (up to 0.17) but is no more robust than fixed β at the same quality.
-5. **PLRA still dominates on worst-case gain.**
-   - At the same quality, PLRA has a lower worstGain than every PM variant on 6 of 7 datasets. The only
-     exception is PrefLib 1.
-   - It also has a lower ring-hit probability on adversarial instances (0.64 vs 0.78).
-   - Its cap bounds every pair directly, which is what an attacker exploits.
+   Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group; rounding
+   the average never does. Planted collusion rings do not benefit (ring hits 0.78 vs fixed β's 0.79).
+4. **Hiding f is worth almost nothing.** An attacker who sees the drawn β gains only 0–0.07 more than one
+   who doesn't, because the most profitable attack is the same under every β. Per-pair β hides more (up
+   to 0.32) but is no more robust than fixed β at the same quality.
+5. **PLRA is often the best on worst-case gain, but no longer dominates.**
+   - At the same quality, PLRA has the lowest worstGain on 5 of the 9 datasets it reaches (adversarial,
+     benchmark mixed, PrefLib 1, AAMAS 2016, ICLR), by a wide margin on ICLR (1.20 vs 2.39–2.75).
+   - A PM variant is lower on benchmark bids, PrefLib 2 and 3, and AAMAS 2015.
+   - PLRA also has a lower ring-hit probability on adversarial instances (0.65 vs 0.78). Its cap bounds
+     every pair directly, which is what an attacker exploits.
 
 **Answer to RQ3(c):** randomizing the perturbation function gives no runtime benefit. Its only robustness
-benefit is a small reduction in coordinated-group success. The hashing analogy breaks down because an
-attacker's best move does not depend on which concave function is drawn.
+benefit is a small, consistent reduction in coordinated-group success. The hashing analogy breaks down
+because an attacker's best move does not depend on which concave function is drawn.
 
 ## Reproduce
 
@@ -199,9 +196,9 @@ Outputs:
 
 ## Caveats
 
-- **The results predate the shared instance suite** (see the note in Results): no benchmark rows, 5
-  adversarial seeds rather than 10, and attacks drawn by the earlier generator.
-- **ICLR's per-pair-β row comes from a separate run** with the same seed, after the full run was cut off.
+- **worstGain is a maximum over a fixed set of drawn attacks,** so it moves with which attacks are drawn;
+  each instance draws the same attacks in every run (`instances.instanceRng`), so arms are compared on
+  the same attacks.
 - **PM has no conflict-of-interest constraint.** Conflicted pairs get similarity 0 instead.
 - **Sampled metrics carry Monte Carlo error:** `groupHitProb` uses 100 BvN draws and `ringHitProb` 200.
 - **The threat model is narrow:** each attack raises scores to 1 on one target paper, chosen from a fixed
