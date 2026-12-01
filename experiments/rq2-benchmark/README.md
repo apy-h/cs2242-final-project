@@ -127,7 +127,7 @@ Every method runs from its original authors' code, unmodified, except HotCRP, wh
   - `ringHitProb` (share of ring papers with at least one colluder, per draw), with `ringHitProbSe`.
 
   `report.py` shows these columns only for datasets that recorded them.
-- Also: wall-clock `seconds`.
+- Also: wall-clock `seconds` per run (see Caveats before comparing them).
 
 ## Data
 
@@ -224,86 +224,96 @@ the file.
 
 ## Results
 
-> **These results predate the shared instance suite** and will be updated after the rerun.
-> `results/all7` was made with the earlier `benchmark.py` (benchmark instances at 200 × 120, seeds 0–2,
-> plus five empirical datasets; no adversarial instances, no AAMAS 2016). Its CSV tags rows with
-> `source` ("synthetic" = benchmark, "real" = empirical) instead of `kind`; `report.py` reads both.
+Run on the canonical suite: 10 adversarial instances, 9 benchmark instances (3 seeds × text / bids /
+mixed) and the six empirical datasets. The seven methods are in `results/all7`; FIRM ran separately into
+`results/firm`, and `report.py all7 firm` merges the two into `results/all7/report.md` (full tables).
+Coverage is 1 and conflict mass is ~0 (≤ 2 × 10⁻⁶) for every method everywhere.
 
-> FIRM has no RQ2 results yet: `results/firm` comes from the rerun (`TODO.md`, lane 4).
+| True quality lost vs. the best assignment | adversarial | benchmark text | benchmark bids | benchmark mixed | PrefLib 1 | PrefLib 2 | PrefLib 3 | AAMAS 2016 | AAMAS 2015 | ICLR 2018 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MILP | 0.04 | 0.04 | 0.10 | 0.09 | 0.01 | 0.01 | 0.01 | 0.02 | 0.03 | 0.07 |
+| HotCRP | 0.04 | 0.04 | 0.10 | 0.08 | 0.01 | 0.01 | 0.04 | 0.05 | 0.05 | **0.39** |
+| PLRA, Q = 0.9 | 0.02 | 0.02 | 0.10 | 0.07 | 0.03 | 0.02 | 0.02 | 0.03 | 0.03 | 0.01 |
+| PM-Q, Q = 0.9 | 0.10 | 0.12 | 0.11 | 0.10 | 0.10 | 0.10 | 0.09 | 0.14 | 0.13 | 0.13 |
+| PM-E, Q = 0.9 | 0.08 | 0.10 | 0.10 | 0.09 | 0.04 | 0.04 | 0.04 | 0.06 | 0.07 | 0.10 |
+| RAMP, Q = 0.9 | 0.03 | 0.05 | 0.11 | 0.09 | 0.05 | 0.06 | 0.03 | 0.09 | 0.08 | 0.05 |
+| FIRM (PLRA Step 1), Q₀ = 0.9 | 0.10 | 0.05 | 0.15 | 0.11 | 0.06 | 0.08 | 0.08 | 0.10 | 0.09 | 0.08 |
+| PLRA, Q = 0.5 | 0.06 | 0.05 | 0.12 | 0.10 | 0.17 | 0.16 | 0.15 | 0.19 | 0.17 | 0.09 |
+| PM-Q, Q = 0.5 | 0.10 | 0.12 | 0.13 | 0.10 | 0.17 | 0.17 | 0.16 | 0.19 | 0.18 | 0.14 |
+| PM-E, Q = 0.5 | 0.09 | 0.10 | 0.12 | 0.10 | 0.17 | 0.17 | 0.16 | 0.19 | 0.17 | 0.13 |
+| RAMP, Q = 0.5 | 0.06 | 0.06 | 0.13 | 0.10 | 0.18 | 0.18 | 0.16 | 0.22 | 0.19 | 0.11 |
+| FIRM (PLRA Step 1), Q₀ = 0.5 | 0.16 | 0.10 | 0.22 | 0.14 | 0.23 | 0.25 | 0.23 | 0.25 | 0.23 | 0.15 |
 
-The full tables are in `results/all7/report.md`. That run covers:
-- all seven methods;
-- AAMAS 2015, ICLR 2018 and PrefLib 1–3;
-- the three benchmark similarity models.
-
-Rerunning the benchmark and empirical kinds reproduces these numbers, except that a few benchmark-bids
-rows can move by about 1% of true quality: coarse bids leave ties between assignments of equal reported
-quality, and Gurobi can break them differently. Coverage is 1 and conflicts are ~0 for every method
-everywhere.
-
-| True quality lost vs. the best assignment | AAMAS 2015 (bids) | ICLR 2018 (text) | PrefLib 1 | PrefLib 2 | PrefLib 3 | benchmark bids | benchmark mixed | benchmark text |
-|---|---|---|---|---|---|---|---|---|
-| MILP | 0.03 | 0.07 | 0.01 | 0.01 | 0.01 | 0.11 | 0.09 | 0.05 |
-| HotCRP | 0.05 | **0.39** | 0.01 | 0.01 | 0.04 | 0.10 | 0.08 | 0.04 |
-| PLRA, Q = 0.9 | 0.03 | 0.01 | 0.03 | 0.02 | 0.02 | 0.10 | 0.07 | 0.02 |
-| PM-Q, Q = 0.9 | 0.13 | 0.13 | 0.10 | 0.10 | 0.09 | 0.11 | 0.10 | 0.12 |
-| PM-E, Q = 0.9 | 0.07 | 0.10 | 0.04 | 0.04 | 0.04 | 0.10 | 0.09 | 0.10 |
-| RAMP, Q = 0.9 | 0.09 | 0.06 | 0.05 | 0.07 | 0.03 | 0.11 | 0.09 | 0.05 |
-| PLRA, Q = 0.5 | 0.17 | 0.09 | 0.17 | 0.16 | 0.15 | 0.13 | 0.09 | 0.05 |
-| PM-Q, Q = 0.5 | 0.18 | 0.14 | 0.17 | 0.17 | 0.16 | 0.12 | 0.10 | 0.12 |
-| PM-E, Q = 0.5 | 0.17 | 0.13 | 0.17 | 0.17 | 0.16 | 0.12 | 0.10 | 0.10 |
-| RAMP, Q = 0.5 | 0.19 | 0.12 | 0.18 | 0.18 | 0.16 | 0.13 | 0.10 | 0.06 |
+Default loses quality only on synthetic data (0.01–0.09), where it optimizes the observed similarity but
+is scored on the latent one. FIRM with PM or RAMP as Step 1 is within about 0.01 of FIRM with PLRA.
 
 1. **At the same cap Q, quality mostly tracks how random each method chooses to be.**
    - The cap is only an upper limit. At Q = 0.9:
      - PLRA uses all of it (AvgMaxProb 0.9) and is close to deterministic, so it keeps the most quality
        (1–3% loss on empirical data).
-     - PM-Q spreads probability the most (AvgMaxProb 0.41–0.63 on empirical data) and loses the most
-       (9–13%).
-     - PM-E (0.51–0.76) and RAMP (0.77–0.85) fall in between.
+     - PM-Q spreads probability the most (AvgMaxProb 0.41–0.60 on empirical data) and loses the most
+       (9–14%).
+     - PM-E (AvgMaxProb 0.51–0.75) and RAMP (0.76–0.83) fall in between.
    - At Q = 0.5 the cap binds for nearly everyone, so all four lose about the same on bid data (within 3
      points). On ICLR they spread wider (9–14%).
    - **Quality at equal Q is therefore not a fair comparison of randomized methods.** RQ1 and RQ3(a)
      compare them at matched quality instead.
 2. **Similarity model matters most for RAMP vs PM.**
-   - On text data (ICLR, synthetic text), RAMP at Q = 0.9 keeps far more quality than PM: 0.94 vs 0.87 on
+   - On text data (ICLR, benchmark text), RAMP at Q = 0.9 keeps far more quality than PM: 0.95 vs 0.87 on
      ICLR. PM is more random there (lower AvgMaxProb).
    - On bid data, the randomized methods lose about the same amount.
-   - At Q = 0.5 the cap dominates and PM and RAMP are close (0.86 vs 0.88 on ICLR).
-   - PrefLib 1–3 are bids and follow the AAMAS pattern, except that RAMP at Q = 0.9 keeps 3–6 points more
-     quality than PM there.
+   - At Q = 0.5 the cap dominates and PM and RAMP are close (0.86 vs 0.89 on ICLR).
+   - PrefLib 1–3 and AAMAS 2016 are bids and follow the AAMAS 2015 pattern, except that RAMP at Q = 0.9
+     keeps 3–6 points more quality than PM-Q on PrefLib.
 3. **RAMP's penalties only bite where there are bids.**
    - On bid data, RAMP cuts coauthors co-reviewing a paper and 2-cycles:
-     - AAMAS: coauthors about 4–6 vs PM's 51–55, and 2-cycles 3–4 vs PM's 56–57;
-     - PrefLib: 2-cycles 0–4.4 vs PM's 3.5–12.2.
-   - On text-only ICLR it does not: RAMP has 235 coauthor co-reviews and 211 2-cycles against PM-Q's 217
-     and 157. RAMP's penalties are defined over bid pairs only.
-   - RAMP also raises region diversity everywhere (0.76–0.94 vs PM's 0.72–0.82).
+     - AAMAS 2015 and 2016: coauthor co-reviews 1.4–6.4 vs PM-Q's 47–52, and 2-cycles 2.2–5.2 vs 42–56;
+     - PrefLib 3: 2-cycles 0–0.4 vs PM-Q's 3.
+   - On text-only ICLR it does not: RAMP at Q = 0.9 has 239 coauthor co-reviews and 218 2-cycles against
+     PM-Q's 220 and 160. RAMP's penalties are defined over bid pairs only.
+   - RAMP also raises region diversity everywhere (0.88–0.95 vs PM-Q's 0.77–0.84 on empirical data).
    - **On bid data, PLRA, PM-Q and PM-E are indistinguishable on these rules.** None of them sees regions,
-     seniority or coauthors, so on these measures they match Default.
-   - **On ICLR, randomizing alone halves coauthor co-reviews:** Default 463, PLRA 429, PM-E 249, PM-Q 217.
-     ICLR's coauthors (taken from ICLR's real conflicts) have similar expertise, so a concentrated
-     assignment tends to put them on the same paper, and spreading probability breaks that up. 2-cycles
-     fall the same way (293 to 157).
-4. **MILP is the best deterministic method.**
-   - It has the highest quality after Default and the best region diversity and senior coverage, with the
-     fewest coauthor co-reviews (0 on ICLR and all three PrefLib datasets).
-   - Its 2-cycles are low on bid data but not on ICLR (169, against PM-Q's 157).
-   - But it's deterministic (AvgMaxProb 1), so it has no randomness protection against manipulation.
-   - It's slow: 4 min on AAMAS and 7 min on ICLR, against 10 s for PLRA, 16 s for RAMP and about 1 min
-     for PM-Q on ICLR. PM-E is the slowest randomized method (4–5 min on ICLR) because of its exponential
-     objective. (These timings are from a run that shared the machine with two other jobs, so they are
-     inflated; the ordering is what matters.)
-5. **HotCRP matches MILP's quality on bids but collapses on ICLR (0.61).** This is by design:
+     seniority or coauthors, so on these measures they stay close to Default.
+   - **On ICLR, randomizing alone halves coauthor co-reviews:** Default 461, PLRA (Q = 0.9) 427, PM-E 248,
+     PM-Q 220. ICLR's coauthors (taken from ICLR's real conflicts) have similar expertise, so a
+     concentrated assignment tends to put them on the same paper, and spreading probability breaks that
+     up. 2-cycles fall the same way (293 to 160).
+4. **MILP is the best deterministic method on the rules.**
+   - It has the best region diversity (0.80–1.0) and senior coverage (0.97–1.0) and the fewest coauthor
+     co-reviews (0–1 on ICLR and PrefLib 3), with quality close to HotCRP's everywhere except ICLR.
+   - Its 2-cycles are low on bid data but not on ICLR (173, against PM-Q's 160).
+   - It is deterministic (AvgMaxProb 1), so it has no randomness protection against manipulation (see
+     Result 7).
+   - It is also one to two orders of magnitude slower than the LP/QP-based methods.
+5. **HotCRP matches MILP's quality on bids but collapses on ICLR (true quality 0.61).** This is by design:
    - HotCRP works from each reviewer's rank order of papers and adds a cost that grows with each
      reviewer's load, so it spreads work evenly.
    - ICLR has 2,435 reviewers for 2,733 review slots. HotCRP gives every reviewer at least one paper
      (max load 2), while Default uses only the 1,111 best-matched reviewers (load up to 6).
    - Most ICLR reviewers have only weak matches, even to their own top-ranked paper. So the mean
      similarity of an assigned pair falls from 0.12 to 0.07.
-   - Like HotCRP's default, it ignores regions, seniority and coauthors, so on those it matches Default.
-6. **On synthetic text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
+   - It ignores regions, seniority and coauthors, but spreading the load still breaks up coauthor
+     clusters: on ICLR it has 126 coauthor co-reviews and 67 2-cycles against Default's 461 and 293 (on
+     AAMAS 2015, 37 vs 55 coauthor co-reviews).
+6. **On benchmark text, PM-Q with β = 0.5 never reaches the cap,** so Q = 0.5 and Q = 0.9 give the same
    solution. Its own perturbation term caps the probabilities first.
+7. **Against planted collusion rings (adversarial instances), randomness helps and FIRM helps most.**
+
+   | Method | P(ring paper gets ≥ 1 colluder) | Colluders per ring paper |
+   |---|---|---|
+   | Default, MILP, HotCRP | 0.96–1.0 | 1.6–2.0 |
+   | PLRA, Q = 0.5 / 0.9 | 0.81 / 1.0 | 1.0 / 1.8 |
+   | PM-Q, Q = 0.5 / 0.9 | 0.75 / 0.77 | 0.93 / 0.97 |
+   | PM-E, Q = 0.5 / 0.9 | 0.78 / 0.85 | 0.98 / 1.16 |
+   | RAMP, Q = 0.5 / 0.9 | 0.80 / 0.98 | 1.0 / 1.7 |
+   | FIRM, Q₀ = 0.5 / 0.9 | **0.60** / 0.77 | **0.66–0.67** / 0.92 |
+8. **FIRM obeys every rule in every draw, at a quality cost.**
+   - Region diversity and senior coverage are 1, and coauthor co-reviews and 2-cycles are 0, on every
+     dataset, where every other method breaks some rules (e.g. on ICLR, 1–461 coauthor co-reviews).
+   - It gives up more quality than the other randomized methods at the same cap: 0.05–0.15 at Q₀ = 0.9
+     and 0.10–0.25 at Q₀ = 0.5, most on benchmark bids.
+   - The Step-1 objective (PLRA, PM or RAMP) hardly matters: the three FIRM variants are within about
+     0.01 of each other on quality, as in RQ4.
 
 ## Reproduce
 
@@ -316,7 +326,7 @@ From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --data empirical --datasets preflib1 iclr2018 --out <dir>   # one kind, some datasets
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --methods FIRM-PLRA FIRM-PM-Q FIRM-RAMP --out experiments/rq2-benchmark/results/firm   # FIRM
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7 experiments/rq2-benchmark/results/firm   # one merged report.md (in all7)
-.venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs (~45 min)
+.venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs
 .venv/bin/python experiments/rq2-benchmark/barFigureEmpirical.py                             # paper figure: results/figures/rq2Bars.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                 # tests
 ```
@@ -374,9 +384,11 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requi
   upper limit, and each method chooses how much of it to use.
 - **Ties on bid data:** a few benchmark-bids rows can move by about 1% of true quality between reruns,
   and HotCRP's matching depends on `--seed`.
-- **The timings are inflated:** the run shared the machine with two other jobs. Only the ordering is
-  meaningful.
-- **Memory on ICLR:** PM's dense model on full ICLR 2018 takes about 35 s and 2.5 GB per PM-Q solve.
+- **Timings are only good to an order of magnitude.** The runs shared the machine with other experiments
+  under a per-process Gurobi thread cap that MILP's subprocess and HotCRP's HiGHS solver did not get;
+  methods time different things (MILP end to end, the others their solve; FIRM includes all its draws);
+  and FIRM ran at a different time from the other seven.
+- **Memory on ICLR:** PM's dense model on full ICLR 2018 needs a few GB per PM-Q solve.
 - **ICLR's conflicts are read as authorship by inference**, not from a label in the file (see "Why ICLR's
   conflicts are read as authorship").
 - **MILP is solved with Gurobi, not CPLEX,** through `milpGurobi.py`, with every reviewer a PC member.

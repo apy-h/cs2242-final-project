@@ -85,41 +85,58 @@ The canonical instances every experiment uses (`shared/instances.suite`), one ki
 
   The ICLR file's two other fields, `author_idx` and `paper_idx`, are not authorship: they map reviewer
   names and OpenReview paper IDs to matrix rows and columns. ICLR (911 × 2,435) runs without PM-E and the
-  max-entropy program, with 3 trials of each kind and 100 draws (`--heavy-datasets`), to keep its runtime
-  near 1.5 h.
+  max-entropy program, with 3 trials of each kind and 100 draws (`--heavy-datasets`), to keep its run
+  tractable.
 
 Every instance carries the same synthetic metadata: 8 regions, seniority 0–3 with ≥ 2 counting as
 senior, authors and coauthors.
 
 ## Results
 
-> **These results predate the canonical suite.** They cover adversarial instances only (10 instances,
-> 100 × 60, 5 rings of 3, Q ∈ {0.3, 0.5, 0.7, 1}), without the coordinated-attack, region and seniority
-> measures on every kind. They will be updated after the rerun in `TODO.md`.
+Run on the canonical suite: 10 adversarial instances, 9 benchmark instances (3 seeds × text / bids /
+mixed) and the six empirical datasets, Q ∈ {0.3, 0.5, 0.7, 1}. Full tables are in
+`results/<kind>/report.md`; figures in `results/figures/`. Correlations are mean ± 95% CI over instances,
+oriented so that positive = the better correlate goes with the better outcome.
 
-Full tables are in `results/adversarial/report.md`; figures in `results/figures/`.
-
-1. **Raw correlations are strong but misleading.** Every correlate correlates 0.6–0.98 with lower
-   collusion and manipulation risk and better diversity, and about −0.95 with true quality. Most of this
-   comes from Q and the quality trade-off: a looser assignment is both "more random" and lower quality.
-2. **With Q and reported quality held fixed (partial correlations), only AvgMaxProb still tracks
-   robustness:** manipulation gain +0.61, colluder mass +0.43, ring hits +0.38.
-   - **Support size and entropy flip sign:** more support or entropy goes with *more* collusion exposure
-     (−0.28 to −0.47).
-   - L2 norm sits in between (≈ −0.1 to −0.25).
-   - None of the correlates tracks region diversity or senior coverage once Q and quality are controlled.
+1. **Raw correlations are strong but misleading, on every kind of data.** Every correlate correlates
+   0.6–0.98 with lower collusion and manipulation risk and with better region diversity, and −0.85 to
+   −1.0 with true quality. Most of this comes from Q and the quality trade-off: a looser assignment is
+   both "more random" and lower quality.
+2. **With Q and reported quality held fixed (partial correlations), the picture depends on the data.**
+   - **Adversarial:** only AvgMaxProb tracks robustness: manipulation gain +0.50 ± 0.23, colluder mass
+     +0.35 ± 0.17, coordinated-group mass +0.55 ± 0.20, ring majority +0.31 ± 0.12 (ring hits +0.20 ±
+     0.27, not significant). **Support size and entropy go the wrong way:** more of either goes with *more*
+     collusion exposure (−0.27 to −0.51). L2 norm sits in between (−0.12 to −0.31). Support, entropy and
+     L2 weakly track region diversity (≈ +0.19); nothing tracks senior coverage.
+   - **Benchmark:** AvgMaxProb tracks manipulation gain (+0.53 ± 0.27) and coordinated-group mass
+     (+0.38 ± 0.32). Support, entropy and L2 track none of the attack measures; they track only how
+     predictable each paper's reviewer set is (+0.46 to +0.56).
+   - **Empirical:** **no correlate tracks robustness.** AvgMaxProb's partial correlations are all
+     indistinguishable from 0 (e.g. manipulation gain +0.04 ± 0.28). Support, entropy and L2 go the wrong
+     way on coordinated-group majorities (−0.32 to −0.42) and track only reviewer-set predictability
+     (+0.80 to +0.84).
 3. **PM vs PLRA at the same Q:** PM always improves all four correlates and always costs true quality
-   (0% wins). It reduces collusion and manipulation risk in roughly 60–100% of cases, more so at larger
-   β or α.
-4. **Goodhart test (same quality as PM-Q, β = 0.5):**
-   - **Maximizing entropy** directly raises entropy and support, but makes collusion and manipulation
-     *worse* than PM in 85–100% of cases.
-   - **Minimizing L2** is slightly worse than PM.
-   - **Minimizing AvgMaxProb** directly is *better* than PM on collusion and manipulation in 80–95% of
-     cases.
+   (0% of pairs better). Its robustness gains are clear on adversarial data (colluder mass and
+   manipulation gain better in 60–100% of pairs, more so at larger β or α) and weaker on benchmark data
+   (manipulation gain better in 47–89% of pairs) and empirical data (29–80%).
+4. **Goodhart test (same quality as PM-Q, β = 0.5), wins / losses against PM-Q:**
 
-**Takeaway:** in this threat model, AvgMaxProb is a valid stand-in for robustness. Entropy and support
-size are not: optimized at a fixed quality, they spread probability in ways that can help colluders.
+   | Program | Adversarial (40 pairs): manipulation, ring mass | Benchmark (36): manipulation, group mass | Empirical (20): manipulation, group mass |
+   |---|---|---|---|
+   | Max entropy | 6/33, 0/30 | 5/27, 5/23 | 2/18, 2/12 |
+   | Min L2 | 4/32, 0/30 | 3/27, 3/25 | 4/17, 0/14 |
+   | Min AvgMaxProb | **36/4, 32/2** | **27/6**, 6/23 | 9/12, 0/14 |
+
+   - Maximizing entropy or minimizing L2 directly is *worse* than PM on every kind of data.
+   - Minimizing AvgMaxProb directly beats PM against rings and single-reviewer manipulation on synthetic
+     data, but loses to PM on coordinated groups (benchmark) and does not beat it on empirical data.
+   - Each program wins on its own correlate in every pair, except max entropy (3 of 36 benchmark and 6 of
+     20 empirical pairs lost), whose objective is a piecewise-linear approximation (see Caveats).
+
+**Takeaway:** none of PM's correlates is a reliable stand-in for robustness. AvgMaxProb tracks robustness
+against planted rings and single-reviewer manipulation on synthetic data, but not coordinated attacks or
+the empirical datasets. Entropy and support size are worse: at a fixed quality, they spread probability
+in ways that can help colluders.
 
 ## Reproduce
 
@@ -130,7 +147,7 @@ data, into `results/<kind>`; results are committed so everyone has the same numb
 .venv/bin/python experiments/rq1-correlates/sweep.py --data adversarial --quick   # smoke run (results/adversarial-quick)
 .venv/bin/python experiments/rq1-correlates/sweep.py --data adversarial           # 10 instances
 .venv/bin/python experiments/rq1-correlates/sweep.py --data benchmark             # 9 instances
-.venv/bin/python experiments/rq1-correlates/sweep.py --data empirical             # six datasets, ICLR last (~2 h)
+.venv/bin/python experiments/rq1-correlates/sweep.py --data empirical             # six datasets, ICLR last
 .venv/bin/python experiments/rq1-correlates/analyze.py experiments/rq1-correlates/results/adversarial   # report.md
 .venv/bin/python experiments/rq1-correlates/correlationFigures.py                  # figures for every kind run
 .venv/bin/python experiments/rq1-correlates/goodhartTable.py
@@ -155,7 +172,11 @@ order, colors):
 ## Caveats
 
 - **PM has no conflict-of-interest constraint.** An author's own pair gets similarity 0, so nothing pulls
-  probability onto it; any leftover is reported as `conflictMass` (0 so far).
+  probability onto it, and any leftover is reported as `conflictMass`. It is 0 on adversarial and
+  empirical data, but not on benchmark **bids**: there most pairs have similarity 0, so a conflicted pair
+  looks like any other, and PM-Q / PM-E (and PLRA at small Q) leave up to 0.88 expected reviewers (of
+  600 review slots) on conflicted pairs. RQ2 avoids this by flooring every allowed pair's similarity at
+  10⁻⁴ (`methods.feasibleSimilarity`); RQ1 does not.
 - **The sampler seeds from the clock**, so sampled metrics are not bit-reproducible. They carry Monte
   Carlo error only (200 draws by default; each run records the standard errors).
 - **`maxEntropy` is approximate:** it uses a 41-point piecewise-linear objective, so it is near-optimal
