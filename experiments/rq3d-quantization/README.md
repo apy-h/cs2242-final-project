@@ -80,7 +80,7 @@ scores**. Quantizing only means something there:
 |---|---|---|
 | `adversarial` | seeds 0–9, 100 papers × 60 reviewers, planted collusion rings, continuous noisy scores | the latent similarity |
 | `benchmark` | the text observation model only (`benchmark text`), seeds 0–2, 200 × 120 | the latent similarity |
-| `empirical` | ICLR 2018 only (911 papers × 2435 reviewers), the one empirical dataset with continuous text scores | its scores |
+| `empirical` | ICLR 2018 only (911 papers × 2435 reviewers), the one empirical dataset with continuous text scores (in the design, not run: see Caveats) | its scores |
 
 - Every instance carries the suite's synthetic metadata (regions, seniority, authorship). ICLR keeps its
   real conflicts as authorship.
@@ -89,54 +89,53 @@ scores**. Quantizing only means something there:
 
 ## Results
 
-> **Note:** the main run predates the shared instance suite. It used 5 adversarial seeds (0–4, the same
-> 100 × 60 instances as the suite's first five, with single-reviewer manipulation trials only (no group
-> attacks), and robustness desiderata on adversarial instances only) and 5 seeds of the text model at 100 × 60 (the CSV calls it
-> `synthetic-text`; the report and figure show it as benchmark text). Its report and figure were rebuilt
-> from the old CSV with the shared dataset order and labels; the numbers are unchanged. A rerun on the
-> suite will replace them.
+Run on the canonical suite's continuous-score synthetic instances: 10 adversarial instances and 3 benchmark
+text instances. ICLR 2018 was not run: one of its 13 quantization settings took about 4.5 h (see Caveats).
+The full tables are in `results/main/report.md`; the figure is `results/figures/rq3dQuality.png`. Values
+are means over a dataset's instances; PM-Q at Q = 0.5 and Q = 1 behave almost identically, so this summary
+uses Q = 1.
 
-The full tables are in `results/main/report.md`; the figure is `results/figures/rq3dQuality.png`. PM-Q at
-Q = 0.5 and Q = 1 behave almost identically, except on ICLR with uniform bins, so this summary uses Q = 1.
+1. **PM tolerates quantization down to about 8 levels.**
 
-1. **The binning scheme matters enormously on empirical, skewed scores.**
-   - ICLR's text scores are concentrated near 0, with a thin top tail. Equal-mass (quantile) bins merge
-     all the good candidates into one level and destroy quality:
-     - Default keeps only 36% of its quality even with 32 levels;
-     - PM keeps 34%.
-   - Equal-width bins work:
+   | PM-Q, true quality | k = 2 | k = 4 | k = 8 | k = 16 | continuous |
+   |---|---|---|---|---|---|
+   | adversarial, uniform / quantile bins | 0.81 / 0.65 | 0.88 / 0.83 | 0.89 / 0.88 | 0.90 / 0.89 | 0.90 |
+   | benchmark text, uniform / quantile bins | 0.77 / 0.59 | 0.84 / 0.76 | 0.88 / 0.85 | 0.88 / 0.88 | 0.89 |
 
-     | ICLR, true quality | k = 4 | k = 8 | k = 16 | k = 32 | continuous |
-     |---|---|---|---|---|---|
-     | Default | 0.79 | 0.91 | 0.97 | 0.99 | 1 |
-     | PM-Q | 0.75 | 0.83 | 0.85 | 0.86 | 0.865 |
+   - With equal-width (uniform) bins, k = 8 is within about 1 point of continuous on both datasets.
+   - Equal-mass (quantile) bins need about twice as many levels for the same quality: they spend levels
+     on the crowded low scores and merge the good candidates.
+2. **Quantization blunts manipulation and collusion**, on the adversarial instances:
 
-   - On the benchmark text data (less skewed), both schemes are within about 1 point of continuous from
-     k = 8–16 on.
-2. **PM tolerates quantization down to about 8 levels.** At k = 8 (uniform), PM loses about 3 points on
-   ICLR and under 1 point on benchmark text.
-3. **Coarse levels inflate support size and entropy, but not AvgMaxProb.**
-   - Ties let PM spread probability over every tied reviewer. On ICLR at k = 8, support is 1.37M pairs
-     vs 14.5k for continuous, and entropy is 7.5k vs 3.1k.
-   - AvgMaxProb barely moves (0.70 vs 0.67).
-   - RQ1 found support and entropy are not protective, so most of this extra "randomness" is cosmetic.
-4. **Quantization does blunt manipulation**, on the adversarial instances (5 seeds):
+   | PM-Q (Q = 1) | true quality | colluders per ring paper | P(ring hits its paper) | manipulation gain | group members on target |
+   |---|---|---|---|---|---|
+   | continuous | 0.898 | 0.97 | 0.77 | 0.41 | 1.13 |
+   | quantile k = 8 | 0.884 | 0.79 | 0.67 | 0.31 | 0.82 |
+   | quantile k = 4 | 0.827 | 0.66 | 0.57 | 0.20 | 0.57 |
 
-   | PM-Q (Q = 1) | true quality | colluders per ring paper | P(ring hits its paper) | manipulation gain |
-   |---|---|---|---|---|
-   | continuous | 0.899 | 0.98 | 0.76 | 0.43 |
-   | quantile k = 8 | 0.886 | 0.81 | 0.67 | 0.32 |
-   | quantile k = 4 | 0.832 | 0.69 | 0.60 | 0.20 |
+   - The mechanism: an inflated score lands in the same top level as honest strong candidates, so the
+     inflation no longer wins a unique advantage.
+   - At k = 8 this costs 1.4 points of quality. Coordinated groups are blunted the same way (benchmark text:
+     group members on the target paper 0.55 at quantile k = 8 vs 1.21 continuous).
+3. **Quantization helps the deterministic Default even more.** Default with quantile k = 8 has *higher*
+   quality than continuous PM-Q with about the same robustness:
+   - adversarial: true quality 0.933 vs 0.898, ring hits 0.79 vs 0.77, manipulation gain 0.42 vs 0.41
+     (colluders per ring paper 1.15 vs 0.97);
+   - benchmark text: true quality 0.865 vs 0.885, but manipulation gain 0.33 vs 0.44 and group members on
+     the target paper 0.67 vs 1.21.
 
-   - The mechanism: a cheater's inflated score lands in the same top level as honest strong
-     candidates, so the inflation no longer wins a unique advantage.
-   - At k = 8 that costs 1.3 points of quality. This is in the same range as the best options in RQ3's
-     frontier at similar quality (explicit AvgMaxProb, PLRA), though RQ3 used a different set of seeds.
+   Coarse scores alone, without any randomization, provide much of PM's protection.
+4. **Very coarse levels inflate support size and entropy.** Ties let PM spread probability over every tied
+   reviewer: on benchmark text at quantile k = 2, support is 12k pairs vs 4.1k continuous and entropy 1.76k
+   vs 1.01k, and AvgMaxProb falls (0.06 vs 0.31). From k = 8 with uniform bins the correlates are within
+   about 10% of continuous. RQ1 found support and entropy are not protective, so this extra "randomness"
+   is mostly cosmetic.
 
-**Takeaway:** coarse similarity levels, as PM's Theorem 3 assumes, are a usable lever.
-- With equal-width bins, about 8–16 levels keep most of PM's quality on continuous data.
-- On adversarial data, 4–8 levels make score inflation noticeably less effective.
-- Equal-mass bins are unsafe on skewed empirical scores like ICLR's.
+**Takeaway:** coarse similarity levels, as PM's Theorem 3 assumes, are a usable lever on continuous scores.
+- About 8 equal-width levels keep nearly all of PM's quality.
+- On adversarial data, 4–8 levels make score inflation and collusion noticeably less effective.
+- Quantizing helps even a deterministic assignment, which can match continuous PM's robustness at
+  higher quality.
 - The extra support size and entropy that ties create should not be read as extra protection.
 
 ## Reproduce
@@ -176,7 +175,8 @@ Outputs:
   leftover probability is reported as `conflictMass`.
 - **The sampler seeds from the clock**, so sampled metrics are not bit-reproducible. They carry Monte
   Carlo error only, and each run records the standard errors.
-- **The main run is not yet on the suite** (see the note under Results): its robustness numbers cover
-  only the adversarial instances, and its synthetic text instances are smaller than the suite's.
+- **No empirical results.** ICLR 2018, the one continuous-score empirical dataset, is in the design
+  (`--data empirical`) but was not run: one of its 13 quantization settings took about 4.5 h. The findings
+  are about synthetic continuous scores, whose distribution is less skewed than ICLR's text scores.
 - **The threat model is narrow:** manipulation by raising one score, or one group's scores on one paper,
   and same-topic rings on adversarial data.
