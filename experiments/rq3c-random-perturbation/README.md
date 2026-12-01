@@ -144,7 +144,7 @@ synthetic rows average over seeds.
    - That is a convexification effect, not a hashing effect.
 3. **Joint events: the one real benefit.** Random β lowers the chance that a coordinated 3-reviewer group
    lands its target on all 10 datasets, relative to both A_mix and fixed β at the same quality:
-   - by 0.03–0.09 on synthetic data (e.g. 0.87 vs 0.96 on adversarial instances) and 0.02–0.06 on
+   - by 0.02–0.09 on synthetic data (e.g. 0.87 vs 0.96 on adversarial instances) and 0.01–0.06 on
      empirical data.
 
    Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group; rounding
