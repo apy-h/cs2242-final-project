@@ -149,7 +149,7 @@ Runs (tick each when its folder is committed):
 - [x] rq2-firm
 - [x] rq3a-frontier-adversarial
 - [x] rq3a-frontier-benchmark
-- [ ] rq3a-frontier-empirical
+- [x] rq3a-frontier-empirical (merged: five datasets + ICLR alone, 3 h 57 m)
 - [ ] rq3a-approximation
 - [x] rq3c
 - [x] rq3d (without ICLR 2018: 1 of 13 settings in ~4.5 h; dropped)
