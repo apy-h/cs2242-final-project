@@ -1,5 +1,5 @@
-correlate,manipulationGain,groupMass,groupHitProb,groupMajorityProb,reviewerSetCollision,manipulationGain_ci95,groupMass_ci95,groupHitProb_ci95,groupMajorityProb_ci95,reviewerSetCollision_ci95
-avgMaxProb,0.2212,0.0284,-0.0231,0.1972,0.1907,0.4191,0.2326,0.1733,0.2618,0.1873
-supportSize,-0.1166,-0.2548,-0.1752,-0.3084,0.7756,0.3315,0.0809,0.1818,0.1945,0.1070
-entropy,-0.2028,-0.2661,-0.1695,-0.2950,0.8070,0.4234,0.1266,0.2026,0.2143,0.1057
-l2Norm,-0.1413,-0.2628,-0.1466,-0.2396,0.8327,0.3968,0.1782,0.2109,0.1528,0.1596
+correlate,manipulationGain,groupMass,groupHitProb,groupMajorityProb,reviewerSetCollision,regionDiversity,seniorCoverage,manipulationGain_ci95,groupMass_ci95,groupHitProb_ci95,groupMajorityProb_ci95,reviewerSetCollision_ci95,regionDiversity_ci95,seniorCoverage_ci95
+avgMaxProb,0.0427,0.1644,0.1129,0.0250,0.1314,0.0473,0.0231,0.2838,0.3761,0.2513,0.3189,0.1589,0.2916,0.1235
+supportSize,-0.3488,-0.0693,-0.1899,-0.4074,0.8000,0.1944,-0.2846,0.3591,0.1836,0.2140,0.1340,0.0736,0.6154,0.4594
+entropy,-0.4141,-0.0746,-0.1562,-0.4153,0.8315,0.1495,-0.3214,0.3749,0.2337,0.2802,0.1670,0.0674,0.6295,0.4797
+l2Norm,-0.3746,-0.0906,-0.0794,-0.3222,0.8384,0.1914,-0.2933,0.3800,0.2625,0.2911,0.1974,0.1352,0.6640,0.3303
