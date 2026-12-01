@@ -4,6 +4,7 @@ is solved, and the Goodhart programs' quality floor.
 """
 
 from goodhart import runGoodhart
+from methods import pmInput
 from pmBridge import PM_ALGORITHMS, runPm
 
 # A Goodhart program's quality floor sits this fraction below PM-Q's quality, so solver tolerance cannot
@@ -44,6 +45,8 @@ def solveConfig(algorithm, param, similarity, instance, maxprob, qualityFloor=No
     programs forbid them (instance.conflicts()).
     """
     if algorithm in PM_ALGORITHMS:
-        return runPm(algorithm, similarity, instance.ellp, instance.ellr, maxprob, param)
+        # floored allowed pairs, so PM never mistakes a missing score for a conflict (methods.pmInput)
+        return runPm(algorithm, pmInput(similarity, instance.conflicts()), instance.ellp, instance.ellr,
+                     maxprob, param)
     return runGoodhart(algorithm, similarity, instance.ellp, instance.ellr, maxprob, qualityFloor,
                        instance.conflicts())

@@ -14,9 +14,9 @@ for pidFile in logs/rerun-*.pid; do
 done
 [ "$alive" -eq 0 ] && echo "  none running"
 
-for lane in 1 2 3 4; do
-    log="logs/lane$lane.log"
-    echo "Lane $lane:"
+for log in logs/lane1.log logs/lane2.log logs/lane3.log logs/lane4.log logs/followup*.log; do
+    [ -e "$log" ] || { case "$log" in *followup*) continue ;; esac; }
+    echo "$(basename "$log" .log):"
     if [ ! -e "$log" ]; then echo "  not started"; continue; fi
     grep -E '^(START|DONE|FAILED) ' "$log" | tail -n 3 | sed 's/^/  /'
     failed=$(grep -c '^FAILED ' "$log")

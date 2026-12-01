@@ -4,6 +4,7 @@ beta, PM-E over alpha (PM/python), and the explicit-correlate programs over lamb
 """
 
 from explicitCorrelates import CORRELATES, solveExplicit
+from methods import pmInput
 from pmBridge import runPm
 
 LAMBDA_GRIDS = {
@@ -26,10 +27,11 @@ def configs(args):
 
 def solve(family, param, similarity, instance, args, scale, conflicts):
     """(x, maxprob) for one configuration on the given (possibly manipulated) similarity."""
-    if family == "PLRA":
-        return runPm("PLRA", similarity, instance.ellp, instance.ellr, param), param
-    if family in ("PMQ", "PME"):
-        return runPm(family, similarity, instance.ellp, instance.ellr, args.maxprob, param), args.maxprob
+    if family in ("PLRA", "PMQ", "PME"):  # PM's solvers: floored allowed pairs (methods.pmInput)
+        pmSimilarity = pmInput(similarity, conflicts)
+        if family == "PLRA":
+            return runPm("PLRA", pmSimilarity, instance.ellp, instance.ellr, param), param
+        return runPm(family, pmSimilarity, instance.ellp, instance.ellr, args.maxprob, param), args.maxprob
     correlate = family.split("-", 1)[1]
     x, _ = solveExplicit(correlate, similarity, instance.ellp, instance.ellr, args.maxprob, param * scale,
                          DEFAULT_METHOD[correlate], conflicts)

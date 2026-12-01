@@ -175,8 +175,9 @@ order, colors):
   probability onto it, and any leftover is reported as `conflictMass`. It is 0 on adversarial and
   empirical data, but not on benchmark **bids**: there most pairs have similarity 0, so a conflicted pair
   looks like any other, and PM-Q / PM-E (and PLRA at small Q) leave up to 0.88 expected reviewers (of
-  600 review slots) on conflicted pairs. RQ2 avoids this by flooring every allowed pair's similarity at
-  10⁻⁴ (`methods.feasibleSimilarity`); RQ1 does not.
+  600 review slots) on conflicted pairs. The code now floors every allowed pair at 10⁻⁴ before PM solves
+  (`methods.pmInput`, as RQ2 always did); the committed results predate that fix, and the rerun is in
+  `TODO.md`.
 - **The sampler seeds from the clock**, so sampled metrics are not bit-reproducible. They carry Monte
   Carlo error only (200 draws by default; each run records the standard errors).
 - **`maxEntropy` is approximate:** it uses a 41-point piecewise-linear objective, so it is near-optimal

@@ -199,7 +199,9 @@ Outputs:
 - **worstGain is a maximum over a fixed set of drawn attacks,** so it moves with which attacks are drawn;
   each instance draws the same attacks in every run (`instances.instanceRng`), so arms are compared on
   the same attacks.
-- **PM has no conflict-of-interest constraint.** Conflicted pairs get similarity 0 instead.
+- **PM has no conflict-of-interest constraint.** Conflicted pairs get similarity 0, and allowed pairs are
+  floored at 10⁻⁴ so a missing score never ties with a conflict (`methods.pmInput`). The committed results
+  predate the floor (and did not record `conflictMass`); the rerun is in `TODO.md`.
 - **Sampled metrics carry Monte Carlo error:** `groupHitProb` uses 100 BvN draws and `ringHitProb` 200.
 - **The threat model is narrow:** each attack raises scores to 1 on one target paper, chosen from a fixed
   set of mid-ranked single and 3-reviewer attacks.

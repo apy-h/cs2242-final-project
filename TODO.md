@@ -1,4 +1,59 @@
-# TODO: rerun every experiment on the canonical instance suite (needs the full Gurobi license)
+# TODO: follow-up runs (December 2026; needs the full Gurobi license)
+
+**For:** Prisha. The canonical-suite reruns below are done and the READMEs are updated. Two follow-ups
+remain. Tell Claude Code: *"Read TODO.md and do the follow-up runs."* The human steps and agent rules
+further down still apply (license, tmux, Claude Code settings, never commit `*.lic` / `gurobi.env` /
+`logs/`, report failures instead of patching code).
+
+**Why:** PM cannot forbid a pair, and on sparse bids a missing bid (score 0) looked exactly like a zeroed
+conflict, so PM left up to 0.88 expected reviewers on conflicted pairs (RQ1 and RQ3(a) on benchmark bids;
+RQ3(c) did not record it). The code now floors every allowed pair at 10⁻⁴ before PM solves
+(`experiments/shared/methods.pmInput`), as RQ2 always did. That changes PM's input wherever an allowed
+pair scores exactly 0, so RQ1, RQ3(a)'s frontier and RQ3(c) are rerun on every kind. Also: two RQ1 tests
+were fixed and need one full-license run to confirm.
+
+**Time:** about 22 h of compute; about **8 h wall-clock** in three parallel lanes (needs ≥ 16 GB of RAM;
+with less, run the lanes one after another, ~22 h).
+
+### Follow-up runbook (agent)
+
+1. `git pull`, then check the license: `.venv/bin/python -c "import gurobipy as gp; gp.Model()"` must not
+   print "Restricted license". With ≥ 16 GB, write `gurobi.env` with `Threads <cores / 3>`.
+2. Start the three lanes (from the repo root):
+   ```bash
+   mkdir -p logs
+   for n in 1 2 3; do
+       tmux new-session -d -s followup-$n "caffeinate -i bash -c 'bash rerun/followup$n.sh >> logs/followup$n.log 2>&1'"
+   done
+   ```
+   - lane 1 (~8 h): RQ1 empirical;
+   - lane 2 (~8 h): RQ3(a) frontier empirical;
+   - lane 3 (~7 h): RQ1 adversarial and benchmark, RQ3(a) frontier adversarial and benchmark, RQ3(c),
+     then the RQ1 tests (they must all pass; report the output either way).
+3. Watch with `bash rerun/status.sh`; commit each step's results folder when it shows `DONE` (same folders
+   as the steps table below), as before.
+4. When all three lanes print `COMPLETE`: run the "Reports and figures" block below, delete `gurobi.env`,
+   commit and push, and write the actual runtimes here. The README numbers are then refreshed from the new
+   reports (flag anything that changed a conclusion).
+
+### Follow-up checklist
+
+- [ ] rq1-adversarial, rq1-benchmark, rq1-empirical (check `conflictMass` is ~0 everywhere)
+- [ ] rq3a-frontier-adversarial, rq3a-frontier-benchmark, rq3a-frontier-empirical
+- [ ] rq3c (new `conflictMass` column ~0 everywhere)
+- [ ] RQ1 tests pass with the full license
+- [ ] Reports and figures regenerated, results committed, runtimes recorded
+
+### Optional: timing run (~1.5–2 h, not yet scripted)
+
+Only if runtime claims matter: every method and FIRM once per representative instance (one adversarial,
+one per benchmark model, AAMAS 2015, ICLR 2018) plus RQ3(a)'s exact / linearization / flow solves on
+AAMAS 2015 and ICLR, 3 repeats each, **alone on the machine** with one fixed thread count for every
+solver. It must run after the lanes, never alongside them.
+
+---
+
+# Completed (November 2026): rerun every experiment on the canonical instance suite
 
 **For:** Prisha (full Gurobi academic license, macOS). The pip-bundled license cannot solve these sizes.
 **Why:** the code now runs every experiment on the same instances and measures them the same way. The

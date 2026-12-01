@@ -22,6 +22,7 @@ def testPerPairBetaRespectsConstraints():
 def testBestResponseAndValueOfHidingF():
     class Data:
         name, kind, instance, ellp, ellr = "toy", "benchmark", "toy-0", 1, 1
+        conflicts = np.zeros((2, 2), dtype=bool)
 
     x = np.full((2, 2), 0.5)
     # Two draws, two attacks: each draw has a different weak spot.

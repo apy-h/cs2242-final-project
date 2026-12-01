@@ -50,6 +50,7 @@ import experimentPaths  # noqa: F401
 from bvnSampler import BvnSampler
 from evaluation import CORRELATES
 from perturbation import solvePmq
+from methods import pmInput
 from pmBridge import pmCorrelates, runPm
 from instances import KINDS, instanceRng, suite
 from pmDatasets import EMPIRICAL_DATASETS
@@ -65,7 +66,7 @@ GROUP_SIZE = 3
 METRICS = {"worstGain": -1, "meanGain": -1, "groupHitProb": -1, "ringHitProb": -1, "colluderMass": -1,
            **CORRELATES}
 FIELDS = (["dataset", "kind", "instance", "arm", "param", "quality", "awareWorstGain", "valueOfHidingF",
-           "solveSeconds"] + list(METRICS))
+           "conflictMass", "solveSeconds"] + list(METRICS))
 
 
 @dataclass
@@ -158,6 +159,7 @@ def row(data, arm, param, x, quality, gainsByDraw, groupHitsByDraw, ringHitProb,
            "awareWorstGain": float(gainsByDraw.max(axis=1).mean()),
            "groupHitProb": float(np.nanmax(groupHits)) if np.isfinite(groupHits).any() else np.nan,
            "ringHitProb": ringHitProb, "colluderMass": colluderMass, "solveSeconds": seconds,
+           "conflictMass": float(x[data.conflicts].sum()),  # expected reviewers on conflicted pairs
            **{k: correlates[k] for k in CORRELATES}}
     out["valueOfHidingF"] = out["awareWorstGain"] - out["worstGain"]
     return out
@@ -173,14 +175,15 @@ def runDataset(args, data, writer):
 
     # Reference frontier: PLRA over the cap Q (deterministic; the attacker knows Q).
     for q in args.qs:
-        atom = Atom(data, lambda s: runPm("PLRA", s, data.ellp, data.ellr, q), q, args)
+        atom = Atom(data, lambda s: runPm("PLRA", pmInput(s, data.conflicts), data.ellp, data.ellr, q), q, args)
         emit(row(data, "PLRA", q, atom.x, quality(atom.x), atom.gains, atom.groupHits, atom.ringHitProb,
                  atom.colluderMass, atom.seconds))
 
     # Fixed beta (today's PM): one deterministic atom per beta.
     fixed = []
     for beta in args.betas:
-        atom = Atom(data, lambda s: solvePmq(s, data.ellp, data.ellr, beta, maxprob), maxprob, args)
+        atom = Atom(data, lambda s: solvePmq(pmInput(s, data.conflicts), data.ellp, data.ellr, beta, maxprob),
+                    maxprob, args)
         fixed.append(atom)
         emit(row(data, "fixed beta", beta, atom.x, quality(atom.x), atom.gains, atom.groupHits, atom.ringHitProb,
                  atom.colluderMass, atom.seconds))
@@ -205,7 +208,8 @@ def runDataset(args, data, writer):
     draws = []
     for _ in range(args.perPairDraws):
         betaMatrix = rng.uniform(args.betaLow, args.betaHigh, data.similarity.shape)
-        draws.append(Atom(data, lambda s: solvePmq(s, data.ellp, data.ellr, betaMatrix, maxprob), maxprob, args))
+        draws.append(Atom(data, lambda s: solvePmq(pmInput(s, data.conflicts), data.ellp, data.ellr, betaMatrix,
+                                                   maxprob), maxprob, args))
     xPair = np.mean([a.x for a in draws], axis=0)
     emit(row(data, "per-pair beta", f"U[{args.betaLow:g},{args.betaHigh:g}]", xPair,
              float(np.mean([quality(a.x) for a in draws])), np.stack([a.gains for a in draws]),

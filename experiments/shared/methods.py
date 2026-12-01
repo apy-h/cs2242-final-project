@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-import experimentPaths  # noqa: F401
+import repoPaths  # noqa: F401  (RAMP/ and HOTCRP/ on sys.path)
 from pmBridge import runPm
 from repoPaths import REPO_ROOT
 
@@ -76,6 +76,17 @@ class MethodResult:
     assignments: list = None  # the method's own integral draws (FIRM), instead of BvN draws from x
 
 
+def pmInput(similarity, conflicts):
+    """
+    A similarity matrix as PM-family solvers should see it: floored at SIMILARITY_FLOOR on every allowed
+    pair and 0 on conflicts. PM cannot forbid a pair; without the floor, an allowed pair with score 0 (a
+    missing bid) looks exactly like a zeroed conflict, and PM may put probability on conflicts.
+    """
+    s = np.maximum(similarity, SIMILARITY_FLOOR)
+    s[conflicts] = 0.0
+    return s
+
+
 def feasibleSimilarity(instance):
     """
     The similarity every method gets: observed similarity, floored at SIMILARITY_FLOOR on every
@@ -84,9 +95,7 @@ def feasibleSimilarity(instance):
     at Q < 1), while PM's dense model uses every pair. The floor gives all methods the same feasible
     set, and makes PM (which has no COI constraint) prefer any allowed pair over a conflicted one.
     """
-    s = np.maximum(instance.similarity, SIMILARITY_FLOOR)
-    s[instance.conflicts()] = 0.0
-    return s
+    return pmInput(instance.similarity, instance.conflicts())
 
 
 def runDefault(instance):

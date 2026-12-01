@@ -282,5 +282,8 @@ Every kind by default, into `results/approximation`.
 - **The PM and explicit families run with the cap at 1** (`--maxprob`), while PLRA sweeps its cap. Where
   scores are small (ICLR), that cap is what limits manipulation, so the comparison there is between a cap
   and no cap rather than between perturbations.
+- **Conflicts on benchmark bids:** PM's families left up to 0.62 expected reviewers on conflicted pairs
+  there (a missing bid looked like a zeroed conflict). The code now floors allowed pairs at 10⁻⁴ before PM
+  solves (`methods.pmInput`); the committed results predate that fix, and the rerun is in `TODO.md`.
 - **Timings are only good to an order of magnitude:** the runs shared the machine with other experiments,
   and the flow solver is single-threaded C++ while Gurobi was thread-capped.

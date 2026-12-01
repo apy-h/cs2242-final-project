@@ -168,3 +168,15 @@ def testDatasetKeysForInstancesAndRows():
     assert rowDataset({"instance": "3", "dataset": "preflib2"}, kind="empirical") == "preflib2"  # older runs
     assert runKind({"data": "benchmark"}) == "benchmark"
     assert runKind({"datasets": ["preflib1"]}) == "empirical" and runKind({}) == "adversarial"
+
+
+def testPmInputFloorsAllowedPairsAndZeroesConflicts():
+    """PM cannot forbid pairs: allowed zero scores are floored so they never tie with a conflict."""
+    from methods import SIMILARITY_FLOOR, pmInput
+
+    similarity = np.array([[0.0, 0.5], [0.0, 0.0]])
+    conflicts = np.array([[False, False], [True, False]])
+    out = pmInput(similarity, conflicts)
+    assert out[0, 0] == SIMILARITY_FLOOR and out[0, 1] == 0.5 and out[1, 1] == SIMILARITY_FLOOR
+    assert out[1, 0] == 0.0
+    assert similarity[0, 0] == 0.0  # the input is not modified
