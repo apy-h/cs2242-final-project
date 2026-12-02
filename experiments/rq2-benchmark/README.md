@@ -174,7 +174,8 @@ always judged on the latent similarity.
 
 - All six empirical datasets are in the default run.
 - The loads follow PM's `classes.py`. PrefLib 2 needs ℓr = 7, or it is infeasible.
-- Like AAMAS, PrefLib is bids only. Its "no" bids are 0.25 too, and they make up 80–90% of pairs.
+- Like AAMAS, PrefLib is bids only. Its reviewers bid only yes, maybe or conflict, so it has no "no" bids:
+  0.25 is "no response" (a paper the reviewer did not bid on), and it makes up 65–94% of pairs.
 
 ### Synthetic metadata
 
