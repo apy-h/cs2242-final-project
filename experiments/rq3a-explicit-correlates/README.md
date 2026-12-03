@@ -88,8 +88,8 @@ Three ways to solve each program (`method`):
   frontier at those quality levels, and the families are compared there. `analyzeFrontier.py` reports
   each dataset separately (adversarial, each benchmark observation model, each empirical dataset), in the
   shared data order, with only the desiderata the run recorded.
-- **Figures**: `frontierFigure.py` draws `results/figures/rq3FrontierSynthetic.png` (one column per
-  synthetic dataset: adversarial, benchmark text, bids, mixed) and `rq3FrontierEmpirical.png` (the six
+- **Figures**: `frontierFigure.py` draws `results/figures/rq3aFrontierSynthetic.png` (one column per
+  synthetic dataset: adversarial, benchmark text, bids, mixed) and `rq3aFrontierEmpirical.png` (the six
   empirical datasets averaged); `--data` restricts the kinds. Each column has two panels:
   - manipulation gain;
   - colluders per ring paper on adversarial instances, or group members on the target paper elsewhere.
@@ -133,8 +133,8 @@ conflicts as authorship.
 Run on the canonical suite. The frontier ran on every kind of data (10 adversarial instances, 9 benchmark
 instances, the six empirical datasets); the approximation study on 14 instances (the first 2 seeds of each
 synthetic setting, `--seeds 2`, and the six empirical datasets). Full tables: `results/frontier-<kind>/
-report.md`; figures: `results/figures/rq3FrontierSynthetic.png`,
-`rq3FrontierEmpirical.png`.
+report.md`; figures: `results/figures/rq3aFrontierSynthetic.png`,
+`rq3aFrontierEmpirical.png`.
 
 ### 1. The frontier study
 
@@ -251,7 +251,7 @@ One kind per run, into `results/frontier-<kind>`.
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data benchmark
 .venv/bin/python experiments/rq3a-explicit-correlates/frontier.py --data empirical             # --datasets to narrow
 .venv/bin/python experiments/rq3a-explicit-correlates/analyzeFrontier.py experiments/rq3a-explicit-correlates/results/frontier-adversarial
-.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                          # rq3FrontierSynthetic.png, rq3FrontierEmpirical.png
+.venv/bin/python experiments/rq3a-explicit-correlates/frontierFigure.py                          # rq3aFrontierSynthetic.png, rq3aFrontierEmpirical.png
 ```
 
 - `frontier.py --help` lists the knobs: the Q/β/α grids, `--maxprob`, `--correlates`, samples, single

@@ -1,9 +1,9 @@
 """
 RQ3(a) figures: each family's frontier of true quality vs two robustness outcomes (rows), in two figures,
 each with one kind of interval (the 95% t-interval of a mean over the column's units):
-- rq3FrontierSynthetic.png: one column per synthetic dataset (adversarial, 10 seeds; benchmark text, bids
+- rq3aFrontierSynthetic.png: one column per synthetic dataset (adversarial, 10 seeds; benchmark text, bids
   and mixed, 3 seeds each); the units are the seeds.
-- rq3FrontierEmpirical.png: the six empirical datasets averaged in one column; the units are the datasets
+- rq3aFrontierEmpirical.png: the six empirical datasets averaged in one column; the units are the datasets
   (each a single instance whose outcomes are exact: re-solves, no sampling).
 Rows: manipulation gain (one honest reviewer raises one score); attackers on their target paper:
 colluders per ring paper on adversarial instances (colluderMass), elsewhere the expected members of a
@@ -153,7 +153,7 @@ def main(argv=None):
     # empirical: the six datasets averaged in one column, units = datasets.
     synthetic = columns([(k, rows) for k, rows in data if k != "empirical"])
     if synthetic:
-        drawFigure(synthetic, args.out / "rq3FrontierSynthetic.png",
+        drawFigure(synthetic, args.out / "rq3aFrontierSynthetic.png",
                    r"Bands: 95% CI of the mean over the column's $n$ instances, "
                    r"$\bar{x} \pm t_{0.975,\,n-1}\, s/\sqrt{n}$, at each true quality." "\n"
                    "The spread is between instances (seeds); within an instance both outcomes are exact "
@@ -161,7 +161,7 @@ def main(argv=None):
     empirical = [rows for k, rows in data if k == "empirical"]
     if empirical:
         rows = empirical[0]
-        drawFigure([("empirical", rows, DEFAULT_PANELS)], args.out / "rq3FrontierEmpirical.png",
+        drawFigure([("empirical", rows, DEFAULT_PANELS)], args.out / "rq3aFrontierEmpirical.png",
                    r"Bands: 95% CI of the mean over the $n$ datasets, "
                    r"$\bar{x} \pm t_{0.975,\,n-1}\, s/\sqrt{n}$, at each true quality." "\n"
                    "Each dataset is one instance with exact outcomes (re-solves, no sampling), so the spread "
