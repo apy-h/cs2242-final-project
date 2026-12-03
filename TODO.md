@@ -149,8 +149,8 @@ Rules for the whole run:
 | `rq3a-frontier-benchmark` | F3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~1 h 45 m | ~1 h 15 m (2 h 28 m wall-clock incl. a 1 h 13 m pause) |
 | `rq3c` | F3 | `experiments/rq3c-random-perturbation/results/main` | ~2 h | 1 h 26 m |
 | `rq1-tests` | F3 | (nothing; report the output) | ~5 min | 4 s (14 passed) |
-| `timing-rq2` | T | `experiments/rq2-benchmark/results/timing` | ~1 h | |
-| `timing-rq3a-1` … `-3` | T | `experiments/rq3a-explicit-correlates/results/timing` | ~20 min each | |
+| `timing-rq2` | T | `experiments/rq2-benchmark/results/timing` | ~1 h | 40 m (rerun; the first attempt failed when the network dropped) |
+| `timing-rq3a-1` … `-3` | T | `experiments/rq3a-explicit-correlates/results/timing` | ~20 min each | 18 m each |
 
 ### Reports and figures (seconds each, after the follow-ups)
 
@@ -183,8 +183,8 @@ done
 - [x] RQ1 tests pass with the full license
 - [x] Reports and figures regenerated and committed; `conflictMass` ~0 everywhere
 - [x] Follow-up runtimes written in the steps table
-- [ ] Timing run committed (`results/timing` in RQ2 and RQ3(a))
-- [ ] Every test suite passes; `gurobi.env` deleted; everything pushed
+- [x] Timing run committed (`results/timing` in RQ2 and RQ3(a))
+- [x] Every test suite passes; `gurobi.env` deleted; everything pushed
 - [ ] Then (Aarna, with Claude Code): refresh the RQ1, RQ3(a) and RQ3(c) README numbers, remove their
       "rerun pending" caveats, and add the timing results where runtime is discussed
 - [ ] Delete this file and `rerun/` once every box is checked
