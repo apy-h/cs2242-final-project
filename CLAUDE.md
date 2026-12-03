@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-CS2242 final project comparing reviewer–paper assignment algorithms around **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402), and introducing **FIRM** (RQ4). Each algorithm runs from its original authors' code, **one folder per algorithm**, unmodified; the experiments in `experiments/` call it from outside (RQ2 runs all seven on the same instances and metrics). Every experiment runs on the canonical instances of `experiments/shared/instances.suite` (adversarial, benchmark, empirical) and has a README in one template: Question, Method, Data, Results, Reproduce, Caveats. The committed results predate the suite; `TODO.md` + `rerun/` are the plan to rerun everything with a full Gurobi license.
+CS2242 final project comparing reviewer–paper assignment algorithms around **RAMP** (Cui, Dai, Xu, Fang 2026, arXiv:2601.14402), and introducing **FIRM** (RQ4). Each algorithm runs from its original authors' code, **one folder per algorithm**, unmodified; the experiments in `experiments/` call it from outside (RQ2 runs all seven on the same instances and metrics). Every experiment runs on the canonical instances of `experiments/shared/instances.suite` (adversarial, benchmark, empirical) and has a README in one template: Question, Method, Data, Results, Reproduce, Caveats. The committed results come from the suite (rerun November 2026); `TODO.md` + `rerun/` are the runbook for the remaining full-license runs (RQ1, RQ3(a) frontier and RQ3(c) after the PM conflict fix, then a timing run).
 
 - `PM/`: an unmodified vendored copy of the PM paper's repo (github.com/YixuanEvenXu/perturbed-maximization @ 73c38bc, MIT). It has PLRA, PM-Q and PM-E in `PM/python/algorithms.py`, plus a C++ network-flow approximation. Don't edit it.
 - `PLRA/`: an unmodified vendored copy of the PLRA paper's repo (Jecmen et al. 2020, github.com/theryanl/mitigating_manipulation_via_randomized_reviewer_assignment @ f1f382b, no license file). Don't edit it.
@@ -46,7 +46,7 @@ CS2242 final project comparing reviewer–paper assignment algorithms around **R
 
 The virtualenv is at the repo root (`.venv`; `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`).
 
-- `rerun/`: `start.sh` reruns every experiment in 1–3 parallel tmux lanes chosen from the machine's RAM, `status.sh` shows progress; `TODO.md` is the runbook. Both are deleted once the reruns are done.
+- `rerun/`: `start.sh` + `lane1-4.sh` were the November reruns; `followup1-3.sh` rerun what the PM conflict fix changed, `timing.sh` is the timing run (alone on the machine), `status.sh` shows progress; `TODO.md` is the runbook. Both are deleted once the runs are done.
 - Per-instance randomness (attack trials, RQ3(c)'s per-pair β, FIRM's draws) comes from `instances.instanceRng(seed, instance.name)`, so an instance gets the same draws in every run.
 
 ## Commands

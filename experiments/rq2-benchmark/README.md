@@ -329,6 +329,7 @@ From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7 experiments/rq2-benchmark/results/firm   # one merged report.md (in all7)
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs
 .venv/bin/python experiments/rq2-benchmark/barFigure.py                                      # figures: results/figures/rq2Bars<Kind>.png
+.venv/bin/python experiments/rq2-benchmark/timing.py --repeats 3                              # timing run (alone on the machine) -> results/timing
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                 # tests
 ```
 
@@ -364,6 +365,12 @@ Outputs:
   deterministic methods.
 - `drawIntervalsEmpirical.py` is empirical-only by design: synthetic kinds get their intervals from the
   seeds.
+- `timing.py` times every method and FIRM on adversarial seed 0, benchmark text / bids / mixed seed 0,
+  AAMAS 2015 and ICLR 2018 (`--repeats`, default 3; Q = `--maxprob`, default 0.9). It records the solve
+  (marginals, matching, or FIRM's Step 1) and the mean time of one assignment after it (one BvN draw, or
+  one FIRM run of Steps 2–4), in `results/timing/timing.csv`, with the medians in `report.md`. Run it
+  alone on an idle machine without `gurobi.env`: `benchmark.py`'s `seconds` column comes from parallel
+  runs and is only order-of-magnitude valid.
 
 ### MILP environment
 
