@@ -1,10 +1,12 @@
 """
-RQ3(a) figures: each family's frontier of true quality vs two robustness outcomes (rows), in two figures,
-each with one kind of interval (the 95% t-interval of a mean over the column's units):
+RQ3(a) figures: each family's frontier of true quality vs two robustness outcomes (rows), in three figures,
+each with one kind of interval (the 95% t-interval of a mean over the column's units, or none):
 - rq3aFrontierSynthetic.png: one column per synthetic dataset (adversarial, 10 seeds; benchmark text, bids
   and mixed, 3 seeds each); the units are the seeds.
 - rq3aFrontierEmpirical.png: the six empirical datasets averaged in one column; the units are the datasets
   (each a single instance whose outcomes are exact: re-solves, no sampling).
+- rq3aFrontierEmpiricalByDataset.png: the six empirical datasets unaveraged, PrefLib 1-3 on top and AAMAS
+  2016, AAMAS 2015, ICLR 2018 below (4 rows x 3 columns); no bands (one exact instance per dataset).
 Rows: manipulation gain (one honest reviewer raises one score); attackers on their target paper:
 colluders per ring paper on adversarial instances (colluderMass), elsewhere the expected members of a
 3-reviewer group on the paper they all bid up (groupMass). Lower = more robust in both.
@@ -80,18 +82,24 @@ def columns(data):
     return out
 
 
-def drawFigure(cols, path, caption):
+def drawFigure(cols, path, caption, perRow=None):
     """
     Two rows (the outcomes) by one column per dataset; a single dataset gets its two panels side by side,
-    so the legend fits under them.
+    so the legend fits under them. perRow wraps the datasets into blocks of that many columns, each block
+    two rows tall (e.g. six datasets, perRow = 3: 4 rows x 3 columns).
     """
-    if len(cols) == 1:
+    single = len(cols) == 1
+    if single:
         fig, axes = plt.subplots(1, 2, figsize=(8.4, 4.0), layout="constrained", sharex=True, squeeze=False)
-        axes = axes.T  # axes.T[:, 0] is then the dataset's column of two panels
+        columnAxes, leftAxes = [axes[0, :]], axes[0, :1]
     else:
-        fig, axes = plt.subplots(2, len(cols), figsize=(0.6 + 3.6 * len(cols), 7.4), layout="constrained",
-                                 sharex=True, squeeze=False)
-    for column, (dataset, rows, panels) in zip(axes.T, cols):
+        width = min(perRow or len(cols), len(cols))
+        blocks = -(-len(cols) // width)
+        fig, axes = plt.subplots(2 * blocks, width, figsize=(0.6 + 3.6 * width, 0.6 + 3.4 * 2 * blocks),
+                                 layout="constrained", sharex=True, squeeze=False)
+        columnAxes = [axes[2 * (i // width):2 * (i // width) + 2, i % width] for i in range(len(cols))]
+        leftAxes = axes[:, 0]
+    for column, (dataset, rows, panels) in zip(columnAxes, cols):
         curves = frontiers(rows, panels)
         n = len({r["instance"] for r in rows})
         for ax, (metric, label) in zip(column, panels):
@@ -106,20 +114,19 @@ def drawFigure(cols, path, caption):
             ax.set_ylim(bottom=0)
         name = "Empirical datasets" if dataset == "empirical" else dataLabel(dataset)
         suffix = f" (n = {n})" if n > 1 else ""
-        if len(cols) == 1:  # one dataset: its name centered over both panels
+        if single:  # one dataset: its name centered over both panels
             fig.suptitle(f"{name}{suffix}", fontsize=10)
-        else:
-            column[0].set_title(f"{name}{suffix}\n{panels[0][1]}", fontsize=9)
-        if len(cols) == 1:
             for ax in column:
                 ax.set_xlabel(LABELS["trueQuality"])
         else:
+            column[0].set_title(f"{name}{suffix}\n{panels[0][1]}", fontsize=9)
             column[-1].set_xlabel(LABELS["trueQuality"])
-    for ax in (axes.T[:, 0] if len(cols) == 1 else axes[:, 0]):
+            column[-1].tick_params(labelbottom=True)
+    for ax in leftAxes:
         ax.set_ylabel("lower = more robust")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     # The caption takes the bottom; a single dataset's centered title takes the top, so its legend goes right.
-    if len(cols) == 1:
+    if single:
         fig.legend(handles, labels, loc="outside right upper", ncol=1)
     else:
         fig.legend(handles, labels, loc="outside upper center", ncol=4)
@@ -148,9 +155,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     data = loadRuns(args.runs, args.data)
-    # Two figures, each with one kind of interval (95% CI over the column's units):
+    # Three figures, each with one kind of interval (95% CI over the column's units, or none):
     # synthetic: one column per synthetic dataset (adversarial; benchmark text, bids, mixed), units = seeds;
-    # empirical: the six datasets averaged in one column, units = datasets.
+    # empirical: the six datasets averaged in one column, units = datasets;
+    # empirical by dataset: one column per dataset, no bands.
     synthetic = columns([(k, rows) for k, rows in data if k != "empirical"])
     if synthetic:
         drawFigure(synthetic, args.out / "rq3aFrontierSynthetic.png",
@@ -166,6 +174,11 @@ def main(argv=None):
                    r"$\bar{x} \pm t_{0.975,\,n-1}\, s/\sqrt{n}$, at each true quality." "\n"
                    "Each dataset is one instance with exact outcomes (re-solves, no sampling), so the spread "
                    "is between datasets.")
+        drawFigure(columns([("empirical", rows)]), args.out / "rq3aFrontierEmpiricalByDataset.png",
+                   "Each empirical dataset unaveraged, a single instance with exact outcomes (re-solves, "
+                   "no sampling), so there are no bands." "\n"
+                   "A line stops where the family's sweep does not reach that true quality on the dataset.",
+                   perRow=3)
 
 
 if __name__ == "__main__":
