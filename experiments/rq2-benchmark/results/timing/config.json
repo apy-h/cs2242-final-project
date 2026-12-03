@@ -1,0 +1,20 @@
+{
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq2-benchmark/results/timing",
+  "repeats": 3,
+  "maxprob": 0.9,
+  "draws": 10,
+  "methods": [
+    "Default",
+    "MILP",
+    "HotCRP",
+    "PLRA",
+    "PM-Q",
+    "PM-E",
+    "RAMP",
+    "FIRM-PLRA",
+    "FIRM-PM-Q",
+    "FIRM-RAMP"
+  ],
+  "seed": 0,
+  "quick": false
+}

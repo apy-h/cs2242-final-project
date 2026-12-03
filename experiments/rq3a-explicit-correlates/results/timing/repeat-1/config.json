@@ -1,0 +1,21 @@
+{
+  "out": "experiments/rq3a-explicit-correlates/results/timing/repeat-1",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "seeds": 1,
+  "datasets": [
+    "aamas2015",
+    "iclr2018"
+  ],
+  "lambdaScales": [
+    0.5
+  ],
+  "maxprob": 1.0,
+  "timeLimit": 600,
+  "skip": [
+    "iclr2018:entropy:exact"
+  ]
+}
