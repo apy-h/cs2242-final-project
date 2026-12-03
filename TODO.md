@@ -141,14 +141,14 @@ Rules for the whole run:
 
 | Step (log name) | Lane | Results folder to commit | Estimate | Actual |
 |---|---|---|---|---|
-| `rq1-empirical` | F1 | `experiments/rq1-correlates/results/empirical` (must contain `iclr2018` rows) | ~8 h | |
-| `rq3a-frontier-empirical` | F2 | `experiments/rq3a-explicit-correlates/results/frontier-empirical` | ~8 h | |
-| `rq1-adversarial` | F3 | `experiments/rq1-correlates/results/adversarial` | ~40 min | |
-| `rq1-benchmark` | F3 | `experiments/rq1-correlates/results/benchmark` | ~1 h 45 m | |
-| `rq3a-frontier-adversarial` | F3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~40 min | |
-| `rq3a-frontier-benchmark` | F3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~1 h 45 m | |
-| `rq3c` | F3 | `experiments/rq3c-random-perturbation/results/main` | ~2 h | |
-| `rq1-tests` | F3 | (nothing; report the output) | ~5 min | |
+| `rq1-empirical` | F1 | `experiments/rq1-correlates/results/empirical` (must contain `iclr2018` rows) | ~8 h | 8 h 45 m |
+| `rq3a-frontier-empirical` | F2 | `experiments/rq3a-explicit-correlates/results/frontier-empirical` | ~8 h | 8 h 47 m |
+| `rq1-adversarial` | F3 | `experiments/rq1-correlates/results/adversarial` | ~40 min | 36 m |
+| `rq1-benchmark` | F3 | `experiments/rq1-correlates/results/benchmark` | ~1 h 45 m | 1 h 26 m |
+| `rq3a-frontier-adversarial` | F3 | `experiments/rq3a-explicit-correlates/results/frontier-adversarial` | ~40 min | 34 m |
+| `rq3a-frontier-benchmark` | F3 | `experiments/rq3a-explicit-correlates/results/frontier-benchmark` | ~1 h 45 m | ~1 h 15 m (2 h 28 m wall-clock incl. a 1 h 13 m pause) |
+| `rq3c` | F3 | `experiments/rq3c-random-perturbation/results/main` | ~2 h | 1 h 26 m |
+| `rq1-tests` | F3 | (nothing; report the output) | ~5 min | 4 s (14 passed) |
 | `timing-rq2` | T | `experiments/rq2-benchmark/results/timing` | ~1 h | |
 | `timing-rq3a-1` … `-3` | T | `experiments/rq3a-explicit-correlates/results/timing` | ~20 min each | |
 
@@ -177,12 +177,12 @@ done
 
 ## Checklist
 
-- [ ] rq1-adversarial, rq1-benchmark, rq1-empirical committed
-- [ ] rq3a-frontier-adversarial, rq3a-frontier-benchmark, rq3a-frontier-empirical committed
-- [ ] rq3c committed
-- [ ] RQ1 tests pass with the full license
-- [ ] Reports and figures regenerated and committed; `conflictMass` ~0 everywhere
-- [ ] Follow-up runtimes written in the steps table
+- [x] rq1-adversarial, rq1-benchmark, rq1-empirical committed
+- [x] rq3a-frontier-adversarial, rq3a-frontier-benchmark, rq3a-frontier-empirical committed
+- [x] rq3c committed
+- [x] RQ1 tests pass with the full license
+- [x] Reports and figures regenerated and committed; `conflictMass` ~0 everywhere
+- [x] Follow-up runtimes written in the steps table
 - [ ] Timing run committed (`results/timing` in RQ2 and RQ3(a))
 - [ ] Every test suite passes; `gurobi.env` deleted; everything pushed
 - [ ] Then (Aarna, with Claude Code): refresh the RQ1, RQ3(a) and RQ3(c) README numbers, remove their
