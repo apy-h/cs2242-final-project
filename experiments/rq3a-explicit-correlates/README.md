@@ -170,10 +170,10 @@ robust for every measure below).
 
 | At true quality 0.90 | manipulation gain (text / bids / mixed) | group members on target (text / bids / mixed) |
 |---|---|---|
-| PLRA (cap Q) | – / **0.64** / **0.46** | – / 1.31 / **1.38** |
+| PLRA (cap Q) | – / **0.60** / **0.46** | – / **1.24** / **1.38** |
 | PM-Q | 0.56 / 0.72 / 0.53 | **1.48** / 1.28 / 1.47 |
 | PM-E | 0.59 / 0.69 / 0.56 | 1.54 / 1.29 / 1.50 |
-| explicit AvgMaxProb | **0.37** / 0.81 / 0.50 | 1.92 / **1.27** / 1.60 |
+| explicit AvgMaxProb | **0.37** / 0.81 / 0.50 | 1.92 / 1.27 / 1.60 |
 | explicit L2 | 0.70 / 0.74 / 0.63 | 1.78 / 1.28 / 1.68 |
 | explicit entropy | 0.99 / 0.74 / 0.84 | 2.52 / 1.30 / 1.90 |
 | explicit support | 1.00 / 0.76 / 1.00 | 2.74 / 1.28 / 2.21 |
@@ -182,8 +182,8 @@ robust for every measure below).
 
 1. **The similarity model decides who wins.** On text, explicit AvgMaxProb is by far the best against a
    single manipulator (0.37 vs PM-Q's 0.56) but among the worst against coordinated groups (1.92 vs
-   1.48). On bids it is the *worst* against single manipulators (0.81). On mixed, plain PLRA is best on
-   both measures.
+   1.48). On bids it is the *worst* against single manipulators (0.81). On bids and mixed, plain PLRA is
+   best on both measures.
 2. **Explicit entropy and support backfire on text and mixed,** as on the adversarial instances. On bids
    every family lands within about 0.05 on group attacks.
 
@@ -191,7 +191,7 @@ robust for every measure below).
 
 | At true quality 0.90: manipulation gain | PrefLib 1 | PrefLib 2 | PrefLib 3 | AAMAS 2016 | AAMAS 2015 | ICLR 2018 |
 |---|---|---|---|---|---|---|
-| PLRA (cap Q) | 0.53 | 0.59 | **0.50** | 0.68 | 0.66 | **0.47** |
+| PLRA (cap Q) | 0.58 | 0.62 | **0.50** | 0.68 | 0.66 | **0.47** |
 | PM-Q | **0.52** | 0.54 | 0.55 | 0.77 | 0.63 | 0.96 |
 | PM-E | 0.55 | 0.55 | 0.57 | 0.81 | 0.64 | 1.00 |
 | explicit AvgMaxProb | 0.57 | **0.45** | 0.51 | **0.67** | **0.60** | 1.00 |
@@ -229,9 +229,12 @@ ICLR it is the only protection.
   matches). It is not accurate for entropy:** up to 33% (median 4%), because the entropy optimum uses
   many probabilities below 0.1.
 - **Every exact solve reached optimality.**
-- **Speed:** PM's network flow is about an order of magnitude slower than RAMP's linearization, on every
-  dataset from PrefLib to ICLR, because its Dijkstra is dense (O((P + R)²) per flow unit). The exact LP /
-  QP solves are about as fast as the linearization; the exact support MIP is a few times slower.
+- **Speed** (the timing run: median of 3 repeats on an idle 8-core machine, `results/timing`): PM's
+  network flow is slower than RAMP's linearization, and the gap grows with size: 2–4× on the synthetic
+  instances, about 7× on AAMAS 2015 (10 s vs 1.3 s) and about 15× on ICLR (about 300 s vs 20 s), because
+  its Dijkstra is dense (O((P + R)²) per flow unit). The exact L2 solve is as fast as the linearization or
+  faster (ICLR: 13 s vs 20 s); the fine-grid entropy reference is 2–3× slower than its linearization (not
+  run on ICLR), and the exact support MIP 2–2.5× slower (ICLR: 50 s vs 20 s).
 
 ## Reproduce
 
@@ -284,8 +287,10 @@ Every kind by default, into `results/approximation`.
 - **The PM and explicit families run with the cap at 1** (`--maxprob`), while PLRA sweeps its cap. Where
   scores are small (ICLR), that cap is what limits manipulation, so the comparison there is between a cap
   and no cap rather than between perturbations.
-- **Conflicts on benchmark bids:** PM's families left up to 0.62 expected reviewers on conflicted pairs
-  there (a missing bid looked like a zeroed conflict). The code now floors allowed pairs at 10⁻⁴ before PM
-  solves (`methods.pmInput`); the committed results predate that fix, and the rerun is in `TODO.md`.
-- **Timings are only good to an order of magnitude:** the runs shared the machine with other experiments,
-  and the flow solver is single-threaded C++ while Gurobi was thread-capped.
+- **Conflicts on sparse bids:** a missing bid (score 0) would look like a zeroed conflict to PM's
+  families (earlier runs left up to 0.62 expected reviewers on conflicts on benchmark bids), so allowed
+  pairs are floored at 10⁻⁴ before PM solves (`methods.pmInput`); `conflictMass` is at most 1.2 × 10⁻⁴ on
+  every kind of data.
+- **Speeds come from the dedicated timing run** (`results/timing`), not from the study's own `seconds`
+  column, which was measured while other experiments shared the machine. The flow solver is
+  single-threaded C++ while Gurobi uses all 8 cores, so part of the flow solver's gap is threads.
