@@ -28,8 +28,7 @@ kind of data its measures apply to:
 - **empirical:** PrefLib 1–3, AAMAS 2016, AAMAS 2015 and ICLR 2018.
 
 Each experiment's `results/` (small CSVs, reports and figures) is committed, so everyone has the same
-numbers. The committed results predate the canonical suite. [`TODO.md`](TODO.md) is the plan for rerunning
-everything with a full Gurobi license (scripts in `rerun/`), and each README notes this above its results.
+numbers. All of them come from the canonical suite, run with a full Gurobi academic license.
 
 ## Background
 
@@ -61,7 +60,6 @@ How the randomized methods differ:
 | `MILP/` | AAAI-style integer program (deterministic) | Leyton-Brown et al. 2022 | [ChrisCameron1/LargeConferenceMatching](https://github.com/ChrisCameron1/LargeConferenceMatching) @ `832a84c` | **CPLEX** (run on Gurobi here) |
 | `HOTCRP/` | HotCRP's review autoassigner (deterministic min-cost max-flow), a Python port written for this repository | — (deployed system) | [kohler/hotcrp](https://github.com/kohler/hotcrp) @ `14b019d` | scipy (HiGHS) |
 | `experiments/` | The experiments above, plus `shared/`: the canonical instances (`instances.py`), metric definitions (`evaluation.py`), runners for all seven methods and FIRM (`methods.py`), FIRM itself (`firm.py`, `marginals.py`, `rules.py`), wrappers of `PM/python` and RAMP's BvN sampler, report and figure conventions | — | — | Gurobi |
-| `rerun/` | Scripts that rerun every experiment in parallel lanes (see `TODO.md`) | — | — | — |
 
 - **Default** (the deterministic LP baseline) is `RAMP/default/`: the RAMP authors' code with the
   probability cap at 1. The experiments use the same LP through `PM/python` (PLRA at Q = 1).

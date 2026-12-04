@@ -123,15 +123,15 @@ synthetic rows average over seeds.
 
 | Dataset | quality of random β | worstGain: random β (= A_mix) / fixed β / PLRA, same quality | groupHitProb: random β / A_mix / fixed β | valueOfHidingF: random β / per-pair β |
 |---|---|---|---|---|
-| Adversarial | 0.90 | 1.56 / 1.38 / **1.12** | **0.87** / 0.96 / 0.91 | 0.02 / 0.14 |
-| Benchmark text | 0.92 | 1.65 / **1.46** / – | **0.87** / 0.95 / 0.91 | 0.02 / 0.29 |
-| Benchmark bids | 0.90 | **1.40** / 1.48 / 1.64 | **0.92** / 0.93 / 0.96 | 0.02 / 0.22 |
-| Benchmark mixed | 0.88 | 1.83 / 1.67 / **1.42** | **0.92** / 0.99 / 0.97 | 0.01 / 0.22 |
-| PrefLib 1 | 0.88 | 1.91 / 1.85 / **1.44** | **0.95** / 0.99 / 0.99 | 0 / 0.06 |
-| PrefLib 2 | 0.88 | **1.54** / 1.68 / 1.80 | **0.96** / 0.97 / 1.00 | 0.07 / 0.06 |
-| PrefLib 3 | 0.89 | 1.77 / **1.76** / 1.84 | **0.95** / 1.00 / 1.00 | 0.00 / 0.04 |
+| Adversarial | 0.90 | 1.56 / 1.38 / **1.12** | **0.87** / 0.95 / 0.93 | 0.02 / 0.14 |
+| Benchmark text | 0.92 | 1.65 / **1.46** / – | **0.86** / 0.97 / 0.91 | 0.02 / 0.29 |
+| Benchmark bids | 0.90 | **1.40** / 1.48 / 1.68 | **0.91** / 0.92 / 0.94 | 0.02 / 0.22 |
+| Benchmark mixed | 0.88 | 1.83 / 1.67 / **1.42** | **0.92** / 0.98 / 0.96 | 0.01 / 0.22 |
+| PrefLib 1 | 0.88 | 1.91 / 1.85 / **1.44** | **0.96** / 1.00 / 0.99 | 0 / 0.06 |
+| PrefLib 2 | 0.88 | **1.54** / 1.68 / 1.75 | **0.96** / 1.00 / 0.99 | 0.07 / 0.06 |
+| PrefLib 3 | 0.89 | 1.77 / **1.76** / 1.84 | **0.96** / 0.99 / 0.99 | 0.00 / 0.04 |
 | AAMAS 2016 | 0.86 | 2.12 / 2.08 / **1.81** | **0.94** / 1.00 / 1.00 | 0.00 / 0.22 |
-| AAMAS 2015 | 0.87 | 1.84 / **1.68** / 1.75 | **0.94** / 0.99 / 1.00 | 0.02 / 0.32 |
+| AAMAS 2015 | 0.87 | 1.84 / **1.68** / 1.75 | **0.91** / 0.97 / 0.98 | 0.02 / 0.32 |
 | ICLR 2018 | 0.88 | 2.39 / 2.75 / **1.20** | **0.98** / 1.00 / 1.00 | 0 / 0.08 |
 
 '–': PLRA never reaches the random arm's quality on the benchmark text instances.
@@ -144,8 +144,9 @@ synthetic rows average over seeds.
    - That is a convexification effect, not a hashing effect.
 3. **Joint events: the one real benefit.** Random β lowers the chance that a coordinated 3-reviewer group
    lands its target on all 10 datasets, relative to both A_mix and fixed β at the same quality:
-   - by 0.02–0.09 on synthetic data (e.g. 0.87 vs 0.96 on adversarial instances) and 0.01–0.06 on
-     empirical data.
+   - by about 0.05–0.06 on synthetic data (e.g. 0.87 vs 0.95 on adversarial instances), except benchmark
+     bids, where it only ties A_mix (0.91 vs 0.92, within Monte Carlo error);
+   - by 0.02–0.06 on empirical data.
 
    Rounding each drawn matrix separately sometimes makes a draw that excludes the whole group; rounding
    the average never does. Planted collusion rings do not benefit (ring hits 0.78 vs fixed β's 0.79).
@@ -156,11 +157,11 @@ synthetic rows average over seeds.
    - At the same quality, PLRA has the lowest worstGain on 5 of the 9 datasets it reaches (adversarial,
      benchmark mixed, PrefLib 1, AAMAS 2016, ICLR), by a wide margin on ICLR (1.20 vs 2.39–2.75).
    - A PM variant is lower on benchmark bids, PrefLib 2 and 3, and AAMAS 2015.
-   - PLRA also has a lower ring-hit probability on adversarial instances (0.65 vs 0.78). Its cap bounds
+   - PLRA also has a lower ring-hit probability on adversarial instances (0.64 vs 0.78). Its cap bounds
      every pair directly, which is what an attacker exploits.
 
 **Answer to RQ3(c):** randomizing the perturbation function gives no runtime benefit. Its only robustness
-benefit is a small, consistent reduction in coordinated-group success. The hashing analogy breaks down
+benefit is a small reduction in coordinated-group success, clear on 9 of the 10 datasets. The hashing analogy breaks down
 because an attacker's best move does not depend on which concave function is drawn.
 
 ## Reproduce
@@ -200,8 +201,8 @@ Outputs:
   each instance draws the same attacks in every run (`instances.instanceRng`), so arms are compared on
   the same attacks.
 - **PM has no conflict-of-interest constraint.** Conflicted pairs get similarity 0, and allowed pairs are
-  floored at 10⁻⁴ so a missing score never ties with a conflict (`methods.pmInput`). The committed results
-  predate the floor (and did not record `conflictMass`); the rerun is in `TODO.md`.
+  floored at 10⁻⁴ so a missing score never ties with a conflict (`methods.pmInput`). Every run records
+  `conflictMass`; it is at most 1.0 × 10⁻⁴.
 - **Sampled metrics carry Monte Carlo error:** `groupHitProb` uses 100 BvN draws and `ringHitProb` 200.
 - **The threat model is narrow:** each attack raises scores to 1 on one target paper, chosen from a fixed
   set of mid-ranked single and 3-reviewer attacks.
