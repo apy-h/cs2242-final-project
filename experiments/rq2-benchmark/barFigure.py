@@ -4,7 +4,10 @@ data (rq2BarsAdversarial.png, rq2BarsBenchmark.png, rq2BarsEmpirical.png). One b
 (figureStyle's dataset order and colors). The randomized methods (PLRA, PM-Q, PM-E, RAMP) and FIRM are shown
 at one cap Q (FIRM: final cap Q0 = Q, with PLRA as its Step 1; its PM and RAMP variants are within about
 0.01 of it). Rule violations are per 100 papers, so datasets of different sizes share an axis. Adversarial
-figures add the two collusion-ring panels.
+figures add the two collusion-ring panels. With --timing, every figure adds a runtime panel: seconds to
+produce one assignment (the solve plus one BvN draw or one FIRM run; the solve alone for deterministic
+methods), the median over timing.py's repeats, on log scale, with no error bars; it covers only the
+instances timing.py timed (seed 0 of each synthetic kind, AAMAS 2015 and ICLR 2018).
 
 Error bars:
 - synthetic kinds (adversarial, benchmark): 95% t-interval of the mean over instances (seeds);
@@ -45,6 +48,8 @@ PANELS = [("trueQuality", "Quality (higher = better)"),
 RING_PANELS = [("colluderMass", "Colluders per ring paper\n(lower = better)"),
                ("ringHitProb", "P(ring paper gets ≥ 1 colluder)\n(lower = better)")]
 PER_PAPER = ("coauthorCoReviews", "twoCycles")
+RUNTIME_PANEL = ("runtime", "Seconds per assignment\n(log scale, lower = better)")
+LOG_SCALE = ("runtime",)
 # The share-valued panels start just below their smallest bar (rounded down to 0.05) so differences show;
 # the counts and ring measures start at 0.
 ZOOMED = ("trueQuality", "regionDiversity", "seniorCoverage")
@@ -116,11 +121,26 @@ def empiricalValues(rows, intervalsPath, panels, maxprob, firmMethod):
     return out
 
 
-def drawFigure(values, panels, path, legendTitle, caption):
+def runtimeValues(timingPath, firmMethod):
+    """
+    {(dataset, method, "runtime"): (seconds, seconds, seconds)}: the median over repeats of the solve plus
+    one assignment (drawSeconds, blank for deterministic methods) from timing.py's timing.csv.
+    """
+    perRepeat = defaultdict(list)
+    for row in readRows(timingPath):
+        method = FIRM if row["method"] == firmMethod else row["method"] if row["method"] in METHODS else None
+        if method is None:
+            continue
+        seconds = float(row["solveSeconds"]) + (float(row["drawSeconds"]) if row["drawSeconds"] else 0.0)
+        perRepeat[row["dataset"], method].append(seconds)
+    return {(d, m, "runtime"): (float(np.median(v)),) * 3 for (d, m), v in perRepeat.items()}
+
+
+def drawFigure(values, panels, path, legendTitle, caption, legendOutside=False):
     """One bar chart per panel (methods on the x-axis, one bar per dataset) plus a legend panel."""
     datasets = orderData(key[0] for key in values)
     methods = [m for m in BAR_METHODS if any((d, m, panels[0][0]) in values for d in datasets)]
-    columns = 3 if len(panels) < 6 else 4
+    columns = (len(panels) + 1) // 2 if legendOutside else (3 if len(panels) < 6 else 4)
     fig, axes = plt.subplots(2, columns, figsize=(4.4 * columns, 7), layout="constrained")
     positions = np.arange(len(methods))
     width = 0.8 / len(datasets)
@@ -136,6 +156,8 @@ def drawFigure(values, panels, path, legendTitle, caption):
                 ax.errorbar(x[withInterval], mean[withInterval],
                             yerr=[(mean - low)[withInterval], (high - mean)[withInterval]],
                             fmt="none", ecolor="k", elinewidth=0.8, capsize=1.5)
+        if metric in LOG_SCALE:
+            ax.set_yscale("log")
         if metric in ZOOMED:
             lowest = np.nanmin([values[key][1] for key in values if key[2] == metric])
             ax.set_ylim(np.floor(lowest * 20) / 20 - 0.05, 1.0)
@@ -144,7 +166,10 @@ def drawFigure(values, panels, path, legendTitle, caption):
     for ax in axes.flat[len(panels):]:
         ax.axis("off")
     handles, labels = axes.flat[0].get_legend_handles_labels()
-    axes.flat[len(panels)].legend(handles, labels, loc="center", title=legendTitle)
+    if legendOutside:
+        fig.legend(handles, labels, loc="outside upper center", ncol=len(labels), title=legendTitle)
+    else:
+        axes.flat[len(panels)].legend(handles, labels, loc="center", title=legendTitle)
     savePng(fig, path, caption=caption)
 
 
@@ -159,6 +184,8 @@ def main(argv=None):
     parser.add_argument("--firm-method", dest="firmMethod", default="FIRM-PLRA",
                         help="which FIRM variant the FIRM bar shows")
     parser.add_argument("--maxprob", type=float, default=0.9, help="cap Q of the randomized methods and FIRM")
+    parser.add_argument("--timing", type=Path, default=None,
+                        help="timing.py's timing.csv: adds a runtime panel to every figure")
     parser.add_argument("--out", type=Path, default=results / "figures")
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -167,6 +194,7 @@ def main(argv=None):
         rows += readRows(args.firm / "benchmark.csv")
     for kind in args.data:
         panels = PANELS + (RING_PANELS if kind == "adversarial" else [])
+        panels += [RUNTIME_PANEL] if args.timing else []
         if kind == "empirical":
             values = empiricalValues(rows, args.draws / "intervals.csv", panels, args.maxprob, args.firmMethod)
             caption = (r"Error bars: 95% CI of the mean over $m$ draws of one fixed dataset, "
@@ -180,11 +208,19 @@ def main(argv=None):
             caption = (r"Error bars: 95% CI of the mean over the dataset's $n$ instances, "
                        rf"$\bar{{x}} \pm t_{{0.975,\,n-1}}\, s/\sqrt{{n}}$ ($n = {n}$)." "\n"
                        "The spread is between instances (seeds), which dominates the sampling error within each.")
+        if args.timing:
+            caption += ("\nSeconds per assignment: the solve plus one BvN draw or FIRM run (the solve alone for "
+                        "deterministic methods), median of 3 timed repeats on one instance per dataset "
+                        + ("(AAMAS 2015 and ICLR 2018 only)" if kind == "empirical" else "(seed 0)")
+                        + ", no error bars.")
+            values.update({k: v for k, v in runtimeValues(args.timing, args.firmMethod).items()
+                           if k[0] in {key[0] for key in values}})
         if not values:
             print(f"{kind}: no rows, skipped")
             continue
         title = f"Randomized methods and FIRM at $Q = {args.maxprob:g}$"
-        drawFigure(values, panels, args.out / f"rq2Bars{kind.capitalize()}.png", title, caption)
+        drawFigure(values, panels, args.out / f"rq2Bars{kind.capitalize()}.png", title, caption,
+                   legendOutside=bool(args.timing))
 
 
 if __name__ == "__main__":
