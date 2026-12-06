@@ -1,6 +1,6 @@
 {
   "data": "adversarial",
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/frontier-adversarial",
+  "out": "experiments/rq3a-explicit-correlates/results/frontier-adversarial",
   "datasets": [
     "preflib1",
     "preflib2",

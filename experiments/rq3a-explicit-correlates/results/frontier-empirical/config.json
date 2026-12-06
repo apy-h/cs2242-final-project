@@ -1,6 +1,6 @@
 {
   "data": "empirical",
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/frontier-empirical",
+  "out": "experiments/rq3a-explicit-correlates/results/frontier-empirical",
   "datasets": [
     "preflib1",
     "preflib2",

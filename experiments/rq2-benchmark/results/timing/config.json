@@ -1,5 +1,5 @@
 {
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq2-benchmark/results/timing",
+  "out": "experiments/rq2-benchmark/results/timing",
   "repeats": 3,
   "maxprob": 0.9,
   "draws": 10,

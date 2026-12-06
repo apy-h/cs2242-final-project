@@ -1,5 +1,5 @@
 {
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3c-random-perturbation/results/main",
+  "out": "experiments/rq3c-random-perturbation/results/main",
   "report": null,
   "data": [
     "adversarial",

@@ -1,6 +1,6 @@
 {
   "data": "benchmark",
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq1-correlates/results/benchmark",
+  "out": "experiments/rq1-correlates/results/benchmark",
   "datasets": [
     "preflib1",
     "preflib2",

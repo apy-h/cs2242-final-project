@@ -1,6 +1,6 @@
 {
   "data": "benchmark",
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/frontier-benchmark",
+  "out": "experiments/rq3a-explicit-correlates/results/frontier-benchmark",
   "datasets": [
     "preflib1",
     "preflib2",

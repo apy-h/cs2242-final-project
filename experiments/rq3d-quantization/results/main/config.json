@@ -1,5 +1,5 @@
 {
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3d-quantization/results/main",
+  "out": "experiments/rq3d-quantization/results/main",
   "data": [
     "adversarial",
     "benchmark",

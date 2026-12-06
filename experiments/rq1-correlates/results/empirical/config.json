@@ -1,6 +1,6 @@
 {
   "data": "empirical",
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq1-correlates/results/empirical",
+  "out": "experiments/rq1-correlates/results/empirical",
   "datasets": [
     "preflib1",
     "preflib2",

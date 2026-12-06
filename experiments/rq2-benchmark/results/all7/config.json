@@ -1,5 +1,5 @@
 {
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq2-benchmark/results/all7",
+  "out": "experiments/rq2-benchmark/results/all7",
   "data": [
     "adversarial",
     "benchmark",

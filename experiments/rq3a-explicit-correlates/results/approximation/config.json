@@ -1,5 +1,5 @@
 {
-  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq3a-explicit-correlates/results/approximation",
+  "out": "experiments/rq3a-explicit-correlates/results/approximation",
   "data": [
     "adversarial",
     "benchmark",
