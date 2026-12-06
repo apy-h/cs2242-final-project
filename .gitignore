@@ -234,6 +234,6 @@ experiments/*/results/*quick*/
 # Separate Python 3.11 / pandas 1.5 env for MILP/ (see experiments/rq2-benchmark/README.md)
 .venv-milp
 
-# Local Claude Code state (personal settings, agent worktrees)
-.claude/settings.local.json
-.claude/worktrees/
+# Local coding-agent state
+.claude/
+CLAUDE.md

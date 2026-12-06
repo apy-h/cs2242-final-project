@@ -159,5 +159,3 @@ cd RAMP
   and `mask_matrix` from it. Don't load the whole file with `allow_pickle=True`.
 - **Upstream licenses.** `PM/` is MIT. `RAMP/` is used with the RAMP authors' permission. `PLRA/` and
   `MILP/` have no license file.
-
-[`CLAUDE.md`](CLAUDE.md) has the same layout notes, written for coding agents working in this repository.
