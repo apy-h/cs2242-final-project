@@ -285,7 +285,8 @@ is scored on the latent one. FIRM with PM or RAMP as Step 1 is within about 0.01
    - Its 2-cycles are low on bid data but not on ICLR (173, against PM-Q's 160).
    - It is deterministic (AvgMaxProb 1), so it has no randomness protection against manipulation (see
      Result 7).
-   - It is also one to two orders of magnitude slower than the LP/QP-based methods.
+   - It is also much slower: in the timing run, about 7–300× slower than Default, PLRA, PM-Q and RAMP
+     (ICLR 2018: 197 s against 8–29 s). Only PM-E comes close, on ICLR (142 s).
 5. **HotCRP matches MILP's quality on bids but collapses on ICLR (true quality 0.61).** This is by design:
    - HotCRP works from each reviewer's rank order of papers and adds a cost that grows with each
      reviewer's load, so it spreads work evenly.
@@ -328,8 +329,8 @@ From the repo root. Needs Gurobi, the sampler binary (`make -C RAMP/common`) and
 .venv/bin/python experiments/rq2-benchmark/benchmark.py --methods FIRM-PLRA FIRM-PM-Q FIRM-RAMP --out experiments/rq2-benchmark/results/firm   # FIRM
 .venv/bin/python experiments/rq2-benchmark/report.py experiments/rq2-benchmark/results/all7 experiments/rq2-benchmark/results/firm   # one merged report.md (in all7)
 .venv/bin/python experiments/rq2-benchmark/drawIntervalsEmpirical.py --draws 10000           # randomized methods, empirical data, 95% CIs
-.venv/bin/python experiments/rq2-benchmark/barFigure.py                                      # figures: results/figures/rq2Bars<Kind>.png
 .venv/bin/python experiments/rq2-benchmark/timing.py --repeats 3                              # timing run (alone on the machine) -> results/timing
+.venv/bin/python experiments/rq2-benchmark/barFigure.py --timing experiments/rq2-benchmark/results/timing/timing.csv   # figures: results/figures/rq2Bars<Kind>.png
 cd experiments/rq2-benchmark && ../../.venv/bin/python -m pytest -q                 # tests
 ```
 
@@ -362,7 +363,10 @@ Outputs:
   `--maxprob` (default 0.9). Adversarial figures add the two collusion-ring panels. Rule violations are
   per 100 papers. Error bars: 95% CI over instances on synthetic data; on empirical data the randomized
   methods' 95% CI over `intervals.csv`'s draws, FIRM's ±1.96 SE over its draws, and none for the
-  deterministic methods.
+  deterministic methods. `--timing <timing.csv>` adds a runtime panel to every figure: seconds to produce
+  one assignment (the solve plus one BvN draw or one FIRM run; the solve alone for deterministic methods),
+  the median over `timing.py`'s repeats, on a log scale, without error bars. It covers only the instances
+  `timing.py` times. The committed figures include it.
 - `drawIntervalsEmpirical.py` is empirical-only by design: synthetic kinds get their intervals from the
   seeds.
 - `timing.py` times every method and FIRM on adversarial seed 0, benchmark text / bids / mixed seed 0,
@@ -397,10 +401,12 @@ uv pip install --python .venv-milp/bin/python -r experiments/rq2-benchmark/requi
   upper limit, and each method chooses how much of it to use.
 - **Ties on bid data:** a few benchmark-bids rows can move by about 1% of true quality between reruns,
   and HotCRP's matching depends on `--seed`.
-- **Timings are only good to an order of magnitude.** The runs shared the machine with other experiments
-  under a per-process Gurobi thread cap that MILP's subprocess and HotCRP's HiGHS solver did not get;
-  methods time different things (MILP end to end, the others their solve; FIRM includes all its draws);
-  and FIRM ran at a different time from the other seven.
+- **`benchmark.py`'s `seconds` column is only good to an order of magnitude.** Those runs shared the
+  machine with other experiments under a per-process Gurobi thread cap that MILP's subprocess and HotCRP's
+  HiGHS solver did not get; methods time different things (MILP end to end, the others their solve; FIRM
+  includes all its draws); and FIRM ran at a different time from the other seven. Runtime comparisons
+  should use the dedicated timing run (`results/timing`, the figures' runtime panel): one idle 8-core
+  Apple Silicon Mac, every solver at its default thread count, medians of 3 repeats, on six instances.
 - **Memory on ICLR:** PM's dense model on full ICLR 2018 needs a few GB per PM-Q solve.
 - **ICLR's conflicts are read as authorship by inference**, not from a label in the file (see "Why ICLR's
   conflicts are read as authorship").

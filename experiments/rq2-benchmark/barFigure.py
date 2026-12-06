@@ -15,8 +15,9 @@ Error bars:
   draws, FIRM's mean +- 1.96 SE over its draws, and none for the deterministic methods (Default, MILP,
   HotCRP) or for FIRM's quality (computed from its mean assignment).
 
-Usage (repo root, after benchmark.py, the FIRM run and drawIntervalsEmpirical.py):
+Usage (repo root, after benchmark.py, the FIRM run, drawIntervalsEmpirical.py and, for --timing, timing.py):
     .venv/bin/python experiments/rq2-benchmark/barFigure.py [--data adversarial benchmark empirical] [--maxprob 0.9]
+        [--timing experiments/rq2-benchmark/results/timing/timing.csv]
 """
 
 import argparse
