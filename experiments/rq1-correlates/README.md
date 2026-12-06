@@ -137,8 +137,8 @@ oriented so that positive = the better correlate goes with the better outcome.
      AvgMaxProb on 1 of 24 empirical pairs.
 
 **Takeaway:** none of PM's correlates is a reliable stand-in for robustness. AvgMaxProb tracks robustness
-against planted rings and single-reviewer manipulation on synthetic data, but not on the empirical
-datasets, and against coordinated attacks only on benchmark data. Entropy, support size and L2 norm are
+(planted rings, single-reviewer and coordinated manipulation) on synthetic data, but not on the empirical
+datasets; and optimizing it directly beats PM only against rings and single-reviewer manipulation. Entropy, support size and L2 norm are
 worse: at a fixed quality, they spread probability in ways that can help colluders, and on the empirical
 datasets they go the wrong way even against single-reviewer manipulation.
 

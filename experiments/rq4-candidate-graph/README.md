@@ -148,8 +148,9 @@ instance and Step-1 objective. Full tables are in `results/main/report.md`; figu
    over a thousand rules per assignment: mostly same-region reviewers on a paper, plus papers with no
    senior reviewer, coauthor pairs and 2-cycles (fewer with RAMP, whose penalties act on bid data).
 2. **The cost in quality depends on the similarity model.**
-   - Empirical data: 3–8 points on PrefLib, 4–7 on AAMAS and 0.6–6 on ICLR, smallest against PM, whose
-     BvN already gives up quality.
+   - Empirical data: 4–8 points on PrefLib, 4–7 on AAMAS and 0.6–6 on ICLR. It is smallest against PM
+     on ICLR (0.6 points; PM's BvN already gives up quality) and PrefLib 2, and against RAMP on the other
+     bid datasets (PrefLib 1 and 3, AAMAS 2016 and 2015).
    - Synthetic text: small (about 4 points against PLRA and RAMP), and FIRM *beats* PM's BvN (0.927 vs
      0.912), as on ICLR.
    - Synthetic bids: large, about 15 points: with sparse bids, the small Step-1 cap q = Q₀/c = ⅛ and the hard
