@@ -1,0 +1,52 @@
+{
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq5-fair-comparison/results/decomposition",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "seed": 0,
+  "objectives": [
+    "PLRA",
+    "PM",
+    "RAMP"
+  ],
+  "firmQ0s": [
+    0.5,
+    0.9
+  ],
+  "lpQ0s": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.85,
+    0.9,
+    1.0
+  ],
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyQ0s": [
+    0.5,
+    0.9
+  ],
+  "ilpTimeLimit": 3600,
+  "c": 4,
+  "rho": 0.5,
+  "beta": 0.5,
+  "runs": 20,
+  "maxGraphs": 50,
+  "quick": false,
+  "threads": 2
+}

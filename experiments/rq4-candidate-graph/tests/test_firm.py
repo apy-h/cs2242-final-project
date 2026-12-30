@@ -88,3 +88,45 @@ def testPairMassesCountEachPatternOnce(instance):
     r1, r2 = instance.authors[p1][0], instance.authors[p2][0]
     x[p2, r1], x[p1, r2] = 0.5, 0.25
     assert pairMasses(instance, x)[0] == pytest.approx(0.125)
+
+
+# Fingerprints of FIRM's first three runs on two quick instances, recorded before the optional hooks
+# (sampler, minLength, onList, onGraph) were added to firm.py: with their defaults, FIRM must be unchanged.
+GOLDEN = {"adversarial": [("c6170afedc22182b", 1, 40, 360), ("cd5398f7036f5973", 1, 40, 360),
+                          ("88e1925922231356", 1, 40, 360)],
+          "benchmark": [("625fe70fe5e79d2c", 1, 40, 360), ("0081b9866506bb42", 1, 40, 360),
+                        ("9db6651ef42095e8", 1, 40, 360)]}
+
+
+@pytest.mark.parametrize("kind", sorted(GOLDEN))
+def testHooksLeaveFirmUnchanged(kind):
+    import hashlib
+
+    from instances import instanceRng, suite
+    from marginals import autoRho
+
+    inst = next(iter(suite(kind, quick=True)))
+    c = autoC(inst, 4, 0.5)
+    x, _ = solveMarginals(inst, "PLRA", 0.5 / c, autoRho(inst, 0.5))
+    rng, seen, graphs = instanceRng(0, inst.name), [], []
+    for expected in GOLDEN[kind]:
+        assignment, info = runFirm(inst, x, c, rng, onList=lambda p, r, reason: seen.append(reason),
+                                   onGraph=graphs.append)
+        digest = hashlib.sha256(np.packbits(assignment).tobytes()).hexdigest()[:16]
+        assert (digest, info["graphs"], int(info["listAttempts"].sum()), info["variables"]) == expected
+    assert len(seen) == sum(e[2] for e in GOLDEN[kind]) and len(graphs) == len(GOLDEN[kind])
+    assert all(g["constraints"] > 0 for g in graphs)
+
+
+def testIndependentSamplerAndLengthTest():
+    from firm import LIST_FAILURES, independentSample, listRejection
+
+    rng = np.random.default_rng(1)
+    pi = np.array([0.2, 0.5, 0.9, 0.0])
+    counts = np.zeros(4)
+    for _ in range(20000):
+        counts[independentSample(pi, rng)] += 1
+    assert np.allclose(counts / 20000, pi, atol=0.015)
+    inst = generateBenchmark("text", numPapers=20, numReviewers=40, seed=0, numRegions=8)
+    assert listRejection(inst, np.array([0, 1]), minLength=3) == "tooShort"
+    assert listRejection(inst, np.array([], dtype=int)) in LIST_FAILURES

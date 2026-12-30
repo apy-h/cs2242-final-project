@@ -1,0 +1,10 @@
+{
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "quick": false,
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq5-fair-comparison/results/matched",
+  "sweepSuffix": "-final"
+}

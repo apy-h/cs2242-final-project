@@ -11,6 +11,14 @@ Step 3  solveInGraph: an exact MILP over the listed pairs only, with every rule 
 Step 4  runFirm: if the MILP finds no valid assignment, discard the lists and redraw (Step 2). A MILP
         stopped by its time limit before finding any solution is redrawn too, but counted apart
         (timeouts), so the redraw rate delta measures infeasible graphs only.
+
+Optional hooks, for experiments that study FIRM itself (RQ5); their defaults are FIRM as run everywhere else:
+- sampler: Step 2's list sampler (default pivotalSample; independentSample = the independent coins the
+  paper's proofs assume);
+- minLength: also reject lists shorter than this (the paper's |L_p| >= theta*c*ellp test; pivotal sampling
+  always draws exactly c*ellp, so FIRM leaves it out);
+- onList(paper, reviewers, reason): called for every raw list drawn, reason = listRejection's;
+- onGraph(info): called after every MILP, feasible or not, with solveInGraph's info.
 """
 
 import itertools
@@ -52,20 +60,42 @@ def pivotalSample(pi, rng):
     return np.flatnonzero(pi > 0.5)
 
 
+def independentSample(pi, rng):
+    """Independent coins: index i is included with probability pi[i], independently of the others."""
+    pi = np.asarray(pi, dtype=float)
+    return np.flatnonzero(rng.random(len(pi)) < pi)
+
+
+LIST_FAILURES = ("tooShort", "noSenior", "tooFewRegions")
+
+
+def listRejection(instance, reviewers, minLength=None):
+    """Why a raw list fails the test T_p (the first failing condition of LIST_FAILURES), or None if it passes."""
+    if minLength is not None and len(reviewers) < minLength:
+        return "tooShort"
+    if not isSenior(instance.seniority[reviewers]).any():
+        return "noSenior"
+    if len(np.unique(instance.region[reviewers])) < instance.ellp:
+        return "tooFewRegions"
+    return None
+
+
 def listAccepted(instance, reviewers):
-    return bool(isSenior(instance.seniority[reviewers]).any()
-                and len(np.unique(instance.region[reviewers])) >= instance.ellp)
+    return listRejection(instance, reviewers) is None
 
 
-def drawLists(instance, x, c, rng, maxAttempts=10_000):
+def drawLists(instance, x, c, rng, maxAttempts=10_000, sampler=pivotalSample, minLength=None, onList=None):
     """Step 2. Returns (lists, attempts): lists[p] = accepted reviewer indices, attempts[p] = raw draws."""
     lists, attempts = [], np.zeros(instance.numPapers, dtype=int)
     for p in range(instance.numPapers):
         support = np.flatnonzero(x[p] > EPS)
         while True:
             attempts[p] += 1
-            reviewers = support[pivotalSample(c * x[p, support], rng)]
-            if listAccepted(instance, reviewers):
+            reviewers = support[sampler(c * x[p, support], rng)]
+            reason = listRejection(instance, reviewers, minLength)
+            if onList is not None:
+                onList(p, reviewers, reason)
+            if reason is None:
                 lists.append(reviewers)
                 break
             if attempts[p] >= maxAttempts:
@@ -129,6 +159,7 @@ def solveInGraph(instance, lists, timeLimit=120):
     start = time.time()
     model.optimize()
     info = {"milpSeconds": time.time() - start, "status": model.Status, "variables": len(a),
+            "constraints": model.NumConstrs,
             "coauthorConstraints": len(coauthor), "twoCycleConstraints": len(cycles),
             "timedOut": model.Status == gp.GRB.TIME_LIMIT and model.SolCount == 0}
     if model.Status == gp.GRB.INFEASIBLE or model.SolCount == 0:
@@ -141,15 +172,18 @@ def solveInGraph(instance, lists, timeLimit=120):
     return assignment, info
 
 
-def runFirm(instance, x, c, rng, maxGraphs=50, timeLimit=120):
+def runFirm(instance, x, c, rng, maxGraphs=50, timeLimit=120, sampler=pivotalSample, minLength=None,
+            onList=None, onGraph=None):
     """Steps 2-4: redraw the whole candidate graph until the MILP finds a valid assignment."""
     listAttempts, graphs, timeouts, milpSeconds = [], 0, 0, 0.0
     start = time.time()
     while graphs < maxGraphs:
         graphs += 1
-        lists, attempts = drawLists(instance, x, c, rng)
+        lists, attempts = drawLists(instance, x, c, rng, sampler=sampler, minLength=minLength, onList=onList)
         listAttempts.append(attempts)
         assignment, info = solveInGraph(instance, lists, timeLimit)
+        if onGraph is not None:
+            onGraph(info)
         milpSeconds += info["milpSeconds"]
         timeouts += info["timedOut"]
         if assignment is not None:

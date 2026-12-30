@@ -1,0 +1,1877 @@
+kind,dataset,instance,family,metric,level,trueQuality
+adversarial,adversarial,adversarial-0,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-0,PLRA,maxPairProb,0.5,0.9384351039294201
+adversarial,adversarial,adversarial-0,PLRA,maxPairProb,0.7,0.9660303611181554
+adversarial,adversarial,adversarial-0,PLRA,maxPairProb,0.9,0.981231998969182
+adversarial,adversarial,adversarial-0,PLRA,maxPairProb,1.0,0.9891666856794769
+adversarial,adversarial,adversarial-0,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-0,PLRA,manipulationGain,0.4,0.9384351039294201
+adversarial,adversarial,adversarial-0,PLRA,manipulationGain,0.6,0.9628637966996125
+adversarial,adversarial,adversarial-0,PLRA,manipulationGain,0.8,0.9743082623256455
+adversarial,adversarial,adversarial-0,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-0,PLRA,colluderMass,0.75,0.9013840719074916
+adversarial,adversarial,adversarial-0,PLRA,colluderMass,1.0,0.9384351039294201
+adversarial,adversarial,adversarial-0,PLRA,colluderMass,1.25,0.9589055911764337
+adversarial,adversarial,adversarial-0,PLRA,colluderMass,1.5,0.9697751259501153
+adversarial,adversarial,adversarial-0,PM-Q,maxPairProb,0.3,0.771907593289969
+adversarial,adversarial,adversarial-0,PM-Q,maxPairProb,0.5,0.8657746228039326
+adversarial,adversarial,adversarial-0,PM-Q,maxPairProb,0.7,0.9070353794885865
+adversarial,adversarial,adversarial-0,PM-Q,maxPairProb,0.9,0.933467126827302
+adversarial,adversarial,adversarial-0,PM-Q,maxPairProb,1.0,0.9747525047743748
+adversarial,adversarial,adversarial-0,PM-Q,manipulationGain,0.2,0.8009102423656035
+adversarial,adversarial,adversarial-0,PM-Q,manipulationGain,0.4,0.8992983085886805
+adversarial,adversarial,adversarial-0,PM-Q,manipulationGain,0.6,0.9294364812538307
+adversarial,adversarial,adversarial-0,PM-Q,manipulationGain,0.8,0.955276825128012
+adversarial,adversarial,adversarial-0,PM-Q,colluderMass,0.5,0.7635322021691512
+adversarial,adversarial,adversarial-0,PM-Q,colluderMass,0.75,0.8489189807461996
+adversarial,adversarial,adversarial-0,PM-Q,colluderMass,1.0,0.9004777885389955
+adversarial,adversarial,adversarial-0,PM-Q,colluderMass,1.25,0.9291919500397531
+adversarial,adversarial,adversarial-0,PM-Q,colluderMass,1.5,0.9516303946491254
+adversarial,adversarial,adversarial-0,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-0,PM-E,maxPairProb,0.5,0.8321155812309973
+adversarial,adversarial,adversarial-0,PM-E,maxPairProb,0.7,0.8885746435072663
+adversarial,adversarial,adversarial-0,PM-E,maxPairProb,0.9,0.9293772017278401
+adversarial,adversarial,adversarial-0,PM-E,maxPairProb,1.0,0.9494477393545386
+adversarial,adversarial,adversarial-0,PM-E,manipulationGain,0.2,0.7816362122688371
+adversarial,adversarial,adversarial-0,PM-E,manipulationGain,0.4,0.8862403251212128
+adversarial,adversarial,adversarial-0,PM-E,manipulationGain,0.6,0.9251284156909316
+adversarial,adversarial,adversarial-0,PM-E,manipulationGain,0.8,0.9472652427643767
+adversarial,adversarial,adversarial-0,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-0,PM-E,colluderMass,0.75,0.8259191205786237
+adversarial,adversarial,adversarial-0,PM-E,colluderMass,1.0,0.8868303502692759
+adversarial,adversarial,adversarial-0,PM-E,colluderMass,1.25,0.9250130235117882
+adversarial,adversarial,adversarial-0,PM-E,colluderMass,1.5,0.9494477393545386
+adversarial,adversarial,adversarial-1,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-1,PLRA,maxPairProb,0.5,0.9425050459303147
+adversarial,adversarial,adversarial-1,PLRA,maxPairProb,0.7,0.9667353352906146
+adversarial,adversarial,adversarial-1,PLRA,maxPairProb,0.9,0.9780663583445764
+adversarial,adversarial,adversarial-1,PLRA,maxPairProb,1.0,0.9834038204012094
+adversarial,adversarial,adversarial-1,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-1,PLRA,manipulationGain,0.4,0.9132533148379084
+adversarial,adversarial,adversarial-1,PLRA,manipulationGain,0.6,0.9581930125980649
+adversarial,adversarial,adversarial-1,PLRA,manipulationGain,0.8,0.972510196641045
+adversarial,adversarial,adversarial-1,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-1,PLRA,colluderMass,0.75,0.9013573787621721
+adversarial,adversarial,adversarial-1,PLRA,colluderMass,1.0,0.9425050459303147
+adversarial,adversarial,adversarial-1,PLRA,colluderMass,1.25,0.9603285932712025
+adversarial,adversarial,adversarial-1,PLRA,colluderMass,1.5,0.9696227659658301
+adversarial,adversarial,adversarial-1,PM-Q,maxPairProb,0.3,0.7767900257355612
+adversarial,adversarial,adversarial-1,PM-Q,maxPairProb,0.5,0.872142565387503
+adversarial,adversarial,adversarial-1,PM-Q,maxPairProb,0.7,0.9198697345018514
+adversarial,adversarial,adversarial-1,PM-Q,maxPairProb,0.9,0.9560786093515976
+adversarial,adversarial,adversarial-1,PM-Q,maxPairProb,1.0,0.9757183645677666
+adversarial,adversarial,adversarial-1,PM-Q,manipulationGain,0.2,0.7762764863336197
+adversarial,adversarial,adversarial-1,PM-Q,manipulationGain,0.4,0.8884040320078957
+adversarial,adversarial,adversarial-1,PM-Q,manipulationGain,0.6,0.9393146452293801
+adversarial,adversarial,adversarial-1,PM-Q,manipulationGain,0.8,0.9676226658505745
+adversarial,adversarial,adversarial-1,PM-Q,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-1,PM-Q,colluderMass,0.75,0.8466138477679331
+adversarial,adversarial,adversarial-1,PM-Q,colluderMass,1.0,0.9034443750722001
+adversarial,adversarial,adversarial-1,PM-Q,colluderMass,1.25,0.9339593525324748
+adversarial,adversarial,adversarial-1,PM-Q,colluderMass,1.5,0.954157305435287
+adversarial,adversarial,adversarial-1,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-1,PM-E,maxPairProb,0.5,0.844827117868812
+adversarial,adversarial,adversarial-1,PM-E,maxPairProb,0.7,0.9097119202313555
+adversarial,adversarial,adversarial-1,PM-E,maxPairProb,0.9,0.9404803185721317
+adversarial,adversarial,adversarial-1,PM-E,maxPairProb,1.0,0.9526919130492555
+adversarial,adversarial,adversarial-1,PM-E,manipulationGain,0.2,0.7702292748655193
+adversarial,adversarial,adversarial-1,PM-E,manipulationGain,0.4,0.8817029810688567
+adversarial,adversarial,adversarial-1,PM-E,manipulationGain,0.6,0.9362589822740073
+adversarial,adversarial,adversarial-1,PM-E,manipulationGain,0.8,0.9526919130492555
+adversarial,adversarial,adversarial-1,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-1,PM-E,colluderMass,0.75,0.822468911326747
+adversarial,adversarial,adversarial-1,PM-E,colluderMass,1.0,0.8882372364743715
+adversarial,adversarial,adversarial-1,PM-E,colluderMass,1.25,0.929355533383364
+adversarial,adversarial,adversarial-1,PM-E,colluderMass,1.5,0.9526919130492555
+adversarial,adversarial,adversarial-2,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-2,PLRA,maxPairProb,0.5,0.9357144549635581
+adversarial,adversarial,adversarial-2,PLRA,maxPairProb,0.7,0.965040578614328
+adversarial,adversarial,adversarial-2,PLRA,maxPairProb,0.9,0.9818543121125837
+adversarial,adversarial,adversarial-2,PLRA,maxPairProb,1.0,0.988065322774286
+adversarial,adversarial,adversarial-2,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-2,PLRA,manipulationGain,0.4,0.9097927437049714
+adversarial,adversarial,adversarial-2,PLRA,manipulationGain,0.6,0.9521820572302356
+adversarial,adversarial,adversarial-2,PLRA,manipulationGain,0.8,0.988065322774286
+adversarial,adversarial,adversarial-2,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-2,PLRA,colluderMass,0.75,0.8992572653275982
+adversarial,adversarial,adversarial-2,PLRA,colluderMass,1.0,0.9357144549635581
+adversarial,adversarial,adversarial-2,PLRA,colluderMass,1.25,0.9553966875762587
+adversarial,adversarial,adversarial-2,PLRA,colluderMass,1.5,0.9696099880034629
+adversarial,adversarial,adversarial-2,PM-Q,maxPairProb,0.3,0.7720762132233349
+adversarial,adversarial,adversarial-2,PM-Q,maxPairProb,0.5,0.8607581634481338
+adversarial,adversarial,adversarial-2,PM-Q,maxPairProb,0.7,0.9037742460419569
+adversarial,adversarial,adversarial-2,PM-Q,maxPairProb,0.9,0.9281631973496817
+adversarial,adversarial,adversarial-2,PM-Q,maxPairProb,1.0,0.9750503746278588
+adversarial,adversarial,adversarial-2,PM-Q,manipulationGain,0.2,0.7954697619589813
+adversarial,adversarial,adversarial-2,PM-Q,manipulationGain,0.4,0.8949272035785955
+adversarial,adversarial,adversarial-2,PM-Q,manipulationGain,0.6,0.9482713011973204
+adversarial,adversarial,adversarial-2,PM-Q,manipulationGain,0.8,0.9750503746278588
+adversarial,adversarial,adversarial-2,PM-Q,colluderMass,0.5,0.7707421810933829
+adversarial,adversarial,adversarial-2,PM-Q,colluderMass,0.75,0.8481818711900724
+adversarial,adversarial,adversarial-2,PM-Q,colluderMass,1.0,0.8932864869729097
+adversarial,adversarial,adversarial-2,PM-Q,colluderMass,1.25,0.920038300620397
+adversarial,adversarial,adversarial-2,PM-Q,colluderMass,1.5,0.9458369487238387
+adversarial,adversarial,adversarial-2,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-2,PM-E,maxPairProb,0.5,0.8264628916278938
+adversarial,adversarial,adversarial-2,PM-E,maxPairProb,0.7,0.8852105475442369
+adversarial,adversarial,adversarial-2,PM-E,maxPairProb,0.9,0.9248240613006743
+adversarial,adversarial,adversarial-2,PM-E,maxPairProb,1.0,0.9491181093060751
+adversarial,adversarial,adversarial-2,PM-E,manipulationGain,0.2,0.7895776165997508
+adversarial,adversarial,adversarial-2,PM-E,manipulationGain,0.4,0.8901791181710289
+adversarial,adversarial,adversarial-2,PM-E,manipulationGain,0.6,0.9480341663260807
+adversarial,adversarial,adversarial-2,PM-E,manipulationGain,0.8,0.9491181093060751
+adversarial,adversarial,adversarial-2,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-2,PM-E,colluderMass,0.75,0.8284705884295818
+adversarial,adversarial,adversarial-2,PM-E,colluderMass,1.0,0.8779393085042377
+adversarial,adversarial,adversarial-2,PM-E,colluderMass,1.25,0.915248671109278
+adversarial,adversarial,adversarial-2,PM-E,colluderMass,1.5,0.9413760194030915
+adversarial,adversarial,adversarial-3,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-3,PLRA,maxPairProb,0.5,0.9402196724745876
+adversarial,adversarial,adversarial-3,PLRA,maxPairProb,0.7,0.9650464071016165
+adversarial,adversarial,adversarial-3,PLRA,maxPairProb,0.9,0.9798946164512724
+adversarial,adversarial,adversarial-3,PLRA,maxPairProb,1.0,0.9858306723445256
+adversarial,adversarial,adversarial-3,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-3,PLRA,manipulationGain,0.4,0.9167914756788951
+adversarial,adversarial,adversarial-3,PLRA,manipulationGain,0.6,0.9544479004746109
+adversarial,adversarial,adversarial-3,PLRA,manipulationGain,0.8,0.9858306723445256
+adversarial,adversarial,adversarial-3,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-3,PLRA,colluderMass,0.75,0.9070820361965708
+adversarial,adversarial,adversarial-3,PLRA,colluderMass,1.0,0.9402196724745876
+adversarial,adversarial,adversarial-3,PLRA,colluderMass,1.25,0.9570975271313623
+adversarial,adversarial,adversarial-3,PLRA,colluderMass,1.5,0.969006467569293
+adversarial,adversarial,adversarial-3,PM-Q,maxPairProb,0.3,0.801522712311989
+adversarial,adversarial,adversarial-3,PM-Q,maxPairProb,0.5,0.88189675759713
+adversarial,adversarial,adversarial-3,PM-Q,maxPairProb,0.7,0.9157467881454799
+adversarial,adversarial,adversarial-3,PM-Q,maxPairProb,0.9,0.9455470433685969
+adversarial,adversarial,adversarial-3,PM-Q,maxPairProb,1.0,0.973623313148315
+adversarial,adversarial,adversarial-3,PM-Q,manipulationGain,0.2,0.7781020611778836
+adversarial,adversarial,adversarial-3,PM-Q,manipulationGain,0.4,0.8925282475933376
+adversarial,adversarial,adversarial-3,PM-Q,manipulationGain,0.6,0.9457730015260597
+adversarial,adversarial,adversarial-3,PM-Q,manipulationGain,0.8,0.973623313148315
+adversarial,adversarial,adversarial-3,PM-Q,colluderMass,0.5,0.7854743276544001
+adversarial,adversarial,adversarial-3,PM-Q,colluderMass,0.75,0.8621646120633691
+adversarial,adversarial,adversarial-3,PM-Q,colluderMass,1.0,0.9019239799291152
+adversarial,adversarial,adversarial-3,PM-Q,colluderMass,1.25,0.9270146715854426
+adversarial,adversarial,adversarial-3,PM-Q,colluderMass,1.5,0.947046716246734
+adversarial,adversarial,adversarial-3,PM-E,maxPairProb,0.3,0.7732935844866076
+adversarial,adversarial,adversarial-3,PM-E,maxPairProb,0.5,0.8663088838554107
+adversarial,adversarial,adversarial-3,PM-E,maxPairProb,0.7,0.9075898138999344
+adversarial,adversarial,adversarial-3,PM-E,maxPairProb,0.9,0.9354110684710727
+adversarial,adversarial,adversarial-3,PM-E,maxPairProb,1.0,0.9481692352103186
+adversarial,adversarial,adversarial-3,PM-E,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-3,PM-E,manipulationGain,0.4,0.8840278313271654
+adversarial,adversarial,adversarial-3,PM-E,manipulationGain,0.6,0.9452554302929226
+adversarial,adversarial,adversarial-3,PM-E,manipulationGain,0.8,0.9481692352103186
+adversarial,adversarial,adversarial-3,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-3,PM-E,colluderMass,0.75,0.8452634478670683
+adversarial,adversarial,adversarial-3,PM-E,colluderMass,1.0,0.8917582517470544
+adversarial,adversarial,adversarial-3,PM-E,colluderMass,1.25,0.9228774819470735
+adversarial,adversarial,adversarial-3,PM-E,colluderMass,1.5,0.9443126507138517
+adversarial,adversarial,adversarial-4,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-4,PLRA,maxPairProb,0.5,0.9413545889402509
+adversarial,adversarial,adversarial-4,PLRA,maxPairProb,0.7,0.9671472556498087
+adversarial,adversarial,adversarial-4,PLRA,maxPairProb,0.9,0.9815335786033302
+adversarial,adversarial,adversarial-4,PLRA,maxPairProb,1.0,0.9882076106541718
+adversarial,adversarial,adversarial-4,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-4,PLRA,manipulationGain,0.4,0.9147924751912667
+adversarial,adversarial,adversarial-4,PLRA,manipulationGain,0.6,0.9567266142228056
+adversarial,adversarial,adversarial-4,PLRA,manipulationGain,0.8,0.9882076106541718
+adversarial,adversarial,adversarial-4,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-4,PLRA,colluderMass,0.75,0.9037511778901074
+adversarial,adversarial,adversarial-4,PLRA,colluderMass,1.0,0.9413545889402509
+adversarial,adversarial,adversarial-4,PLRA,colluderMass,1.25,0.9593317745795565
+adversarial,adversarial,adversarial-4,PLRA,colluderMass,1.5,0.9716267044044442
+adversarial,adversarial,adversarial-4,PM-Q,maxPairProb,0.3,0.7738037037104311
+adversarial,adversarial,adversarial-4,PM-Q,maxPairProb,0.5,0.852604719337585
+adversarial,adversarial,adversarial-4,PM-Q,maxPairProb,0.7,0.8988644683729328
+adversarial,adversarial,adversarial-4,PM-Q,maxPairProb,0.9,0.9297068092408856
+adversarial,adversarial,adversarial-4,PM-Q,maxPairProb,1.0,0.9766787527906454
+adversarial,adversarial,adversarial-4,PM-Q,manipulationGain,0.2,0.7797066677014629
+adversarial,adversarial,adversarial-4,PM-Q,manipulationGain,0.4,0.8899990131099251
+adversarial,adversarial,adversarial-4,PM-Q,manipulationGain,0.6,0.9437156012459867
+adversarial,adversarial,adversarial-4,PM-Q,manipulationGain,0.8,0.9766787527906454
+adversarial,adversarial,adversarial-4,PM-Q,colluderMass,0.5,0.7689008315901905
+adversarial,adversarial,adversarial-4,PM-Q,colluderMass,0.75,0.8515901742706768
+adversarial,adversarial,adversarial-4,PM-Q,colluderMass,1.0,0.9045412805023902
+adversarial,adversarial,adversarial-4,PM-Q,colluderMass,1.25,0.9363125676302299
+adversarial,adversarial,adversarial-4,PM-Q,colluderMass,1.5,0.961223120011235
+adversarial,adversarial,adversarial-4,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-4,PM-E,maxPairProb,0.5,0.8033650788726555
+adversarial,adversarial,adversarial-4,PM-E,maxPairProb,0.7,0.8614075683648259
+adversarial,adversarial,adversarial-4,PM-E,maxPairProb,0.9,0.9008709363883578
+adversarial,adversarial,adversarial-4,PM-E,maxPairProb,1.0,0.9522887256631263
+adversarial,adversarial,adversarial-4,PM-E,manipulationGain,0.2,0.7701151880769221
+adversarial,adversarial,adversarial-4,PM-E,manipulationGain,0.4,0.8802531492681819
+adversarial,adversarial,adversarial-4,PM-E,manipulationGain,0.6,0.9429865052248193
+adversarial,adversarial,adversarial-4,PM-E,manipulationGain,0.8,0.9522887256631263
+adversarial,adversarial,adversarial-4,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-4,PM-E,colluderMass,0.75,0.8277215505204908
+adversarial,adversarial,adversarial-4,PM-E,colluderMass,1.0,0.8886375160302243
+adversarial,adversarial,adversarial-4,PM-E,colluderMass,1.25,0.9312756359698963
+adversarial,adversarial,adversarial-4,PM-E,colluderMass,1.5,0.9522887256631263
+adversarial,adversarial,adversarial-5,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-5,PLRA,maxPairProb,0.5,0.9420220896491835
+adversarial,adversarial,adversarial-5,PLRA,maxPairProb,0.7,0.9650793441303648
+adversarial,adversarial,adversarial-5,PLRA,maxPairProb,0.9,0.9791099375871871
+adversarial,adversarial,adversarial-5,PLRA,maxPairProb,1.0,0.9853001107275502
+adversarial,adversarial,adversarial-5,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-5,PLRA,manipulationGain,0.4,0.9180973782716619
+adversarial,adversarial,adversarial-5,PLRA,manipulationGain,0.6,0.9560406194177814
+adversarial,adversarial,adversarial-5,PLRA,manipulationGain,0.8,0.9853001107275502
+adversarial,adversarial,adversarial-5,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-5,PLRA,colluderMass,0.75,0.9066385945531292
+adversarial,adversarial,adversarial-5,PLRA,colluderMass,1.0,0.9420220896491835
+adversarial,adversarial,adversarial-5,PLRA,colluderMass,1.25,0.9583003005959273
+adversarial,adversarial,adversarial-5,PLRA,colluderMass,1.5,0.9687245130925785
+adversarial,adversarial,adversarial-5,PM-Q,maxPairProb,0.3,0.7788292012419341
+adversarial,adversarial,adversarial-5,PM-Q,maxPairProb,0.5,0.8786346321630212
+adversarial,adversarial,adversarial-5,PM-Q,maxPairProb,0.7,0.9169787437435502
+adversarial,adversarial,adversarial-5,PM-Q,maxPairProb,0.9,0.9424044230467092
+adversarial,adversarial,adversarial-5,PM-Q,maxPairProb,1.0,0.9744795100437117
+adversarial,adversarial,adversarial-5,PM-Q,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-5,PM-Q,manipulationGain,0.4,0.8905107671769571
+adversarial,adversarial,adversarial-5,PM-Q,manipulationGain,0.6,0.9391905529593911
+adversarial,adversarial,adversarial-5,PM-Q,manipulationGain,0.8,0.9691747250790442
+adversarial,adversarial,adversarial-5,PM-Q,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-5,PM-Q,colluderMass,0.75,0.8489491963305023
+adversarial,adversarial,adversarial-5,PM-Q,colluderMass,1.0,0.8994210818000734
+adversarial,adversarial,adversarial-5,PM-Q,colluderMass,1.25,0.9258964327022936
+adversarial,adversarial,adversarial-5,PM-Q,colluderMass,1.5,0.948811488227348
+adversarial,adversarial,adversarial-5,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-5,PM-E,maxPairProb,0.5,0.8510365068949091
+adversarial,adversarial,adversarial-5,PM-E,maxPairProb,0.7,0.9049583288582282
+adversarial,adversarial,adversarial-5,PM-E,maxPairProb,0.9,0.9381838792095819
+adversarial,adversarial,adversarial-5,PM-E,maxPairProb,1.0,0.95215534788976
+adversarial,adversarial,adversarial-5,PM-E,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-5,PM-E,manipulationGain,0.4,0.8817425080625488
+adversarial,adversarial,adversarial-5,PM-E,manipulationGain,0.6,0.9357607560120259
+adversarial,adversarial,adversarial-5,PM-E,manipulationGain,0.8,0.95215534788976
+adversarial,adversarial,adversarial-5,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-5,PM-E,colluderMass,0.75,0.8244350305513817
+adversarial,adversarial,adversarial-5,PM-E,colluderMass,1.0,0.8835937490939163
+adversarial,adversarial,adversarial-5,PM-E,colluderMass,1.25,0.9217682204506965
+adversarial,adversarial,adversarial-5,PM-E,colluderMass,1.5,0.9440146307986556
+adversarial,adversarial,adversarial-6,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-6,PLRA,maxPairProb,0.5,0.9409059973162652
+adversarial,adversarial,adversarial-6,PLRA,maxPairProb,0.7,0.9672914519047651
+adversarial,adversarial,adversarial-6,PLRA,maxPairProb,0.9,0.9805208207030455
+adversarial,adversarial,adversarial-6,PLRA,maxPairProb,1.0,0.9856595770562165
+adversarial,adversarial,adversarial-6,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-6,PLRA,manipulationGain,0.4,0.9157067109331025
+adversarial,adversarial,adversarial-6,PLRA,manipulationGain,0.6,0.9708447821119968
+adversarial,adversarial,adversarial-6,PLRA,manipulationGain,0.8,0.9856595770562165
+adversarial,adversarial,adversarial-6,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-6,PLRA,colluderMass,0.75,0.9057248777422789
+adversarial,adversarial,adversarial-6,PLRA,colluderMass,1.0,0.9409059973162652
+adversarial,adversarial,adversarial-6,PLRA,colluderMass,1.25,0.9599309677229053
+adversarial,adversarial,adversarial-6,PLRA,colluderMass,1.5,0.9708447821119968
+adversarial,adversarial,adversarial-6,PM-Q,maxPairProb,0.3,0.7826088458112258
+adversarial,adversarial,adversarial-6,PM-Q,maxPairProb,0.5,0.8749419829606278
+adversarial,adversarial,adversarial-6,PM-Q,maxPairProb,0.7,0.9166297261431098
+adversarial,adversarial,adversarial-6,PM-Q,maxPairProb,0.9,0.9513806626824615
+adversarial,adversarial,adversarial-6,PM-Q,maxPairProb,1.0,0.9755948028570465
+adversarial,adversarial,adversarial-6,PM-Q,manipulationGain,0.2,0.7778292351833282
+adversarial,adversarial,adversarial-6,PM-Q,manipulationGain,0.4,0.8774925853022345
+adversarial,adversarial,adversarial-6,PM-Q,manipulationGain,0.6,0.9318118493060903
+adversarial,adversarial,adversarial-6,PM-Q,manipulationGain,0.8,0.9699683231554461
+adversarial,adversarial,adversarial-6,PM-Q,colluderMass,0.5,0.7727896808170359
+adversarial,adversarial,adversarial-6,PM-Q,colluderMass,0.75,0.853824387962364
+adversarial,adversarial,adversarial-6,PM-Q,colluderMass,1.0,0.9010064822854622
+adversarial,adversarial,adversarial-6,PM-Q,colluderMass,1.25,0.9288575241570429
+adversarial,adversarial,adversarial-6,PM-Q,colluderMass,1.5,0.9522447019571677
+adversarial,adversarial,adversarial-6,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-6,PM-E,maxPairProb,0.5,0.8498681230142482
+adversarial,adversarial,adversarial-6,PM-E,maxPairProb,0.7,0.9047085325249101
+adversarial,adversarial,adversarial-6,PM-E,maxPairProb,0.9,0.9373135945665296
+adversarial,adversarial,adversarial-6,PM-E,maxPairProb,1.0,0.9510560979673065
+adversarial,adversarial,adversarial-6,PM-E,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-6,PM-E,manipulationGain,0.4,0.8688425259354259
+adversarial,adversarial,adversarial-6,PM-E,manipulationGain,0.6,0.9273279633409974
+adversarial,adversarial,adversarial-6,PM-E,manipulationGain,0.8,0.9510560979673065
+adversarial,adversarial,adversarial-6,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-6,PM-E,colluderMass,0.75,0.8317020096273442
+adversarial,adversarial,adversarial-6,PM-E,colluderMass,1.0,0.8864109849502709
+adversarial,adversarial,adversarial-6,PM-E,colluderMass,1.25,0.9239203079186178
+adversarial,adversarial,adversarial-6,PM-E,colluderMass,1.5,0.9488167783901004
+adversarial,adversarial,adversarial-7,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-7,PLRA,maxPairProb,0.5,0.9402668043177639
+adversarial,adversarial,adversarial-7,PLRA,maxPairProb,0.7,0.9639107927854385
+adversarial,adversarial,adversarial-7,PLRA,maxPairProb,0.9,0.9783921978220373
+adversarial,adversarial,adversarial-7,PLRA,maxPairProb,1.0,0.9850704107968261
+adversarial,adversarial,adversarial-7,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-7,PLRA,manipulationGain,0.4,0.9177160768786705
+adversarial,adversarial,adversarial-7,PLRA,manipulationGain,0.6,0.9544147010229953
+adversarial,adversarial,adversarial-7,PLRA,manipulationGain,0.8,0.9850704107968261
+adversarial,adversarial,adversarial-7,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-7,PLRA,colluderMass,0.75,0.9076345989499349
+adversarial,adversarial,adversarial-7,PLRA,colluderMass,1.0,0.9402668043177639
+adversarial,adversarial,adversarial-7,PLRA,colluderMass,1.25,0.9567887239636061
+adversarial,adversarial,adversarial-7,PLRA,colluderMass,1.5,0.96762489230184
+adversarial,adversarial,adversarial-7,PM-Q,maxPairProb,0.3,0.7913839216336993
+adversarial,adversarial,adversarial-7,PM-Q,maxPairProb,0.5,0.8758268091082805
+adversarial,adversarial,adversarial-7,PM-Q,maxPairProb,0.7,0.9133277385135542
+adversarial,adversarial,adversarial-7,PM-Q,maxPairProb,0.9,0.943443794481267
+adversarial,adversarial,adversarial-7,PM-Q,maxPairProb,1.0,0.9723496415688977
+adversarial,adversarial,adversarial-7,PM-Q,manipulationGain,0.2,0.8085055954733882
+adversarial,adversarial,adversarial-7,PM-Q,manipulationGain,0.4,0.8945681795082391
+adversarial,adversarial,adversarial-7,PM-Q,manipulationGain,0.6,0.938135523865463
+adversarial,adversarial,adversarial-7,PM-Q,manipulationGain,0.8,0.9628503199843386
+adversarial,adversarial,adversarial-7,PM-Q,colluderMass,0.5,0.7788418137851242
+adversarial,adversarial,adversarial-7,PM-Q,colluderMass,0.75,0.8539161835006337
+adversarial,adversarial,adversarial-7,PM-Q,colluderMass,1.0,0.8977877166771256
+adversarial,adversarial,adversarial-7,PM-Q,colluderMass,1.25,0.9225800999431638
+adversarial,adversarial,adversarial-7,PM-Q,colluderMass,1.5,0.9443990600172771
+adversarial,adversarial,adversarial-7,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-7,PM-E,maxPairProb,0.5,0.8526047701970467
+adversarial,adversarial,adversarial-7,PM-E,maxPairProb,0.7,0.9040395354134462
+adversarial,adversarial,adversarial-7,PM-E,maxPairProb,0.9,0.9332682467177663
+adversarial,adversarial,adversarial-7,PM-E,maxPairProb,1.0,0.945923871728645
+adversarial,adversarial,adversarial-7,PM-E,manipulationGain,0.2,0.7993974595338493
+adversarial,adversarial,adversarial-7,PM-E,manipulationGain,0.4,0.8873926010631457
+adversarial,adversarial,adversarial-7,PM-E,manipulationGain,0.6,0.9326654931529481
+adversarial,adversarial,adversarial-7,PM-E,manipulationGain,0.8,0.945923871728645
+adversarial,adversarial,adversarial-7,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-7,PM-E,colluderMass,0.75,0.8344071540262167
+adversarial,adversarial,adversarial-7,PM-E,colluderMass,1.0,0.8840507116405935
+adversarial,adversarial,adversarial-7,PM-E,colluderMass,1.25,0.9186375482095657
+adversarial,adversarial,adversarial-7,PM-E,colluderMass,1.5,0.939869756589471
+adversarial,adversarial,adversarial-8,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-8,PLRA,maxPairProb,0.5,0.9416117858867391
+adversarial,adversarial,adversarial-8,PLRA,maxPairProb,0.7,0.9647745457730045
+adversarial,adversarial,adversarial-8,PLRA,maxPairProb,0.9,0.9778575861279168
+adversarial,adversarial,adversarial-8,PLRA,maxPairProb,1.0,0.9828223228421474
+adversarial,adversarial,adversarial-8,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-8,PLRA,manipulationGain,0.4,0.9203643071223706
+adversarial,adversarial,adversarial-8,PLRA,manipulationGain,0.6,0.9547703626898862
+adversarial,adversarial,adversarial-8,PLRA,manipulationGain,0.8,0.9718416604382026
+adversarial,adversarial,adversarial-8,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-8,PLRA,colluderMass,0.75,0.9104592675116091
+adversarial,adversarial,adversarial-8,PLRA,colluderMass,1.0,0.9416117858867391
+adversarial,adversarial,adversarial-8,PLRA,colluderMass,1.25,0.9572714084606658
+adversarial,adversarial,adversarial-8,PLRA,colluderMass,1.5,0.9683081031056037
+adversarial,adversarial,adversarial-8,PM-Q,maxPairProb,0.3,0.7898818695712475
+adversarial,adversarial,adversarial-8,PM-Q,maxPairProb,0.5,0.8756522668846267
+adversarial,adversarial,adversarial-8,PM-Q,maxPairProb,0.7,0.9148138925196115
+adversarial,adversarial,adversarial-8,PM-Q,maxPairProb,0.9,0.9469711118994222
+adversarial,adversarial,adversarial-8,PM-Q,maxPairProb,1.0,0.9733327459507185
+adversarial,adversarial,adversarial-8,PM-Q,manipulationGain,0.2,0.7945673136479204
+adversarial,adversarial,adversarial-8,PM-Q,manipulationGain,0.4,0.8912526262533271
+adversarial,adversarial,adversarial-8,PM-Q,manipulationGain,0.6,0.9319496833344642
+adversarial,adversarial,adversarial-8,PM-Q,manipulationGain,0.8,0.9614319273038842
+adversarial,adversarial,adversarial-8,PM-Q,colluderMass,0.5,0.783906578401946
+adversarial,adversarial,adversarial-8,PM-Q,colluderMass,0.75,0.8591703715864457
+adversarial,adversarial,adversarial-8,PM-Q,colluderMass,1.0,0.9015351399024125
+adversarial,adversarial,adversarial-8,PM-Q,colluderMass,1.25,0.926367175502252
+adversarial,adversarial,adversarial-8,PM-Q,colluderMass,1.5,0.9467786563652519
+adversarial,adversarial,adversarial-8,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-8,PM-E,maxPairProb,0.5,0.8526214902146847
+adversarial,adversarial,adversarial-8,PM-E,maxPairProb,0.7,0.9133143422751938
+adversarial,adversarial,adversarial-8,PM-E,maxPairProb,0.9,0.9368515336303216
+adversarial,adversarial,adversarial-8,PM-E,maxPairProb,1.0,0.9485859161570742
+adversarial,adversarial,adversarial-8,PM-E,manipulationGain,0.2,0.7877077356109032
+adversarial,adversarial,adversarial-8,PM-E,manipulationGain,0.4,0.8820854366763894
+adversarial,adversarial,adversarial-8,PM-E,manipulationGain,0.6,0.9280463821617343
+adversarial,adversarial,adversarial-8,PM-E,manipulationGain,0.8,0.9485859161570742
+adversarial,adversarial,adversarial-8,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-8,PM-E,colluderMass,0.75,0.8395805543806121
+adversarial,adversarial,adversarial-8,PM-E,colluderMass,1.0,0.8893111836665857
+adversarial,adversarial,adversarial-8,PM-E,colluderMass,1.25,0.922312666359745
+adversarial,adversarial,adversarial-8,PM-E,colluderMass,1.5,0.9432394121924471
+adversarial,adversarial,adversarial-9,PLRA,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-9,PLRA,maxPairProb,0.5,0.9402746369824174
+adversarial,adversarial,adversarial-9,PLRA,maxPairProb,0.7,0.9674195692844074
+adversarial,adversarial,adversarial-9,PLRA,maxPairProb,0.9,0.9817098970511964
+adversarial,adversarial,adversarial-9,PLRA,maxPairProb,1.0,0.9877316266425886
+adversarial,adversarial,adversarial-9,PLRA,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-9,PLRA,manipulationGain,0.4,0.9133025384343737
+adversarial,adversarial,adversarial-9,PLRA,manipulationGain,0.6,0.9564349745337937
+adversarial,adversarial,adversarial-9,PLRA,manipulationGain,0.8,0.9877316266425886
+adversarial,adversarial,adversarial-9,PLRA,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-9,PLRA,colluderMass,0.75,0.9024078487695837
+adversarial,adversarial,adversarial-9,PLRA,colluderMass,1.0,0.9402746369824174
+adversarial,adversarial,adversarial-9,PLRA,colluderMass,1.25,0.9591811232214473
+adversarial,adversarial,adversarial-9,PLRA,colluderMass,1.5,0.9715462020787103
+adversarial,adversarial,adversarial-9,PM-Q,maxPairProb,0.3,0.789878225423527
+adversarial,adversarial,adversarial-9,PM-Q,maxPairProb,0.5,0.8787256026637797
+adversarial,adversarial,adversarial-9,PM-Q,maxPairProb,0.7,0.9188298101058879
+adversarial,adversarial,adversarial-9,PM-Q,maxPairProb,0.9,0.9540564740762818
+adversarial,adversarial,adversarial-9,PM-Q,maxPairProb,1.0,0.9781316067538374
+adversarial,adversarial,adversarial-9,PM-Q,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-9,PM-Q,manipulationGain,0.4,0.9047264085139856
+adversarial,adversarial,adversarial-9,PM-Q,manipulationGain,0.6,0.9582344733406097
+adversarial,adversarial,adversarial-9,PM-Q,manipulationGain,0.8,0.9781316067538374
+adversarial,adversarial,adversarial-9,PM-Q,colluderMass,0.5,0.7739941087152855
+adversarial,adversarial,adversarial-9,PM-Q,colluderMass,0.75,0.8613016895672456
+adversarial,adversarial,adversarial-9,PM-Q,colluderMass,1.0,0.9080222281412597
+adversarial,adversarial,adversarial-9,PM-Q,colluderMass,1.25,0.9387713432310901
+adversarial,adversarial,adversarial-9,PM-Q,colluderMass,1.5,0.9586335814709271
+adversarial,adversarial,adversarial-9,PM-E,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-9,PM-E,maxPairProb,0.5,0.8630634050636402
+adversarial,adversarial,adversarial-9,PM-E,maxPairProb,0.7,0.9148760145746617
+adversarial,adversarial,adversarial-9,PM-E,maxPairProb,0.9,0.940358226062926
+adversarial,adversarial,adversarial-9,PM-E,maxPairProb,1.0,0.9529164357174661
+adversarial,adversarial,adversarial-9,PM-E,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-9,PM-E,manipulationGain,0.4,0.9010562486967003
+adversarial,adversarial,adversarial-9,PM-E,manipulationGain,0.6,0.9529164357174661
+adversarial,adversarial,adversarial-9,PM-E,manipulationGain,0.8,0.9529164357174661
+adversarial,adversarial,adversarial-9,PM-E,colluderMass,0.5,nan
+adversarial,adversarial,adversarial-9,PM-E,colluderMass,0.75,0.8448950599339049
+adversarial,adversarial,adversarial-9,PM-E,colluderMass,1.0,0.900344055451501
+adversarial,adversarial,adversarial-9,PM-E,colluderMass,1.25,0.9331786686097905
+adversarial,adversarial,adversarial-9,PM-E,colluderMass,1.5,0.9529164357174661
+adversarial,adversarial,adversarial-0,FIRM,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-0,FIRM,maxPairProb,0.5,0.8412052345497791
+adversarial,adversarial,adversarial-0,FIRM,maxPairProb,0.7,0.8901945575321875
+adversarial,adversarial,adversarial-0,FIRM,maxPairProb,0.9,0.9143748569709195
+adversarial,adversarial,adversarial-0,FIRM,maxPairProb,1.0,0.9239361691632348
+adversarial,adversarial,adversarial-0,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-0,FIRM,manipulationGain,0.4,0.8402837935982838
+adversarial,adversarial,adversarial-0,FIRM,manipulationGain,0.6,0.8899966730025719
+adversarial,adversarial,adversarial-0,FIRM,manipulationGain,0.8,0.9239361691632348
+adversarial,adversarial,adversarial-0,FIRM,colluderMass,0.5,0.7825988242139887
+adversarial,adversarial,adversarial-0,FIRM,colluderMass,0.75,0.8731559593623459
+adversarial,adversarial,adversarial-0,FIRM,colluderMass,1.0,0.9239361691632348
+adversarial,adversarial,adversarial-0,FIRM,colluderMass,1.25,0.9239361691632348
+adversarial,adversarial,adversarial-0,FIRM,colluderMass,1.5,0.9239361691632348
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,maxPairProb,0.3,0.5931334712960032
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,maxPairProb,0.5,0.6801691106477078
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,maxPairProb,0.7,0.7490832207488995
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,maxPairProb,0.9,0.8179973308500913
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,maxPairProb,1.0,0.9219770769631287
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,manipulationGain,0.2,0.6433767659763372
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,manipulationGain,0.4,0.7342425066876341
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,manipulationGain,0.6,0.8061791654774746
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,manipulationGain,0.8,0.880142358444386
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,colluderMass,0.5,0.6634190394598982
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,colluderMass,0.75,0.8451843771201586
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,colluderMass,1.0,0.9219770769631287
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,colluderMass,1.25,0.9219770769631287
+adversarial,adversarial,adversarial-0,perturbed-ILP-gaussian,colluderMass,1.5,0.9219770769631287
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,maxPairProb,0.3,0.5748341444697501
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,maxPairProb,0.5,0.6580644037364557
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,maxPairProb,0.7,0.72872458638705
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,maxPairProb,0.9,0.8012857743627962
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,maxPairProb,1.0,0.9217761272552442
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,manipulationGain,0.2,0.6189199131707284
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,manipulationGain,0.4,0.7058381909444681
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,manipulationGain,0.6,0.7927564687182078
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,manipulationGain,0.8,0.8649131087121776
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,colluderMass,0.5,0.6530265086693622
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,colluderMass,0.75,0.821335289318162
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,colluderMass,1.0,0.9217761272552442
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,colluderMass,1.25,0.9217761272552442
+adversarial,adversarial,adversarial-0,perturbed-ILP-gumbel,colluderMass,1.5,0.9217761272552442
+adversarial,adversarial,adversarial-1,FIRM,maxPairProb,0.3,0.7474496368524243
+adversarial,adversarial,adversarial-1,FIRM,maxPairProb,0.5,0.8249084553425381
+adversarial,adversarial,adversarial-1,FIRM,maxPairProb,0.7,0.8650398249217635
+adversarial,adversarial,adversarial-1,FIRM,maxPairProb,0.9,0.8855268880396122
+adversarial,adversarial,adversarial-1,FIRM,maxPairProb,1.0,0.8946884849518782
+adversarial,adversarial,adversarial-1,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-1,FIRM,manipulationGain,0.4,0.8011997443072381
+adversarial,adversarial,adversarial-1,FIRM,manipulationGain,0.6,0.8530893234322585
+adversarial,adversarial,adversarial-1,FIRM,manipulationGain,0.8,0.8768809425079734
+adversarial,adversarial,adversarial-1,FIRM,colluderMass,0.5,0.7616974869179474
+adversarial,adversarial,adversarial-1,FIRM,colluderMass,0.75,0.855489605603155
+adversarial,adversarial,adversarial-1,FIRM,colluderMass,1.0,0.8946884849518782
+adversarial,adversarial,adversarial-1,FIRM,colluderMass,1.25,0.8946884849518782
+adversarial,adversarial,adversarial-1,FIRM,colluderMass,1.5,0.8946884849518782
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,maxPairProb,0.3,0.6175783412012834
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,maxPairProb,0.5,0.7066505492663159
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,maxPairProb,0.7,0.7802678044972697
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,maxPairProb,0.9,0.8437286654018742
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,maxPairProb,1.0,0.8942650096877736
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,manipulationGain,0.2,0.582331971849628
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,manipulationGain,0.4,0.6962733477116448
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,manipulationGain,0.6,0.7748456105062207
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,manipulationGain,0.8,0.8415363006982916
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,colluderMass,0.5,0.6420405490413037
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,colluderMass,0.75,0.7939661589765676
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,colluderMass,1.0,0.8942650096877736
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,colluderMass,1.25,0.8942650096877736
+adversarial,adversarial,adversarial-1,perturbed-ILP-gaussian,colluderMass,1.5,0.8942650096877736
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,maxPairProb,0.3,0.5790440907136254
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,maxPairProb,0.5,0.6657760300295138
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,maxPairProb,0.7,0.7525079693454022
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,maxPairProb,0.9,0.8281159012438032
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,maxPairProb,1.0,0.8941255628937503
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,manipulationGain,0.2,0.5765225182340025
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,manipulationGain,0.4,0.6712930275352659
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,manipulationGain,0.6,0.7660635368365293
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,manipulationGain,0.8,0.8353292352672118
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,colluderMass,0.5,0.6239201850468693
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,colluderMass,0.75,0.7642415044331295
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,colluderMass,1.0,0.8941255628937503
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,colluderMass,1.25,0.8941255628937503
+adversarial,adversarial,adversarial-1,perturbed-ILP-gumbel,colluderMass,1.5,0.8941255628937503
+adversarial,adversarial,adversarial-2,FIRM,maxPairProb,0.3,0.7629155549974651
+adversarial,adversarial,adversarial-2,FIRM,maxPairProb,0.5,0.8188531042670234
+adversarial,adversarial,adversarial-2,FIRM,maxPairProb,0.7,0.855175837895389
+adversarial,adversarial,adversarial-2,FIRM,maxPairProb,0.9,0.8751874306330301
+adversarial,adversarial,adversarial-2,FIRM,maxPairProb,1.0,0.882031896933097
+adversarial,adversarial,adversarial-2,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-2,FIRM,manipulationGain,0.4,0.796614872711595
+adversarial,adversarial,adversarial-2,FIRM,manipulationGain,0.6,0.8422342105711378
+adversarial,adversarial,adversarial-2,FIRM,manipulationGain,0.8,0.8634839705467816
+adversarial,adversarial,adversarial-2,FIRM,colluderMass,0.5,0.7656247035030682
+adversarial,adversarial,adversarial-2,FIRM,colluderMass,0.75,0.8407885740417701
+adversarial,adversarial,adversarial-2,FIRM,colluderMass,1.0,0.882031896933097
+adversarial,adversarial,adversarial-2,FIRM,colluderMass,1.25,0.882031896933097
+adversarial,adversarial,adversarial-2,FIRM,colluderMass,1.5,0.882031896933097
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,maxPairProb,0.3,0.6023678842824206
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,maxPairProb,0.5,0.6924476996814997
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,maxPairProb,0.7,0.77437659472352
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,maxPairProb,0.9,0.832694203307113
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,maxPairProb,1.0,0.8783996649523437
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,manipulationGain,0.2,0.5949507643543274
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,manipulationGain,0.4,0.6814032590251857
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,manipulationGain,0.6,0.7452439564605263
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,manipulationGain,0.8,0.805991683041228
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,colluderMass,0.5,0.6451581892085183
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,colluderMass,0.75,0.794718939882734
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,colluderMass,1.0,0.8783996649523437
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,colluderMass,1.25,0.8783996649523437
+adversarial,adversarial,adversarial-2,perturbed-ILP-gaussian,colluderMass,1.5,0.8783996649523437
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,maxPairProb,0.3,0.5555189189347052
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,maxPairProb,0.5,0.6505184939095678
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,maxPairProb,0.7,0.7454552758187262
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,maxPairProb,0.9,0.8159537608911804
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,maxPairProb,1.0,0.8782369022513666
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,manipulationGain,0.2,0.5796335319396042
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,manipulationGain,0.4,0.6454551988744128
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,manipulationGain,0.6,0.7087463868138516
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,manipulationGain,0.8,0.7754701659891585
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,colluderMass,0.5,0.6302664144852594
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,colluderMass,0.75,0.7737260680623229
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,colluderMass,1.0,0.8782369022513666
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,colluderMass,1.25,0.8782369022513666
+adversarial,adversarial,adversarial-2,perturbed-ILP-gumbel,colluderMass,1.5,0.8782369022513666
+adversarial,adversarial,adversarial-3,FIRM,maxPairProb,0.3,0.7889994527447466
+adversarial,adversarial,adversarial-3,FIRM,maxPairProb,0.5,0.8599764212351466
+adversarial,adversarial,adversarial-3,FIRM,maxPairProb,0.7,0.8978709377451405
+adversarial,adversarial,adversarial-3,FIRM,maxPairProb,0.9,0.9165243274185302
+adversarial,adversarial,adversarial-3,FIRM,maxPairProb,1.0,0.9252765421849238
+adversarial,adversarial,adversarial-3,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-3,FIRM,manipulationGain,0.4,0.8235961741011052
+adversarial,adversarial,adversarial-3,FIRM,manipulationGain,0.6,0.8900239334390214
+adversarial,adversarial,adversarial-3,FIRM,manipulationGain,0.8,0.9252765421849238
+adversarial,adversarial,adversarial-3,FIRM,colluderMass,0.5,0.7906965429339845
+adversarial,adversarial,adversarial-3,FIRM,colluderMass,0.75,0.8713789000398042
+adversarial,adversarial,adversarial-3,FIRM,colluderMass,1.0,0.9252765421849238
+adversarial,adversarial,adversarial-3,FIRM,colluderMass,1.25,0.9252765421849238
+adversarial,adversarial,adversarial-3,FIRM,colluderMass,1.5,0.9252765421849238
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,maxPairProb,0.3,0.6358473738939188
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,maxPairProb,0.5,0.7322928893249873
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,maxPairProb,0.7,0.8061763226606228
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,maxPairProb,0.9,0.8734415019093978
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,maxPairProb,1.0,0.9240497189071496
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,manipulationGain,0.2,0.6179565290554694
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,manipulationGain,0.4,0.7372008602537116
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,manipulationGain,0.6,0.8348325400186586
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,manipulationGain,0.8,0.9240497189071496
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,colluderMass,0.5,0.6714131266316465
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,colluderMass,0.75,0.800533363891323
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,colluderMass,1.0,0.9240497189071496
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,colluderMass,1.25,0.9240497189071496
+adversarial,adversarial,adversarial-3,perturbed-ILP-gaussian,colluderMass,1.5,0.9240497189071496
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,maxPairProb,0.3,0.6171033270811382
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,maxPairProb,0.5,0.7039845841093564
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,maxPairProb,0.7,0.7908658411375746
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,maxPairProb,0.9,0.87001839134854
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,maxPairProb,1.0,0.9238811454573055
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,manipulationGain,0.2,0.6207800411466802
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,manipulationGain,0.4,0.7139570414378128
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,manipulationGain,0.6,0.8060243928166576
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,manipulationGain,0.8,0.8891660626306531
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,colluderMass,0.5,0.6440470336571724
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,colluderMass,0.75,0.7656486585327468
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,colluderMass,1.0,0.9238811454573055
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,colluderMass,1.25,0.9238811454573055
+adversarial,adversarial,adversarial-3,perturbed-ILP-gumbel,colluderMass,1.5,0.9238811454573055
+adversarial,adversarial,adversarial-4,FIRM,maxPairProb,0.3,0.7710770458165328
+adversarial,adversarial,adversarial-4,FIRM,maxPairProb,0.5,0.8451342554701995
+adversarial,adversarial,adversarial-4,FIRM,maxPairProb,0.7,0.8782457649167557
+adversarial,adversarial,adversarial-4,FIRM,maxPairProb,0.9,0.8994799968822644
+adversarial,adversarial,adversarial-4,FIRM,maxPairProb,1.0,0.9079841577985256
+adversarial,adversarial,adversarial-4,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-4,FIRM,manipulationGain,0.4,0.8068970564942155
+adversarial,adversarial,adversarial-4,FIRM,manipulationGain,0.6,0.8683078506247048
+adversarial,adversarial,adversarial-4,FIRM,manipulationGain,0.8,0.8939799456472822
+adversarial,adversarial,adversarial-4,FIRM,colluderMass,0.5,0.7771912620743799
+adversarial,adversarial,adversarial-4,FIRM,colluderMass,0.75,0.8642639045733428
+adversarial,adversarial,adversarial-4,FIRM,colluderMass,1.0,0.9079841577985256
+adversarial,adversarial,adversarial-4,FIRM,colluderMass,1.25,0.9079841577985256
+adversarial,adversarial,adversarial-4,FIRM,colluderMass,1.5,0.9079841577985256
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,maxPairProb,0.3,0.6022463061713443
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,maxPairProb,0.5,0.6770123309564807
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,maxPairProb,0.7,0.7481871109703749
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,maxPairProb,0.9,0.8193618909842691
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,maxPairProb,1.0,0.9073635719949852
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,manipulationGain,0.2,0.5956386341351334
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,manipulationGain,0.4,0.7045611575736234
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,manipulationGain,0.6,0.776702111071869
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,manipulationGain,0.8,0.849805390378233
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,colluderMass,0.5,0.6554088048661164
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,colluderMass,0.75,0.8012026849243973
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,colluderMass,1.0,0.9073635719949852
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,colluderMass,1.25,0.9073635719949852
+adversarial,adversarial,adversarial-4,perturbed-ILP-gaussian,colluderMass,1.5,0.9073635719949852
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,maxPairProb,0.3,0.5914037692900745
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,maxPairProb,0.5,0.6558871250678452
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,maxPairProb,0.7,0.7181988418462599
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,maxPairProb,0.9,0.7805105586246746
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,maxPairProb,1.0,0.9071159023500683
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,manipulationGain,0.2,0.5958206377784749
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,manipulationGain,0.4,0.6735176755210319
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,manipulationGain,0.6,0.7504909727178971
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,manipulationGain,0.8,0.837327894434195
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,colluderMass,0.5,0.6355152137920635
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,colluderMass,0.75,0.7674250981012075
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,colluderMass,1.0,0.9071159023500683
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,colluderMass,1.25,0.9071159023500683
+adversarial,adversarial,adversarial-4,perturbed-ILP-gumbel,colluderMass,1.5,0.9071159023500683
+adversarial,adversarial,adversarial-5,FIRM,maxPairProb,0.3,0.7596698034704844
+adversarial,adversarial,adversarial-5,FIRM,maxPairProb,0.5,0.8289127455596947
+adversarial,adversarial,adversarial-5,FIRM,maxPairProb,0.7,0.8653896268390835
+adversarial,adversarial,adversarial-5,FIRM,maxPairProb,0.9,0.8874801514063233
+adversarial,adversarial,adversarial-5,FIRM,maxPairProb,1.0,0.8963472370039599
+adversarial,adversarial,adversarial-5,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-5,FIRM,manipulationGain,0.4,0.7985929122157447
+adversarial,adversarial,adversarial-5,FIRM,manipulationGain,0.6,0.854882073339413
+adversarial,adversarial,adversarial-5,FIRM,manipulationGain,0.8,0.8785872633709405
+adversarial,adversarial,adversarial-5,FIRM,colluderMass,0.5,0.7689007719435054
+adversarial,adversarial,adversarial-5,FIRM,colluderMass,0.75,0.8528298890463429
+adversarial,adversarial,adversarial-5,FIRM,colluderMass,1.0,0.8963472370039599
+adversarial,adversarial,adversarial-5,FIRM,colluderMass,1.25,0.8963472370039599
+adversarial,adversarial,adversarial-5,FIRM,colluderMass,1.5,0.8963472370039599
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,maxPairProb,0.3,0.6164907555237689
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,maxPairProb,0.5,0.7103029566722212
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,maxPairProb,0.7,0.7902953847099908
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,maxPairProb,0.9,0.849505427531169
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,maxPairProb,1.0,0.8943815106747489
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,manipulationGain,0.2,0.586236754306158
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,manipulationGain,0.4,0.6903832736118355
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,manipulationGain,0.6,0.7688072226684723
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,manipulationGain,0.8,0.8373031403594398
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,colluderMass,0.5,0.6363072469512928
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,colluderMass,0.75,0.7754364456018072
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,colluderMass,1.0,0.8943815106747489
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,colluderMass,1.25,0.8943815106747489
+adversarial,adversarial,adversarial-5,perturbed-ILP-gaussian,colluderMass,1.5,0.8943815106747489
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,maxPairProb,0.3,0.5586772953476934
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,maxPairProb,0.5,0.6557990889392539
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,maxPairProb,0.7,0.7460027536177863
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,maxPairProb,0.9,0.8272854906856948
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,maxPairProb,1.0,0.894027712749899
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,manipulationGain,0.2,0.5921996982380122
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,manipulationGain,0.4,0.6719505777392041
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,manipulationGain,0.6,0.7517014572403958
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,manipulationGain,0.8,0.8187663681792575
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,colluderMass,0.5,0.6161457460108012
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,colluderMass,0.75,0.7458596904712747
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,colluderMass,1.0,0.894027712749899
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,colluderMass,1.25,0.894027712749899
+adversarial,adversarial,adversarial-5,perturbed-ILP-gumbel,colluderMass,1.5,0.894027712749899
+adversarial,adversarial,adversarial-6,FIRM,maxPairProb,0.3,0.7874760570374525
+adversarial,adversarial,adversarial-6,FIRM,maxPairProb,0.5,0.8458395473046378
+adversarial,adversarial,adversarial-6,FIRM,maxPairProb,0.7,0.8836169729623294
+adversarial,adversarial,adversarial-6,FIRM,maxPairProb,0.9,0.9024986780039889
+adversarial,adversarial,adversarial-6,FIRM,maxPairProb,1.0,0.9080582461016484
+adversarial,adversarial,adversarial-6,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-6,FIRM,manipulationGain,0.4,0.8213089653988082
+adversarial,adversarial,adversarial-6,FIRM,manipulationGain,0.6,0.8706779238076168
+adversarial,adversarial,adversarial-6,FIRM,manipulationGain,0.8,0.8955256129650334
+adversarial,adversarial,adversarial-6,FIRM,colluderMass,0.5,0.792442402155638
+adversarial,adversarial,adversarial-6,FIRM,colluderMass,0.75,0.8703908010569128
+adversarial,adversarial,adversarial-6,FIRM,colluderMass,1.0,0.9080582461016484
+adversarial,adversarial,adversarial-6,FIRM,colluderMass,1.25,0.9080582461016484
+adversarial,adversarial,adversarial-6,FIRM,colluderMass,1.5,0.9080582461016484
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,maxPairProb,0.3,0.608998219503494
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,maxPairProb,0.5,0.6965400110297034
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,maxPairProb,0.7,0.7730110915750461
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,maxPairProb,0.9,0.8480198184330101
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,maxPairProb,1.0,0.9087933111524633
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,manipulationGain,0.2,0.6195447988658073
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,manipulationGain,0.4,0.7160132101319541
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,manipulationGain,0.6,0.7892531182598879
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,manipulationGain,0.8,0.8523082928829695
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,colluderMass,0.5,0.6667893698897197
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,colluderMass,0.75,0.8199716332662049
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,colluderMass,1.0,0.9087933111524633
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,colluderMass,1.25,0.9087933111524633
+adversarial,adversarial,adversarial-6,perturbed-ILP-gaussian,colluderMass,1.5,0.9087933111524633
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,maxPairProb,0.3,0.628867817803808
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,maxPairProb,0.5,0.6940789333448314
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,maxPairProb,0.7,0.7592900488858548
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,maxPairProb,0.9,0.8364882943276479
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,maxPairProb,1.0,0.9086732296884505
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,manipulationGain,0.2,0.6174081238593603
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,manipulationGain,0.4,0.6932603837773709
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,manipulationGain,0.6,0.7691126436953813
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,manipulationGain,0.8,0.8361876101270116
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,colluderMass,0.5,0.6478231691332512
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,colluderMass,0.75,0.7901200125289761
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,colluderMass,1.0,0.9086732296884505
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,colluderMass,1.25,0.9086732296884505
+adversarial,adversarial,adversarial-6,perturbed-ILP-gumbel,colluderMass,1.5,0.9086732296884505
+adversarial,adversarial,adversarial-7,FIRM,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-7,FIRM,maxPairProb,0.5,0.843331944833541
+adversarial,adversarial,adversarial-7,FIRM,maxPairProb,0.7,0.8915003747364701
+adversarial,adversarial,adversarial-7,FIRM,maxPairProb,0.9,0.9100857892142488
+adversarial,adversarial,adversarial-7,FIRM,maxPairProb,1.0,0.921536960382183
+adversarial,adversarial,adversarial-7,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-7,FIRM,manipulationGain,0.4,0.8470285970154761
+adversarial,adversarial,adversarial-7,FIRM,manipulationGain,0.6,0.8809743134694217
+adversarial,adversarial,adversarial-7,FIRM,manipulationGain,0.8,0.9012804226793549
+adversarial,adversarial,adversarial-7,FIRM,colluderMass,0.5,0.7961233882452143
+adversarial,adversarial,adversarial-7,FIRM,colluderMass,0.75,0.8715761167654467
+adversarial,adversarial,adversarial-7,FIRM,colluderMass,1.0,0.921536960382183
+adversarial,adversarial,adversarial-7,FIRM,colluderMass,1.25,0.921536960382183
+adversarial,adversarial,adversarial-7,FIRM,colluderMass,1.5,0.921536960382183
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,maxPairProb,0.3,0.6369421218126472
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,maxPairProb,0.5,0.7363828148524727
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,maxPairProb,0.7,0.8092306387977017
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,maxPairProb,0.9,0.8685018752502554
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,maxPairProb,1.0,0.9196507589607086
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,manipulationGain,0.2,0.6200604152404695
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,manipulationGain,0.4,0.7205107175431159
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,manipulationGain,0.6,0.7923514287149086
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,manipulationGain,0.8,0.8563026436299309
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,colluderMass,0.5,0.6765463448343702
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,colluderMass,0.75,0.8180923208195136
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,colluderMass,1.0,0.9196507589607086
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,colluderMass,1.25,0.9196507589607086
+adversarial,adversarial,adversarial-7,perturbed-ILP-gaussian,colluderMass,1.5,0.9196507589607086
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,maxPairProb,0.3,0.6100202160371598
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,maxPairProb,0.5,0.69013278761007
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,maxPairProb,0.7,0.7702453591829802
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,maxPairProb,0.9,0.8484509970636953
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,maxPairProb,1.0,0.9193483686621315
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,manipulationGain,0.2,0.6115804870817676
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,manipulationGain,0.4,0.690643548983417
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,manipulationGain,0.6,0.7697066108850663
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,manipulationGain,0.8,0.8434843763728981
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,colluderMass,0.5,0.6522427015758353
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,colluderMass,0.75,0.7822607107831149
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,colluderMass,1.0,0.9193483686621315
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,colluderMass,1.25,0.9193483686621315
+adversarial,adversarial,adversarial-7,perturbed-ILP-gumbel,colluderMass,1.5,0.9193483686621315
+adversarial,adversarial,adversarial-8,FIRM,maxPairProb,0.3,nan
+adversarial,adversarial,adversarial-8,FIRM,maxPairProb,0.5,0.8668255691191621
+adversarial,adversarial,adversarial-8,FIRM,maxPairProb,0.7,0.9076740300020975
+adversarial,adversarial,adversarial-8,FIRM,maxPairProb,0.9,0.9283503319587973
+adversarial,adversarial,adversarial-8,FIRM,maxPairProb,1.0,0.9349443320359315
+adversarial,adversarial,adversarial-8,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-8,FIRM,manipulationGain,0.4,0.8511381278303156
+adversarial,adversarial,adversarial-8,FIRM,manipulationGain,0.6,0.8938809908498276
+adversarial,adversarial,adversarial-8,FIRM,manipulationGain,0.8,0.9202645256542918
+adversarial,adversarial,adversarial-8,FIRM,colluderMass,0.5,0.8025761927061701
+adversarial,adversarial,adversarial-8,FIRM,colluderMass,0.75,0.8822625294399051
+adversarial,adversarial,adversarial-8,FIRM,colluderMass,1.0,0.9349443320359315
+adversarial,adversarial,adversarial-8,FIRM,colluderMass,1.25,0.9349443320359315
+adversarial,adversarial,adversarial-8,FIRM,colluderMass,1.5,0.9349443320359315
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,maxPairProb,0.3,0.6632972346107818
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,maxPairProb,0.5,0.7360843130405008
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,maxPairProb,0.7,0.7977352898620688
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,maxPairProb,0.9,0.8689283943694733
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,maxPairProb,1.0,0.9356876094561486
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,manipulationGain,0.2,0.6579509241162134
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,manipulationGain,0.4,0.7498023999603145
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,manipulationGain,0.6,0.827238409494651
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,manipulationGain,0.8,0.8940467024086738
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,colluderMass,0.5,0.680402084490083
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,colluderMass,0.75,0.799176405755595
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,colluderMass,1.0,0.9356876094561486
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,colluderMass,1.25,0.9356876094561486
+adversarial,adversarial,adversarial-8,perturbed-ILP-gaussian,colluderMass,1.5,0.9356876094561486
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,maxPairProb,0.3,0.6246527670058019
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,maxPairProb,0.5,0.6887448256689391
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,maxPairProb,0.7,0.7528368843320762
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,maxPairProb,0.9,0.8355224745051951
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,maxPairProb,1.0,0.9356460488709742
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,manipulationGain,0.2,0.6396713538865669
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,manipulationGain,0.4,0.7289538236660614
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,manipulationGain,0.6,0.8119188240290458
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,manipulationGain,0.8,0.8737340354758873
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,colluderMass,0.5,0.6583276084172278
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,colluderMass,0.75,0.7696721841887268
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,colluderMass,1.0,0.9356460488709742
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,colluderMass,1.25,0.9356460488709742
+adversarial,adversarial,adversarial-8,perturbed-ILP-gumbel,colluderMass,1.5,0.9356460488709742
+adversarial,adversarial,adversarial-9,FIRM,maxPairProb,0.3,0.7627946543922487
+adversarial,adversarial,adversarial-9,FIRM,maxPairProb,0.5,0.8366756646827548
+adversarial,adversarial,adversarial-9,FIRM,maxPairProb,0.7,0.8728047429270459
+adversarial,adversarial,adversarial-9,FIRM,maxPairProb,0.9,0.8948460975072487
+adversarial,adversarial,adversarial-9,FIRM,maxPairProb,1.0,0.9023328226626935
+adversarial,adversarial,adversarial-9,FIRM,manipulationGain,0.2,nan
+adversarial,adversarial,adversarial-9,FIRM,manipulationGain,0.4,0.8054682198295893
+adversarial,adversarial,adversarial-9,FIRM,manipulationGain,0.6,0.8567559521734106
+adversarial,adversarial,adversarial-9,FIRM,manipulationGain,0.8,0.8837171942142535
+adversarial,adversarial,adversarial-9,FIRM,colluderMass,0.5,0.7793859287667586
+adversarial,adversarial,adversarial-9,FIRM,colluderMass,0.75,0.8599590981294831
+adversarial,adversarial,adversarial-9,FIRM,colluderMass,1.0,0.9023328226626935
+adversarial,adversarial,adversarial-9,FIRM,colluderMass,1.25,0.9023328226626935
+adversarial,adversarial,adversarial-9,FIRM,colluderMass,1.5,0.9023328226626935
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,maxPairProb,0.3,0.6145341097501695
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,maxPairProb,0.5,0.7148626827471499
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,maxPairProb,0.7,0.7955964775410144
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,maxPairProb,0.9,0.8582533725284865
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,maxPairProb,1.0,0.9013892945302442
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,manipulationGain,0.2,0.6047562814091868
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,manipulationGain,0.4,0.69570646949217
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,manipulationGain,0.6,0.7566494896867603
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,manipulationGain,0.8,0.8175925098813506
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,colluderMass,0.5,0.667988514099229
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,colluderMass,0.75,0.812795801358934
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,colluderMass,1.0,0.9013892945302442
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,colluderMass,1.25,0.9013892945302442
+adversarial,adversarial,adversarial-9,perturbed-ILP-gaussian,colluderMass,1.5,0.9013892945302442
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,maxPairProb,0.3,0.5872860466330746
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,maxPairProb,0.5,0.6706537316199406
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,maxPairProb,0.7,0.7527548798622142
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,maxPairProb,0.9,0.8558888587823895
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,maxPairProb,1.0,0.901288654242267
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,manipulationGain,0.2,0.6020992728376421
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,manipulationGain,0.4,0.6705168963728702
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,manipulationGain,0.6,0.7389345199080982
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,manipulationGain,0.8,0.8067190748606632
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,colluderMass,0.5,0.6476310221966098
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,colluderMass,0.75,0.7866440763126852
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,colluderMass,1.0,0.901288654242267
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,colluderMass,1.25,0.901288654242267
+adversarial,adversarial,adversarial-9,perturbed-ILP-gumbel,colluderMass,1.5,0.901288654242267
+benchmark,benchmark text,benchmark-text-0,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark text,benchmark-text-0,PLRA,maxPairProb,0.5,0.9468302228671506
+benchmark,benchmark text,benchmark-text-0,PLRA,maxPairProb,0.7,0.9667727350421227
+benchmark,benchmark text,benchmark-text-0,PLRA,maxPairProb,0.9,0.9793348882503682
+benchmark,benchmark text,benchmark-text-0,PLRA,maxPairProb,1.0,0.9847769763038132
+benchmark,benchmark text,benchmark-text-0,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark text,benchmark-text-0,PLRA,manipulationGain,0.4,0.9316171215826383
+benchmark,benchmark text,benchmark-text-0,PLRA,manipulationGain,0.6,0.9582441617194476
+benchmark,benchmark text,benchmark-text-0,PLRA,manipulationGain,0.8,0.9733334744964716
+benchmark,benchmark text,benchmark-text-0,PLRA,groupMass,0.75,nan
+benchmark,benchmark text,benchmark-text-0,PLRA,groupMass,1.0,0.9148501724237427
+benchmark,benchmark text,benchmark-text-0,PLRA,groupMass,1.25,0.9341526384633904
+benchmark,benchmark text,benchmark-text-0,PLRA,groupMass,1.5,0.9468302228671506
+benchmark,benchmark text,benchmark-text-0,PLRA,groupMass,2.0,0.9677099835356016
+benchmark,benchmark text,benchmark-text-0,PM-Q,maxPairProb,0.3,0.8299937437012805
+benchmark,benchmark text,benchmark-text-0,PM-Q,maxPairProb,0.5,0.8985060395867597
+benchmark,benchmark text,benchmark-text-0,PM-Q,maxPairProb,0.7,0.9309184569577418
+benchmark,benchmark text,benchmark-text-0,PM-Q,maxPairProb,0.9,0.9518501445654014
+benchmark,benchmark text,benchmark-text-0,PM-Q,maxPairProb,1.0,0.9623159883679597
+benchmark,benchmark text,benchmark-text-0,PM-Q,manipulationGain,0.2,0.7904687317790311
+benchmark,benchmark text,benchmark-text-0,PM-Q,manipulationGain,0.4,0.8816351942185559
+benchmark,benchmark text,benchmark-text-0,PM-Q,manipulationGain,0.6,0.9128661422625056
+benchmark,benchmark text,benchmark-text-0,PM-Q,manipulationGain,0.8,0.9412471786201101
+benchmark,benchmark text,benchmark-text-0,PM-Q,groupMass,0.75,0.8246898709461802
+benchmark,benchmark text,benchmark-text-0,PM-Q,groupMass,1.0,0.867292932649376
+benchmark,benchmark text,benchmark-text-0,PM-Q,groupMass,1.25,0.8932964389319831
+benchmark,benchmark text,benchmark-text-0,PM-Q,groupMass,1.5,0.9090044999269443
+benchmark,benchmark text,benchmark-text-0,PM-Q,groupMass,2.0,0.936224307968016
+benchmark,benchmark text,benchmark-text-0,PM-E,maxPairProb,0.3,0.8043173261625024
+benchmark,benchmark text,benchmark-text-0,PM-E,maxPairProb,0.5,0.8899875218125737
+benchmark,benchmark text,benchmark-text-0,PM-E,maxPairProb,0.7,0.923558400510557
+benchmark,benchmark text,benchmark-text-0,PM-E,maxPairProb,0.9,0.9309369179770632
+benchmark,benchmark text,benchmark-text-0,PM-E,maxPairProb,1.0,0.9309369179770632
+benchmark,benchmark text,benchmark-text-0,PM-E,manipulationGain,0.2,0.773406880387987
+benchmark,benchmark text,benchmark-text-0,PM-E,manipulationGain,0.4,0.8681037055866666
+benchmark,benchmark text,benchmark-text-0,PM-E,manipulationGain,0.6,0.9070520515103767
+benchmark,benchmark text,benchmark-text-0,PM-E,manipulationGain,0.8,0.9294996357046641
+benchmark,benchmark text,benchmark-text-0,PM-E,groupMass,0.75,0.8086241737066332
+benchmark,benchmark text,benchmark-text-0,PM-E,groupMass,1.0,0.8569320529747663
+benchmark,benchmark text,benchmark-text-0,PM-E,groupMass,1.25,0.8852190012630247
+benchmark,benchmark text,benchmark-text-0,PM-E,groupMass,1.5,0.9057122928784299
+benchmark,benchmark text,benchmark-text-0,PM-E,groupMass,2.0,0.9309369179770632
+benchmark,benchmark text,benchmark-text-1,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark text,benchmark-text-1,PLRA,maxPairProb,0.5,0.9478075397010416
+benchmark,benchmark text,benchmark-text-1,PLRA,maxPairProb,0.7,0.9683074946240557
+benchmark,benchmark text,benchmark-text-1,PLRA,maxPairProb,0.9,0.9794825218630678
+benchmark,benchmark text,benchmark-text-1,PLRA,maxPairProb,1.0,0.9845153424052919
+benchmark,benchmark text,benchmark-text-1,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark text,benchmark-text-1,PLRA,manipulationGain,0.4,0.9296077126837825
+benchmark,benchmark text,benchmark-text-1,PLRA,manipulationGain,0.6,0.9596950941010134
+benchmark,benchmark text,benchmark-text-1,PLRA,manipulationGain,0.8,0.9740799059359893
+benchmark,benchmark text,benchmark-text-1,PLRA,groupMass,0.75,nan
+benchmark,benchmark text,benchmark-text-1,PLRA,groupMass,1.0,0.9120206364745914
+benchmark,benchmark text,benchmark-text-1,PLRA,groupMass,1.25,0.932641017186659
+benchmark,benchmark text,benchmark-text-1,PLRA,groupMass,1.5,0.9478075397010416
+benchmark,benchmark text,benchmark-text-1,PLRA,groupMass,2.0,0.9691321248114753
+benchmark,benchmark text,benchmark-text-1,PM-Q,maxPairProb,0.3,0.8355950905819872
+benchmark,benchmark text,benchmark-text-1,PM-Q,maxPairProb,0.5,0.8950691677254222
+benchmark,benchmark text,benchmark-text-1,PM-Q,maxPairProb,0.7,0.9283210114871002
+benchmark,benchmark text,benchmark-text-1,PM-Q,maxPairProb,0.9,0.9521315073076816
+benchmark,benchmark text,benchmark-text-1,PM-Q,maxPairProb,1.0,0.9640367552143747
+benchmark,benchmark text,benchmark-text-1,PM-Q,manipulationGain,0.2,0.7929985542625575
+benchmark,benchmark text,benchmark-text-1,PM-Q,manipulationGain,0.4,0.8706042512671027
+benchmark,benchmark text,benchmark-text-1,PM-Q,manipulationGain,0.6,0.9039574756762118
+benchmark,benchmark text,benchmark-text-1,PM-Q,manipulationGain,0.8,0.9309466105604349
+benchmark,benchmark text,benchmark-text-1,PM-Q,groupMass,0.75,0.8229354857511786
+benchmark,benchmark text,benchmark-text-1,PM-Q,groupMass,1.0,0.8597383443454224
+benchmark,benchmark text,benchmark-text-1,PM-Q,groupMass,1.25,0.8857464002925132
+benchmark,benchmark text,benchmark-text-1,PM-Q,groupMass,1.5,0.9001189138471858
+benchmark,benchmark text,benchmark-text-1,PM-Q,groupMass,2.0,0.9285872426003615
+benchmark,benchmark text,benchmark-text-1,PM-E,maxPairProb,0.3,0.8169595189923705
+benchmark,benchmark text,benchmark-text-1,PM-E,maxPairProb,0.5,0.8850549504954809
+benchmark,benchmark text,benchmark-text-1,PM-E,maxPairProb,0.7,0.9182025267240874
+benchmark,benchmark text,benchmark-text-1,PM-E,maxPairProb,0.9,0.9323244337908142
+benchmark,benchmark text,benchmark-text-1,PM-E,maxPairProb,1.0,0.9323244337908142
+benchmark,benchmark text,benchmark-text-1,PM-E,manipulationGain,0.2,0.7731401870353743
+benchmark,benchmark text,benchmark-text-1,PM-E,manipulationGain,0.4,0.8572156603472941
+benchmark,benchmark text,benchmark-text-1,PM-E,manipulationGain,0.6,0.8990321379224819
+benchmark,benchmark text,benchmark-text-1,PM-E,manipulationGain,0.8,0.9211555230532003
+benchmark,benchmark text,benchmark-text-1,PM-E,groupMass,0.75,0.8089101048130125
+benchmark,benchmark text,benchmark-text-1,PM-E,groupMass,1.0,0.8497522726671515
+benchmark,benchmark text,benchmark-text-1,PM-E,groupMass,1.25,0.873383339965069
+benchmark,benchmark text,benchmark-text-1,PM-E,groupMass,1.5,0.8969936649891761
+benchmark,benchmark text,benchmark-text-1,PM-E,groupMass,2.0,0.9225266957143865
+benchmark,benchmark text,benchmark-text-2,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark text,benchmark-text-2,PLRA,maxPairProb,0.5,0.9461810496157591
+benchmark,benchmark text,benchmark-text-2,PLRA,maxPairProb,0.7,0.9635010990964574
+benchmark,benchmark text,benchmark-text-2,PLRA,maxPairProb,0.9,0.9751740790521803
+benchmark,benchmark text,benchmark-text-2,PLRA,maxPairProb,1.0,0.9801651362587185
+benchmark,benchmark text,benchmark-text-2,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark text,benchmark-text-2,PLRA,manipulationGain,0.4,0.9286847132706024
+benchmark,benchmark text,benchmark-text-2,PLRA,manipulationGain,0.6,0.954779934454487
+benchmark,benchmark text,benchmark-text-2,PLRA,manipulationGain,0.8,0.9696193999980934
+benchmark,benchmark text,benchmark-text-2,PLRA,groupMass,0.75,nan
+benchmark,benchmark text,benchmark-text-2,PLRA,groupMass,1.0,0.911894741780369
+benchmark,benchmark text,benchmark-text-2,PLRA,groupMass,1.25,0.9316007693281285
+benchmark,benchmark text,benchmark-text-2,PLRA,groupMass,1.5,0.9461810496157591
+benchmark,benchmark text,benchmark-text-2,PLRA,groupMass,2.0,0.9605940442158007
+benchmark,benchmark text,benchmark-text-2,PM-Q,maxPairProb,0.3,0.8276592138969444
+benchmark,benchmark text,benchmark-text-2,PM-Q,maxPairProb,0.5,0.8857727655903533
+benchmark,benchmark text,benchmark-text-2,PM-Q,maxPairProb,0.7,0.9160991924098573
+benchmark,benchmark text,benchmark-text-2,PM-Q,maxPairProb,0.9,0.9450570727176493
+benchmark,benchmark text,benchmark-text-2,PM-Q,maxPairProb,1.0,0.9593550470388196
+benchmark,benchmark text,benchmark-text-2,PM-Q,manipulationGain,0.2,0.7817384293544425
+benchmark,benchmark text,benchmark-text-2,PM-Q,manipulationGain,0.4,0.868010455149068
+benchmark,benchmark text,benchmark-text-2,PM-Q,manipulationGain,0.6,0.9011946259817852
+benchmark,benchmark text,benchmark-text-2,PM-Q,manipulationGain,0.8,0.9286161421460442
+benchmark,benchmark text,benchmark-text-2,PM-Q,groupMass,0.75,0.8239652051719601
+benchmark,benchmark text,benchmark-text-2,PM-Q,groupMass,1.0,0.8576095852457761
+benchmark,benchmark text,benchmark-text-2,PM-Q,groupMass,1.25,0.8818422758711348
+benchmark,benchmark text,benchmark-text-2,PM-Q,groupMass,1.5,0.8956850523169101
+benchmark,benchmark text,benchmark-text-2,PM-Q,groupMass,2.0,0.9231532165500119
+benchmark,benchmark text,benchmark-text-2,PM-E,maxPairProb,0.3,0.8016008781391829
+benchmark,benchmark text,benchmark-text-2,PM-E,maxPairProb,0.5,0.8708075228762091
+benchmark,benchmark text,benchmark-text-2,PM-E,maxPairProb,0.7,0.9066819028433493
+benchmark,benchmark text,benchmark-text-2,PM-E,maxPairProb,0.9,0.9285093358541986
+benchmark,benchmark text,benchmark-text-2,PM-E,maxPairProb,1.0,0.9285093358541986
+benchmark,benchmark text,benchmark-text-2,PM-E,manipulationGain,0.2,0.7610635789722621
+benchmark,benchmark text,benchmark-text-2,PM-E,manipulationGain,0.4,0.8538491766761688
+benchmark,benchmark text,benchmark-text-2,PM-E,manipulationGain,0.6,0.8960409331352153
+benchmark,benchmark text,benchmark-text-2,PM-E,manipulationGain,0.8,0.9172136657762516
+benchmark,benchmark text,benchmark-text-2,PM-E,groupMass,0.75,0.8111844147737947
+benchmark,benchmark text,benchmark-text-2,PM-E,groupMass,1.0,0.8479523059159879
+benchmark,benchmark text,benchmark-text-2,PM-E,groupMass,1.25,0.870173064189454
+benchmark,benchmark text,benchmark-text-2,PM-E,groupMass,1.5,0.8923938224629199
+benchmark,benchmark text,benchmark-text-2,PM-E,groupMass,2.0,0.9164368142811197
+benchmark,benchmark bids,benchmark-bids-0,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-0,PLRA,maxPairProb,0.5,0.87852203864672
+benchmark,benchmark bids,benchmark-bids-0,PLRA,maxPairProb,0.7,0.8928702286930021
+benchmark,benchmark bids,benchmark-bids-0,PLRA,maxPairProb,0.9,0.9034377061269773
+benchmark,benchmark bids,benchmark-bids-0,PLRA,maxPairProb,1.0,0.908479101679146
+benchmark,benchmark bids,benchmark-bids-0,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-0,PLRA,manipulationGain,0.4,0.8607216565631693
+benchmark,benchmark bids,benchmark-bids-0,PLRA,manipulationGain,0.6,0.8900041449012523
+benchmark,benchmark bids,benchmark-bids-0,PLRA,manipulationGain,0.8,0.9019033683502304
+benchmark,benchmark bids,benchmark-bids-0,PLRA,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-0,PLRA,groupMass,1.0,0.8337904198345764
+benchmark,benchmark bids,benchmark-bids-0,PLRA,groupMass,1.25,0.8809141441164142
+benchmark,benchmark bids,benchmark-bids-0,PLRA,groupMass,1.5,0.908479101679146
+benchmark,benchmark bids,benchmark-bids-0,PLRA,groupMass,2.0,0.908479101679146
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,maxPairProb,0.5,0.8649560537997274
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,maxPairProb,0.7,0.8800264936513198
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,maxPairProb,0.9,0.8883674892596849
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,maxPairProb,1.0,0.9045599869962437
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,manipulationGain,0.4,0.8569893105594201
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,manipulationGain,0.6,0.8900864359043203
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,manipulationGain,0.8,0.9041657227452059
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,groupMass,1.0,0.8677101849051874
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,groupMass,1.25,0.8908895523432878
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,groupMass,1.5,0.9045599869962437
+benchmark,benchmark bids,benchmark-bids-0,PM-Q,groupMass,2.0,0.9045599869962437
+benchmark,benchmark bids,benchmark-bids-0,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,maxPairProb,0.5,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,maxPairProb,0.7,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,maxPairProb,0.9,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,maxPairProb,1.0,0.9041212740877815
+benchmark,benchmark bids,benchmark-bids-0,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,manipulationGain,0.4,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,manipulationGain,0.6,0.8914454928636276
+benchmark,benchmark bids,benchmark-bids-0,PM-E,manipulationGain,0.8,0.9041212740877815
+benchmark,benchmark bids,benchmark-bids-0,PM-E,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-0,PM-E,groupMass,1.0,0.8763592899632805
+benchmark,benchmark bids,benchmark-bids-0,PM-E,groupMass,1.25,0.8945550597103197
+benchmark,benchmark bids,benchmark-bids-0,PM-E,groupMass,1.5,0.9041212740877815
+benchmark,benchmark bids,benchmark-bids-0,PM-E,groupMass,2.0,0.9041212740877815
+benchmark,benchmark bids,benchmark-bids-1,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-1,PLRA,maxPairProb,0.5,0.8755130176880599
+benchmark,benchmark bids,benchmark-bids-1,PLRA,maxPairProb,0.7,0.9008193312356343
+benchmark,benchmark bids,benchmark-bids-1,PLRA,maxPairProb,0.9,0.9064458498240546
+benchmark,benchmark bids,benchmark-bids-1,PLRA,maxPairProb,1.0,0.9064458498240546
+benchmark,benchmark bids,benchmark-bids-1,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-1,PLRA,manipulationGain,0.4,0.8530359343311297
+benchmark,benchmark bids,benchmark-bids-1,PLRA,manipulationGain,0.6,0.9050114337238038
+benchmark,benchmark bids,benchmark-bids-1,PLRA,manipulationGain,0.8,0.9061589666040044
+benchmark,benchmark bids,benchmark-bids-1,PLRA,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-1,PLRA,groupMass,1.0,0.9057286417739292
+benchmark,benchmark bids,benchmark-bids-1,PLRA,groupMass,1.25,0.9064458498240546
+benchmark,benchmark bids,benchmark-bids-1,PLRA,groupMass,1.5,0.9064458498240546
+benchmark,benchmark bids,benchmark-bids-1,PLRA,groupMass,2.0,0.9064458498240546
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,maxPairProb,0.5,0.860937289456881
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,maxPairProb,0.7,0.87924169611817
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,maxPairProb,0.9,0.8879105316361173
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,maxPairProb,1.0,0.9030551271692896
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,manipulationGain,0.4,0.8615297919403841
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,manipulationGain,0.6,0.893911118204373
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,manipulationGain,0.8,0.9030551271692896
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,groupMass,1.0,0.8662559617824312
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,groupMass,1.25,0.902761659991437
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,groupMass,1.5,0.9030551271692896
+benchmark,benchmark bids,benchmark-bids-1,PM-Q,groupMass,2.0,0.9030551271692896
+benchmark,benchmark bids,benchmark-bids-1,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,maxPairProb,0.5,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,maxPairProb,0.7,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,maxPairProb,0.9,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,maxPairProb,1.0,0.9027363736885392
+benchmark,benchmark bids,benchmark-bids-1,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,manipulationGain,0.4,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,manipulationGain,0.6,0.8931011292808901
+benchmark,benchmark bids,benchmark-bids-1,PM-E,manipulationGain,0.8,0.9027363736885392
+benchmark,benchmark bids,benchmark-bids-1,PM-E,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-1,PM-E,groupMass,1.0,0.879325799956537
+benchmark,benchmark bids,benchmark-bids-1,PM-E,groupMass,1.25,0.9027363736885392
+benchmark,benchmark bids,benchmark-bids-1,PM-E,groupMass,1.5,0.9027363736885392
+benchmark,benchmark bids,benchmark-bids-1,PM-E,groupMass,2.0,0.9027363736885392
+benchmark,benchmark bids,benchmark-bids-2,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-2,PLRA,maxPairProb,0.5,0.8732796421726882
+benchmark,benchmark bids,benchmark-bids-2,PLRA,maxPairProb,0.7,0.8887027083654405
+benchmark,benchmark bids,benchmark-bids-2,PLRA,maxPairProb,0.9,0.9008759707345623
+benchmark,benchmark bids,benchmark-bids-2,PLRA,maxPairProb,1.0,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-2,PLRA,manipulationGain,0.4,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,manipulationGain,0.6,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,manipulationGain,0.8,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-2,PLRA,groupMass,1.0,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,groupMass,1.25,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,groupMass,1.5,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PLRA,groupMass,2.0,0.906395353076115
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,maxPairProb,0.5,0.8553605584519712
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,maxPairProb,0.7,0.8713768337866887
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,maxPairProb,0.9,0.879879324261615
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,maxPairProb,1.0,0.8994804290173958
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,manipulationGain,0.4,0.8609986740564601
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,manipulationGain,0.6,0.8994804290173958
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,manipulationGain,0.8,0.8994804290173958
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,groupMass,1.0,0.8539370858916496
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,groupMass,1.25,0.8775007047688798
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,groupMass,1.5,0.8994804290173958
+benchmark,benchmark bids,benchmark-bids-2,PM-Q,groupMass,2.0,0.8994804290173958
+benchmark,benchmark bids,benchmark-bids-2,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,maxPairProb,0.5,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,maxPairProb,0.7,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,maxPairProb,0.9,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,maxPairProb,1.0,0.8982165596211434
+benchmark,benchmark bids,benchmark-bids-2,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,manipulationGain,0.4,0.8649939188212191
+benchmark,benchmark bids,benchmark-bids-2,PM-E,manipulationGain,0.6,0.8982165596211434
+benchmark,benchmark bids,benchmark-bids-2,PM-E,manipulationGain,0.8,0.8982165596211434
+benchmark,benchmark bids,benchmark-bids-2,PM-E,groupMass,0.75,nan
+benchmark,benchmark bids,benchmark-bids-2,PM-E,groupMass,1.0,0.8642785395186813
+benchmark,benchmark bids,benchmark-bids-2,PM-E,groupMass,1.25,0.8839575061128372
+benchmark,benchmark bids,benchmark-bids-2,PM-E,groupMass,1.5,0.8982165596211434
+benchmark,benchmark bids,benchmark-bids-2,PM-E,groupMass,2.0,0.8982165596211434
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,maxPairProb,0.5,0.9087822987482664
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,maxPairProb,0.7,0.9240252982546321
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,maxPairProb,0.9,0.9366226294014501
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,maxPairProb,1.0,0.9423425968276647
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,manipulationGain,0.4,0.8965310318873372
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,manipulationGain,0.6,0.918556339724805
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,manipulationGain,0.8,0.9305168632104392
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,groupMass,1.0,0.8838845678849377
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,groupMass,1.25,0.898572909697492
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,groupMass,1.5,0.9087822987482664
+benchmark,benchmark mixed,benchmark-mixed-0,PLRA,groupMass,2.0,0.9240252982546321
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,maxPairProb,0.3,0.8411991265963441
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,maxPairProb,0.5,0.8873589833334145
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,maxPairProb,0.7,0.9006129314282914
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,maxPairProb,0.9,0.9130688515230178
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,maxPairProb,1.0,0.929486605029793
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,manipulationGain,0.4,0.888672200447435
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,manipulationGain,0.6,0.9106503553600273
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,manipulationGain,0.8,0.9242372322288143
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,groupMass,0.75,0.8379064717230527
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,groupMass,1.0,0.8754447851828193
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,groupMass,1.25,0.893785558309185
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,groupMass,1.5,0.9057185236036273
+benchmark,benchmark mixed,benchmark-mixed-0,PM-Q,groupMass,2.0,0.9214312771642355
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,maxPairProb,0.5,0.8772397788552098
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,maxPairProb,0.7,0.8939297569701283
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,maxPairProb,0.9,0.9057126628709148
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,maxPairProb,1.0,0.92250284656526
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,manipulationGain,0.4,0.8848380892412722
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,manipulationGain,0.6,0.9116735585980816
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,manipulationGain,0.8,0.92250284656526
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,groupMass,1.0,0.868137182460257
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,groupMass,1.25,0.8930804711159126
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,groupMass,1.5,0.9049178093100738
+benchmark,benchmark mixed,benchmark-mixed-0,PM-E,groupMass,2.0,0.9218403545355409
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,maxPairProb,0.5,0.9062107496145826
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,maxPairProb,0.7,0.9222067186574275
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,maxPairProb,0.9,0.9361882444418789
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,maxPairProb,1.0,0.9427786011130076
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,manipulationGain,0.4,0.8933100533277476
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,manipulationGain,0.6,0.9141685035160909
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,manipulationGain,0.8,0.9293309502900189
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,groupMass,1.0,0.8803428938860879
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,groupMass,1.25,0.8954601693755534
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,groupMass,1.5,0.9062107496145826
+benchmark,benchmark mixed,benchmark-mixed-1,PLRA,groupMass,2.0,0.9195273136103154
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,maxPairProb,0.3,0.8390974600549775
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,maxPairProb,0.5,0.887095461892841
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,maxPairProb,0.7,0.9027976612532955
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,maxPairProb,0.9,0.9139653905235954
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,maxPairProb,1.0,0.9302485924322744
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,manipulationGain,0.4,0.8781903997711404
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,manipulationGain,0.6,0.9053227787501562
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,manipulationGain,0.8,0.920033252317173
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,groupMass,0.75,0.8285956995740644
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,groupMass,1.0,0.8669117464405602
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,groupMass,1.25,0.8892500817142522
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,groupMass,1.5,0.9029953496527133
+benchmark,benchmark mixed,benchmark-mixed-1,PM-Q,groupMass,2.0,0.9200542483051091
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,maxPairProb,0.5,0.876296046678057
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,maxPairProb,0.7,0.8963406861264128
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,maxPairProb,0.9,0.906712213628269
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,maxPairProb,1.0,0.9231278978200038
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,manipulationGain,0.4,0.8684849713398961
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,manipulationGain,0.6,0.901908773590278
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,manipulationGain,0.8,0.9201863393576388
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,groupMass,1.0,0.8535053652822048
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,groupMass,1.25,0.8861399427997627
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,groupMass,1.5,0.9016140603157012
+benchmark,benchmark mixed,benchmark-mixed-1,PM-E,groupMass,2.0,0.9197218650863526
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,maxPairProb,0.5,0.9000895917738528
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,maxPairProb,0.7,0.9191819589577397
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,maxPairProb,0.9,0.9322510037359956
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,maxPairProb,1.0,0.938284880287654
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,manipulationGain,0.4,0.8892851269189107
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,manipulationGain,0.6,0.9086247825918243
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,manipulationGain,0.8,0.9258833632926908
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,groupMass,1.0,0.8769662866657711
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,groupMass,1.25,0.891085871061401
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,groupMass,1.5,0.9000895917738528
+benchmark,benchmark mixed,benchmark-mixed-2,PLRA,groupMass,2.0,0.9156629001691013
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,maxPairProb,0.3,0.8352138914645478
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,maxPairProb,0.5,0.8809104543000431
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,maxPairProb,0.7,0.8959764379867845
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,maxPairProb,0.9,0.9075356095370187
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,maxPairProb,1.0,0.9254012423213515
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,manipulationGain,0.4,0.8748208622822015
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,manipulationGain,0.6,0.901050119765667
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,manipulationGain,0.8,0.9171975475624643
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,groupMass,0.75,0.8343820903020782
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,groupMass,1.0,0.868682259446381
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,groupMass,1.25,0.885701935287785
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,groupMass,1.5,0.8967593214060616
+benchmark,benchmark mixed,benchmark-mixed-2,PM-Q,groupMass,2.0,0.9118577537905246
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,maxPairProb,0.3,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,maxPairProb,0.5,0.8679614908188992
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,maxPairProb,0.7,0.8888479305433592
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,maxPairProb,0.9,0.8997161533106601
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,maxPairProb,1.0,0.916883298885236
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,manipulationGain,0.4,0.8661698227772168
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,manipulationGain,0.6,0.8987636834958135
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,manipulationGain,0.8,0.9162036913152749
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,groupMass,0.75,nan
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,groupMass,1.0,0.8636553437533004
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,groupMass,1.25,0.8848759353852927
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,groupMass,1.5,0.8952741746526941
+benchmark,benchmark mixed,benchmark-mixed-2,PM-E,groupMass,2.0,0.9118825801842934
+benchmark,benchmark text,benchmark-text-0,FIRM,maxPairProb,0.3,0.8267166056898195
+benchmark,benchmark text,benchmark-text-0,FIRM,maxPairProb,0.5,0.9071907549172893
+benchmark,benchmark text,benchmark-text-0,FIRM,maxPairProb,0.7,0.9355271001839714
+benchmark,benchmark text,benchmark-text-0,FIRM,maxPairProb,0.9,0.949993323602829
+benchmark,benchmark text,benchmark-text-0,FIRM,maxPairProb,1.0,0.9564819634136584
+benchmark,benchmark text,benchmark-text-0,FIRM,manipulationGain,0.2,nan
+benchmark,benchmark text,benchmark-text-0,FIRM,manipulationGain,0.4,0.8746440029124717
+benchmark,benchmark text,benchmark-text-0,FIRM,manipulationGain,0.6,0.9210084432947461
+benchmark,benchmark text,benchmark-text-0,FIRM,manipulationGain,0.8,0.9411282562578165
+benchmark,benchmark text,benchmark-text-0,FIRM,groupMass,0.75,0.8210013612734749
+benchmark,benchmark text,benchmark-text-0,FIRM,groupMass,1.0,0.8636579995221001
+benchmark,benchmark text,benchmark-text-0,FIRM,groupMass,1.25,0.8910723112947656
+benchmark,benchmark text,benchmark-text-0,FIRM,groupMass,1.5,0.9119037649064994
+benchmark,benchmark text,benchmark-text-0,FIRM,groupMass,2.0,0.9400586927446342
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,maxPairProb,0.3,0.6583517998180198
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,maxPairProb,0.5,0.7549378154622541
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,maxPairProb,0.7,0.8474381912971053
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,maxPairProb,0.9,0.9139368868165139
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,maxPairProb,1.0,0.9536108857022628
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,manipulationGain,0.2,0.5648079620098292
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,manipulationGain,0.4,0.6713965057146813
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,manipulationGain,0.6,0.7474719774962404
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,manipulationGain,0.8,0.8235474492777995
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,groupMass,0.75,0.6149055225535158
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,groupMass,1.0,0.6739396000570934
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,groupMass,1.25,0.7242037510556235
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,groupMass,1.5,0.7744679020541536
+benchmark,benchmark text,benchmark-text-0,perturbed-ILP-gaussian,groupMass,2.0,0.8648308839651747
+benchmark,benchmark text,benchmark-text-1,FIRM,maxPairProb,0.3,0.8426023894611179
+benchmark,benchmark text,benchmark-text-1,FIRM,maxPairProb,0.5,0.8987630548131649
+benchmark,benchmark text,benchmark-text-1,FIRM,maxPairProb,0.7,0.9322175167504069
+benchmark,benchmark text,benchmark-text-1,FIRM,maxPairProb,0.9,0.9483167131262261
+benchmark,benchmark text,benchmark-text-1,FIRM,maxPairProb,1.0,0.9555535772229746
+benchmark,benchmark text,benchmark-text-1,FIRM,manipulationGain,0.2,0.7916663137457434
+benchmark,benchmark text,benchmark-text-1,FIRM,manipulationGain,0.4,0.8794993952038994
+benchmark,benchmark text,benchmark-text-1,FIRM,manipulationGain,0.6,0.9192091766310071
+benchmark,benchmark text,benchmark-text-1,FIRM,manipulationGain,0.8,0.9402261271462691
+benchmark,benchmark text,benchmark-text-1,FIRM,groupMass,0.75,0.8197803262839463
+benchmark,benchmark text,benchmark-text-1,FIRM,groupMass,1.0,0.8617252529799069
+benchmark,benchmark text,benchmark-text-1,FIRM,groupMass,1.25,0.889451570146962
+benchmark,benchmark text,benchmark-text-1,FIRM,groupMass,1.5,0.9072754998826271
+benchmark,benchmark text,benchmark-text-1,FIRM,groupMass,2.0,0.9337782046348087
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,maxPairProb,0.3,0.6839865207003677
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,maxPairProb,0.5,0.7852287767768406
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,maxPairProb,0.7,0.8554469960658712
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,maxPairProb,0.9,0.8970276429357243
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,maxPairProb,1.0,0.9521451436213253
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,manipulationGain,0.2,0.5778338491030974
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,manipulationGain,0.4,0.6774112963602739
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,manipulationGain,0.6,0.7488331061014947
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,manipulationGain,0.8,0.8202549158427156
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,groupMass,0.75,0.6218600754790028
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,groupMass,1.0,0.6718045553753538
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,groupMass,1.25,0.716120885878142
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,groupMass,1.5,0.7604372163809303
+benchmark,benchmark text,benchmark-text-1,perturbed-ILP-gaussian,groupMass,2.0,0.8468284619873925
+benchmark,benchmark text,benchmark-text-2,FIRM,maxPairProb,0.3,0.8547384359240447
+benchmark,benchmark text,benchmark-text-2,FIRM,maxPairProb,0.5,0.9062664170503998
+benchmark,benchmark text,benchmark-text-2,FIRM,maxPairProb,0.7,0.931468095620582
+benchmark,benchmark text,benchmark-text-2,FIRM,maxPairProb,0.9,0.944127165777955
+benchmark,benchmark text,benchmark-text-2,FIRM,maxPairProb,1.0,0.9505838521254368
+benchmark,benchmark text,benchmark-text-2,FIRM,manipulationGain,0.2,nan
+benchmark,benchmark text,benchmark-text-2,FIRM,manipulationGain,0.4,0.8826502194154703
+benchmark,benchmark text,benchmark-text-2,FIRM,manipulationGain,0.6,0.9187607468288876
+benchmark,benchmark text,benchmark-text-2,FIRM,manipulationGain,0.8,0.9378806234195074
+benchmark,benchmark text,benchmark-text-2,FIRM,groupMass,0.75,0.8203997139868484
+benchmark,benchmark text,benchmark-text-2,FIRM,groupMass,1.0,0.8620219683319639
+benchmark,benchmark text,benchmark-text-2,FIRM,groupMass,1.25,0.8887239776670324
+benchmark,benchmark text,benchmark-text-2,FIRM,groupMass,1.5,0.906935885929497
+benchmark,benchmark text,benchmark-text-2,FIRM,groupMass,2.0,0.9317234349087729
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,maxPairProb,0.3,0.6640260171936128
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,maxPairProb,0.5,0.7693911550215029
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,maxPairProb,0.7,0.8561478945464595
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,maxPairProb,0.9,0.9132276553961255
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,maxPairProb,1.0,0.9483569116951042
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,manipulationGain,0.2,0.5999854002548038
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,manipulationGain,0.4,0.6865039132635627
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,manipulationGain,0.6,0.7489425134578679
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,manipulationGain,0.8,0.8113811136521731
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,groupMass,0.75,0.6290980380668302
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,groupMass,1.0,0.6736174173787697
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,groupMass,1.25,0.7103532815976854
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,groupMass,1.5,0.7470891458166011
+benchmark,benchmark text,benchmark-text-2,perturbed-ILP-gaussian,groupMass,2.0,0.8205608742544326
+benchmark,benchmark bids,benchmark-bids-0,FIRM,maxPairProb,0.3,0.6943571386392258
+benchmark,benchmark bids,benchmark-bids-0,FIRM,maxPairProb,0.5,0.8038524654706971
+benchmark,benchmark bids,benchmark-bids-0,FIRM,maxPairProb,0.7,0.8399056115101289
+benchmark,benchmark bids,benchmark-bids-0,FIRM,maxPairProb,0.9,0.8653010029955893
+benchmark,benchmark bids,benchmark-bids-0,FIRM,maxPairProb,1.0,0.8732522877113723
+benchmark,benchmark bids,benchmark-bids-0,FIRM,manipulationGain,0.2,0.6430527986277139
+benchmark,benchmark bids,benchmark-bids-0,FIRM,manipulationGain,0.4,0.7734375209377436
+benchmark,benchmark bids,benchmark-bids-0,FIRM,manipulationGain,0.6,0.8732522877113723
+benchmark,benchmark bids,benchmark-bids-0,FIRM,manipulationGain,0.8,0.8732522877113723
+benchmark,benchmark bids,benchmark-bids-0,FIRM,groupMass,0.75,0.7012069895252087
+benchmark,benchmark bids,benchmark-bids-0,FIRM,groupMass,1.0,0.7807421304245176
+benchmark,benchmark bids,benchmark-bids-0,FIRM,groupMass,1.25,0.8419872535790739
+benchmark,benchmark bids,benchmark-bids-0,FIRM,groupMass,1.5,0.8670679551546522
+benchmark,benchmark bids,benchmark-bids-0,FIRM,groupMass,2.0,0.8732522877113723
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,maxPairProb,0.3,0.5471797316464464
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,maxPairProb,0.5,0.6344763367267814
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,maxPairProb,0.7,0.7151525151376339
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,maxPairProb,0.9,0.7937380324949657
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,maxPairProb,1.0,0.8757898629121751
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,manipulationGain,0.2,0.5378864237670281
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,manipulationGain,0.4,0.6647750624317234
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,manipulationGain,0.6,0.758250467288339
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,manipulationGain,0.8,0.8757898629121751
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,groupMass,0.75,0.6050640959381762
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,groupMass,1.0,0.6961622167230274
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,groupMass,1.25,0.7979989536654413
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,groupMass,1.5,0.8757898629121751
+benchmark,benchmark bids,benchmark-bids-0,perturbed-ILP-gaussian,groupMass,2.0,0.8757898629121751
+benchmark,benchmark bids,benchmark-bids-1,FIRM,maxPairProb,0.3,0.668727734072769
+benchmark,benchmark bids,benchmark-bids-1,FIRM,maxPairProb,0.5,0.7508780252329919
+benchmark,benchmark bids,benchmark-bids-1,FIRM,maxPairProb,0.7,0.7999117914751817
+benchmark,benchmark bids,benchmark-bids-1,FIRM,maxPairProb,0.9,0.8297831268246811
+benchmark,benchmark bids,benchmark-bids-1,FIRM,maxPairProb,1.0,0.8414309742793369
+benchmark,benchmark bids,benchmark-bids-1,FIRM,manipulationGain,0.2,0.6150772244973293
+benchmark,benchmark bids,benchmark-bids-1,FIRM,manipulationGain,0.4,0.7267197922102877
+benchmark,benchmark bids,benchmark-bids-1,FIRM,manipulationGain,0.6,0.7866164668792426
+benchmark,benchmark bids,benchmark-bids-1,FIRM,manipulationGain,0.8,0.8209139914062942
+benchmark,benchmark bids,benchmark-bids-1,FIRM,groupMass,0.75,0.6500758569162316
+benchmark,benchmark bids,benchmark-bids-1,FIRM,groupMass,1.0,0.7336195899679617
+benchmark,benchmark bids,benchmark-bids-1,FIRM,groupMass,1.25,0.7837405698138149
+benchmark,benchmark bids,benchmark-bids-1,FIRM,groupMass,1.5,0.8414309742793369
+benchmark,benchmark bids,benchmark-bids-1,FIRM,groupMass,2.0,0.8414309742793369
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,maxPairProb,0.3,0.5141880872323065
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,maxPairProb,0.5,0.6068085300546793
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,maxPairProb,0.7,0.6861608221918469
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,maxPairProb,0.9,0.7613231720073708
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,maxPairProb,1.0,0.8414925319929724
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,manipulationGain,0.2,0.5213727872969562
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,manipulationGain,0.4,0.6259015727679199
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,manipulationGain,0.6,0.7064368456586697
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,manipulationGain,0.8,0.7862300511500316
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,groupMass,0.75,0.5869856260851094
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,groupMass,1.0,0.6593186707901015
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,groupMass,1.25,0.7350217569352335
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,groupMass,1.5,0.8414925319929724
+benchmark,benchmark bids,benchmark-bids-1,perturbed-ILP-gaussian,groupMass,2.0,0.8414925319929724
+benchmark,benchmark bids,benchmark-bids-2,FIRM,maxPairProb,0.3,0.6791019050974897
+benchmark,benchmark bids,benchmark-bids-2,FIRM,maxPairProb,0.5,0.7647265756149074
+benchmark,benchmark bids,benchmark-bids-2,FIRM,maxPairProb,0.7,0.8161142542134519
+benchmark,benchmark bids,benchmark-bids-2,FIRM,maxPairProb,0.9,0.8424445393096157
+benchmark,benchmark bids,benchmark-bids-2,FIRM,maxPairProb,1.0,0.8534494310150703
+benchmark,benchmark bids,benchmark-bids-2,FIRM,manipulationGain,0.2,0.6279280802315681
+benchmark,benchmark bids,benchmark-bids-2,FIRM,manipulationGain,0.4,0.7783728676805413
+benchmark,benchmark bids,benchmark-bids-2,FIRM,manipulationGain,0.6,0.8426717789613507
+benchmark,benchmark bids,benchmark-bids-2,FIRM,manipulationGain,0.8,0.8534494310150703
+benchmark,benchmark bids,benchmark-bids-2,FIRM,groupMass,0.75,0.6565193793614671
+benchmark,benchmark bids,benchmark-bids-2,FIRM,groupMass,1.0,0.7213472391756411
+benchmark,benchmark bids,benchmark-bids-2,FIRM,groupMass,1.25,0.78054601570902
+benchmark,benchmark bids,benchmark-bids-2,FIRM,groupMass,1.5,0.8304592488278926
+benchmark,benchmark bids,benchmark-bids-2,FIRM,groupMass,2.0,0.8534494310150703
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,maxPairProb,0.3,0.5406322195595666
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,maxPairProb,0.5,0.6173718863027873
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,maxPairProb,0.7,0.6920982558291382
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,maxPairProb,0.9,0.7660416764378175
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,maxPairProb,1.0,0.850790853506756
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,manipulationGain,0.2,0.5283815268146129
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,manipulationGain,0.4,0.6618712911803193
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,manipulationGain,0.6,0.8126821526661375
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,manipulationGain,0.8,0.850790853506756
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,groupMass,0.75,0.5773482833688037
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,groupMass,1.0,0.6477804274338927
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,groupMass,1.25,0.7221257144589236
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,groupMass,1.5,0.7964710014839544
+benchmark,benchmark bids,benchmark-bids-2,perturbed-ILP-gaussian,groupMass,2.0,0.850790853506756
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,maxPairProb,0.3,0.8232164936941888
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,maxPairProb,0.5,0.8687089140603711
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,maxPairProb,0.7,0.8871912147232013
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,maxPairProb,0.9,0.9011151598080475
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,maxPairProb,1.0,0.9054248522290901
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,manipulationGain,0.2,0.7752264954457719
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,manipulationGain,0.4,0.8499446896247772
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,manipulationGain,0.6,0.8816390096087376
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,manipulationGain,0.8,0.8985857036637827
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,groupMass,0.75,0.7955699942229792
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,groupMass,1.0,0.8343282063534011
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,groupMass,1.25,0.8582859675902711
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,groupMass,1.5,0.8735033475640067
+benchmark,benchmark mixed,benchmark-mixed-0,FIRM,groupMass,2.0,0.8972520922996559
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,maxPairProb,0.3,0.5825432946114402
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,maxPairProb,0.5,0.679080599304494
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,maxPairProb,0.7,0.7517851696858058
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,maxPairProb,0.9,0.8244897400671175
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,maxPairProb,1.0,0.9059285298101925
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,manipulationGain,0.2,0.53269420310932
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,manipulationGain,0.4,0.6470905883367168
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,manipulationGain,0.6,0.7474921379109093
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,manipulationGain,0.8,0.8478936874851017
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,groupMass,0.75,0.5778924483746752
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,groupMass,1.0,0.6333396759083625
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,groupMass,1.25,0.68998943224569
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,groupMass,1.5,0.7470357672310266
+benchmark,benchmark mixed,benchmark-mixed-0,perturbed-ILP-gaussian,groupMass,2.0,0.8636141081157555
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,maxPairProb,0.3,0.808520950384018
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,maxPairProb,0.5,0.8548147275834146
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,maxPairProb,0.7,0.8743691847896551
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,maxPairProb,0.9,0.8890770779821461
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,maxPairProb,1.0,0.8964502473531073
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,manipulationGain,0.2,nan
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,manipulationGain,0.4,0.8371500311240023
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,manipulationGain,0.6,0.8658651739648633
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,manipulationGain,0.8,0.8964502473531073
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,groupMass,0.75,0.7821986244377389
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,groupMass,1.0,0.8190466455459035
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,groupMass,1.25,0.8403387867462598
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,groupMass,1.5,0.8539137045442536
+benchmark,benchmark mixed,benchmark-mixed-1,FIRM,groupMass,2.0,0.8742402403069927
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,maxPairProb,0.3,0.5623037158679902
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,maxPairProb,0.5,0.6475373530790525
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,maxPairProb,0.7,0.7301628169170293
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,maxPairProb,0.9,0.8127882807550063
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,maxPairProb,1.0,0.8941862442252234
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,manipulationGain,0.2,0.5347043792740219
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,manipulationGain,0.4,0.6307825679023322
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,manipulationGain,0.6,0.7105368766262482
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,manipulationGain,0.8,0.7902911853501642
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,groupMass,0.75,0.5514771468382424
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,groupMass,1.0,0.5970553195671028
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,groupMass,1.25,0.6450585891639132
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,groupMass,1.5,0.6966995040626488
+benchmark,benchmark mixed,benchmark-mixed-1,perturbed-ILP-gaussian,groupMass,2.0,0.7999813338601199
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,maxPairProb,0.3,0.7997658562635368
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,maxPairProb,0.5,0.855793962095263
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,maxPairProb,0.7,0.878190892662972
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,maxPairProb,0.9,0.8935603853852911
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,maxPairProb,1.0,0.8995827361571921
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,manipulationGain,0.2,0.7650637270912198
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,manipulationGain,0.4,0.8410902898729182
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,manipulationGain,0.6,0.8686304706171252
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,manipulationGain,0.8,0.8857766621712254
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,groupMass,0.75,0.7920417305921745
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,groupMass,1.0,0.8289021165171425
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,groupMass,1.25,0.8500743037828131
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,groupMass,1.5,0.8637898160485414
+benchmark,benchmark mixed,benchmark-mixed-2,FIRM,groupMass,2.0,0.8880901801988962
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,maxPairProb,0.3,0.5714537788470875
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,maxPairProb,0.5,0.6554706745943166
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,maxPairProb,0.7,0.7412248135747206
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,maxPairProb,0.9,0.8269789525551245
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,maxPairProb,1.0,0.8984877983800752
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,manipulationGain,0.2,0.5526234987404988
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,manipulationGain,0.4,0.656957079669977
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,manipulationGain,0.6,0.736321694569488
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,manipulationGain,0.8,0.8156863094689992
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,groupMass,0.75,0.5814853972124538
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,groupMass,1.0,0.6384520313343346
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,groupMass,1.25,0.6937293512400837
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,groupMass,1.5,0.748843667142522
+benchmark,benchmark mixed,benchmark-mixed-2,perturbed-ILP-gaussian,groupMass,2.0,0.8558132175721659
+empirical,preflib1,preflib1,PLRA,maxPairProb,0.3,nan
+empirical,preflib1,preflib1,PLRA,maxPairProb,0.5,0.8302469135802469
+empirical,preflib1,preflib1,PLRA,maxPairProb,0.7,0.9141975308641975
+empirical,preflib1,preflib1,PLRA,maxPairProb,0.9,0.9722222222222221
+empirical,preflib1,preflib1,PLRA,maxPairProb,1.0,1.0
+empirical,preflib1,preflib1,PLRA,manipulationGain,0.2,0.6991181657848327
+empirical,preflib1,preflib1,PLRA,manipulationGain,0.4,0.8302469135802469
+empirical,preflib1,preflib1,PLRA,manipulationGain,0.6,0.9774774774774775
+empirical,preflib1,preflib1,PLRA,manipulationGain,0.8,1.0
+empirical,preflib1,preflib1,PLRA,groupMass,0.75,nan
+empirical,preflib1,preflib1,PLRA,groupMass,1.0,0.7241301907968575
+empirical,preflib1,preflib1,PLRA,groupMass,1.25,0.812928669410151
+empirical,preflib1,preflib1,PLRA,groupMass,1.5,0.9080246913580247
+empirical,preflib1,preflib1,PLRA,groupMass,2.0,1.0
+empirical,preflib1,preflib1,PM-Q,maxPairProb,0.3,0.6511891064158275
+empirical,preflib1,preflib1,PM-Q,maxPairProb,0.5,0.7866196989683396
+empirical,preflib1,preflib1,PM-Q,maxPairProb,0.7,0.8710654948155963
+empirical,preflib1,preflib1,PM-Q,maxPairProb,0.9,0.9514322112089757
+empirical,preflib1,preflib1,PM-Q,maxPairProb,1.0,0.9998905983195174
+empirical,preflib1,preflib1,PM-Q,manipulationGain,0.2,nan
+empirical,preflib1,preflib1,PM-Q,manipulationGain,0.4,0.8035176714846846
+empirical,preflib1,preflib1,PM-Q,manipulationGain,0.6,0.9524411854164098
+empirical,preflib1,preflib1,PM-Q,manipulationGain,0.8,0.9998905983195174
+empirical,preflib1,preflib1,PM-Q,groupMass,0.75,nan
+empirical,preflib1,preflib1,PM-Q,groupMass,1.0,0.7146523179106523
+empirical,preflib1,preflib1,PM-Q,groupMass,1.25,0.7951455556069253
+empirical,preflib1,preflib1,PM-Q,groupMass,1.5,0.8580692133186444
+empirical,preflib1,preflib1,PM-Q,groupMass,2.0,0.9913314809990288
+empirical,preflib1,preflib1,PM-E,maxPairProb,0.3,nan
+empirical,preflib1,preflib1,PM-E,maxPairProb,0.5,0.7516875314239153
+empirical,preflib1,preflib1,PM-E,maxPairProb,0.7,0.8405335482409199
+empirical,preflib1,preflib1,PM-E,maxPairProb,0.9,0.9265673832490853
+empirical,preflib1,preflib1,PM-E,maxPairProb,1.0,0.9966132683944883
+empirical,preflib1,preflib1,PM-E,manipulationGain,0.2,nan
+empirical,preflib1,preflib1,PM-E,manipulationGain,0.4,0.7958137186215923
+empirical,preflib1,preflib1,PM-E,manipulationGain,0.6,0.9381802625038235
+empirical,preflib1,preflib1,PM-E,manipulationGain,0.8,0.9966132683944883
+empirical,preflib1,preflib1,PM-E,groupMass,0.75,nan
+empirical,preflib1,preflib1,PM-E,groupMass,1.0,0.7046380962378297
+empirical,preflib1,preflib1,PM-E,groupMass,1.25,0.7891294989641202
+empirical,preflib1,preflib1,PM-E,groupMass,1.5,0.858760286336031
+empirical,preflib1,preflib1,PM-E,groupMass,2.0,0.992340486276374
+empirical,preflib2,preflib2,PLRA,maxPairProb,0.3,nan
+empirical,preflib2,preflib2,PLRA,maxPairProb,0.5,0.8369565217391305
+empirical,preflib2,preflib2,PLRA,maxPairProb,0.7,0.9313405797101447
+empirical,preflib2,preflib2,PLRA,maxPairProb,0.9,0.9809782608695652
+empirical,preflib2,preflib2,PLRA,maxPairProb,1.0,1.0
+empirical,preflib2,preflib2,PLRA,manipulationGain,0.2,nan
+empirical,preflib2,preflib2,PLRA,manipulationGain,0.4,0.763768115942029
+empirical,preflib2,preflib2,PLRA,manipulationGain,0.6,0.8905797101449275
+empirical,preflib2,preflib2,PLRA,manipulationGain,0.8,0.9580917874396134
+empirical,preflib2,preflib2,PLRA,groupMass,0.75,nan
+empirical,preflib2,preflib2,PLRA,groupMass,1.0,0.6998792270531401
+empirical,preflib2,preflib2,PLRA,groupMass,1.25,0.7759661835748792
+empirical,preflib2,preflib2,PLRA,groupMass,1.5,0.9338485054347825
+empirical,preflib2,preflib2,PLRA,groupMass,2.0,1.0
+empirical,preflib2,preflib2,PM-Q,maxPairProb,0.3,0.6221415075200045
+empirical,preflib2,preflib2,PM-Q,maxPairProb,0.5,0.7812837342609545
+empirical,preflib2,preflib2,PM-Q,maxPairProb,0.7,0.8670030348107094
+empirical,preflib2,preflib2,PM-Q,maxPairProb,0.9,0.9466417315263749
+empirical,preflib2,preflib2,PM-Q,maxPairProb,1.0,0.999649579916
+empirical,preflib2,preflib2,PM-Q,manipulationGain,0.2,0.6329575747712055
+empirical,preflib2,preflib2,PM-Q,manipulationGain,0.4,0.790785559641051
+empirical,preflib2,preflib2,PM-Q,manipulationGain,0.6,0.937319773778105
+empirical,preflib2,preflib2,PM-Q,manipulationGain,0.8,0.999649579916
+empirical,preflib2,preflib2,PM-Q,groupMass,0.75,nan
+empirical,preflib2,preflib2,PM-Q,groupMass,1.0,0.6951440535592879
+empirical,preflib2,preflib2,PM-Q,groupMass,1.25,0.7993744329149065
+empirical,preflib2,preflib2,PM-Q,groupMass,1.5,0.9054525667996778
+empirical,preflib2,preflib2,PM-Q,groupMass,2.0,0.999649579916
+empirical,preflib2,preflib2,PM-E,maxPairProb,0.3,nan
+empirical,preflib2,preflib2,PM-E,maxPairProb,0.5,0.7229517668275581
+empirical,preflib2,preflib2,PM-E,maxPairProb,0.7,0.8289033461460477
+empirical,preflib2,preflib2,PM-E,maxPairProb,0.9,0.9144240033251051
+empirical,preflib2,preflib2,PM-E,maxPairProb,1.0,0.9938878436263741
+empirical,preflib2,preflib2,PM-E,manipulationGain,0.2,nan
+empirical,preflib2,preflib2,PM-E,manipulationGain,0.4,0.7774691017047218
+empirical,preflib2,preflib2,PM-E,manipulationGain,0.6,0.9351463030581361
+empirical,preflib2,preflib2,PM-E,manipulationGain,0.8,0.9938878436263741
+empirical,preflib2,preflib2,PM-E,groupMass,0.75,nan
+empirical,preflib2,preflib2,PM-E,groupMass,1.0,0.687908482073686
+empirical,preflib2,preflib2,PM-E,groupMass,1.25,0.7988359424623187
+empirical,preflib2,preflib2,PM-E,groupMass,1.5,0.9166929738943916
+empirical,preflib2,preflib2,PM-E,groupMass,2.0,0.9938878436263741
+empirical,preflib3,preflib3,PLRA,maxPairProb,0.3,nan
+empirical,preflib3,preflib3,PLRA,maxPairProb,0.5,0.8468819599109132
+empirical,preflib3,preflib3,PLRA,maxPairProb,0.7,0.9278953229398657
+empirical,preflib3,preflib3,PLRA,maxPairProb,0.9,0.9781551596139568
+empirical,preflib3,preflib3,PLRA,maxPairProb,1.0,1.0
+empirical,preflib3,preflib3,PLRA,manipulationGain,0.2,nan
+empirical,preflib3,preflib3,PLRA,manipulationGain,0.4,0.8468819599109132
+empirical,preflib3,preflib3,PLRA,manipulationGain,0.6,0.9353881641743557
+empirical,preflib3,preflib3,PLRA,manipulationGain,0.8,1.0
+empirical,preflib3,preflib3,PLRA,groupMass,0.75,nan
+empirical,preflib3,preflib3,PLRA,groupMass,1.0,0.7298440979955456
+empirical,preflib3,preflib3,PLRA,groupMass,1.25,0.7956570155902003
+empirical,preflib3,preflib3,PLRA,groupMass,1.5,0.8468819599109132
+empirical,preflib3,preflib3,PLRA,groupMass,2.0,0.9795204621380846
+empirical,preflib3,preflib3,PM-Q,maxPairProb,0.3,0.6707761176413568
+empirical,preflib3,preflib3,PM-Q,maxPairProb,0.5,0.8145967904795294
+empirical,preflib3,preflib3,PM-Q,maxPairProb,0.7,0.8898604423827146
+empirical,preflib3,preflib3,PM-Q,maxPairProb,0.9,0.9595417982683305
+empirical,preflib3,preflib3,PM-Q,maxPairProb,1.0,0.9998462494315159
+empirical,preflib3,preflib3,PM-Q,manipulationGain,0.2,nan
+empirical,preflib3,preflib3,PM-Q,manipulationGain,0.4,0.7897543912355509
+empirical,preflib3,preflib3,PM-Q,manipulationGain,0.6,0.9311075082589662
+empirical,preflib3,preflib3,PM-Q,manipulationGain,0.8,0.9998462494315159
+empirical,preflib3,preflib3,PM-Q,groupMass,0.75,nan
+empirical,preflib3,preflib3,PM-Q,groupMass,1.0,0.7077933819110009
+empirical,preflib3,preflib3,PM-Q,groupMass,1.25,0.7810763626286532
+empirical,preflib3,preflib3,PM-Q,groupMass,1.5,0.8475129829570075
+empirical,preflib3,preflib3,PM-Q,groupMass,2.0,0.9957970625331332
+empirical,preflib3,preflib3,PM-E,maxPairProb,0.3,0.6582771362635074
+empirical,preflib3,preflib3,PM-E,maxPairProb,0.5,0.7957760375731684
+empirical,preflib3,preflib3,PM-E,maxPairProb,0.7,0.8777920853402748
+empirical,preflib3,preflib3,PM-E,maxPairProb,0.9,0.9424201939137177
+empirical,preflib3,preflib3,PM-E,maxPairProb,1.0,0.9963297954604389
+empirical,preflib3,preflib3,PM-E,manipulationGain,0.2,nan
+empirical,preflib3,preflib3,PM-E,manipulationGain,0.4,0.77717783610504
+empirical,preflib3,preflib3,PM-E,manipulationGain,0.6,0.9162250858069937
+empirical,preflib3,preflib3,PM-E,manipulationGain,0.8,0.9963297954604389
+empirical,preflib3,preflib3,PM-E,groupMass,0.75,nan
+empirical,preflib3,preflib3,PM-E,groupMass,1.0,0.6958575217002833
+empirical,preflib3,preflib3,PM-E,groupMass,1.25,0.766450092714809
+empirical,preflib3,preflib3,PM-E,groupMass,1.5,0.8407469781932836
+empirical,preflib3,preflib3,PM-E,groupMass,2.0,0.9947701270602344
+empirical,aamas2016,aamas2016,PLRA,maxPairProb,0.3,nan
+empirical,aamas2016,aamas2016,PLRA,maxPairProb,0.5,0.811024678111588
+empirical,aamas2016,aamas2016,PLRA,maxPairProb,0.7,0.9071351931330462
+empirical,aamas2016,aamas2016,PLRA,maxPairProb,0.9,0.971441344778254
+empirical,aamas2016,aamas2016,PLRA,maxPairProb,1.0,1.0
+empirical,aamas2016,aamas2016,PLRA,manipulationGain,0.2,nan
+empirical,aamas2016,aamas2016,PLRA,manipulationGain,0.4,0.7465665236051503
+empirical,aamas2016,aamas2016,PLRA,manipulationGain,0.6,0.8649141630901287
+empirical,aamas2016,aamas2016,PLRA,manipulationGain,0.8,0.9404864091559371
+empirical,aamas2016,aamas2016,PLRA,groupMass,0.75,nan
+empirical,aamas2016,aamas2016,PLRA,groupMass,1.0,0.6966559370529328
+empirical,aamas2016,aamas2016,PLRA,groupMass,1.25,0.7573095493562232
+empirical,aamas2016,aamas2016,PLRA,groupMass,1.5,0.811024678111588
+empirical,aamas2016,aamas2016,PLRA,groupMass,2.0,0.9071351931330472
+empirical,aamas2016,aamas2016,PM-Q,maxPairProb,0.3,0.6299931279197533
+empirical,aamas2016,aamas2016,PM-Q,maxPairProb,0.5,0.7595815858332896
+empirical,aamas2016,aamas2016,PM-Q,maxPairProb,0.7,0.8425184943838611
+empirical,aamas2016,aamas2016,PM-Q,maxPairProb,0.9,0.9368428160367832
+empirical,aamas2016,aamas2016,PM-Q,maxPairProb,1.0,0.9994699073804637
+empirical,aamas2016,aamas2016,PM-Q,manipulationGain,0.2,nan
+empirical,aamas2016,aamas2016,PM-Q,manipulationGain,0.4,0.7134633468085717
+empirical,aamas2016,aamas2016,PM-Q,manipulationGain,0.6,0.8206041389650791
+empirical,aamas2016,aamas2016,PM-Q,manipulationGain,0.8,0.9133135130794531
+empirical,aamas2016,aamas2016,PM-Q,groupMass,0.75,nan
+empirical,aamas2016,aamas2016,PM-Q,groupMass,1.0,0.6651708790601448
+empirical,aamas2016,aamas2016,PM-Q,groupMass,1.25,0.7307261386869761
+empirical,aamas2016,aamas2016,PM-Q,groupMass,1.5,0.788118632889519
+empirical,aamas2016,aamas2016,PM-Q,groupMass,2.0,0.8912922433042298
+empirical,aamas2016,aamas2016,PM-E,maxPairProb,0.3,0.6076198531972941
+empirical,aamas2016,aamas2016,PM-E,maxPairProb,0.5,0.7326748511171615
+empirical,aamas2016,aamas2016,PM-E,maxPairProb,0.7,0.8171972611608653
+empirical,aamas2016,aamas2016,PM-E,maxPairProb,0.9,0.9064009217770114
+empirical,aamas2016,aamas2016,PM-E,maxPairProb,1.0,0.9932376798141027
+empirical,aamas2016,aamas2016,PM-E,manipulationGain,0.2,nan
+empirical,aamas2016,aamas2016,PM-E,manipulationGain,0.4,0.6891403653556533
+empirical,aamas2016,aamas2016,PM-E,manipulationGain,0.6,0.7952726704934892
+empirical,aamas2016,aamas2016,PM-E,manipulationGain,0.8,0.8947347042411034
+empirical,aamas2016,aamas2016,PM-E,groupMass,0.75,nan
+empirical,aamas2016,aamas2016,PM-E,groupMass,1.0,0.6431051301999268
+empirical,aamas2016,aamas2016,PM-E,groupMass,1.25,0.7105946738196044
+empirical,aamas2016,aamas2016,PM-E,groupMass,1.5,0.7657540864263835
+empirical,aamas2016,aamas2016,PM-E,groupMass,2.0,0.8827104040675423
+empirical,aamas2015,aamas2015,PLRA,maxPairProb,0.3,nan
+empirical,aamas2015,aamas2015,PLRA,maxPairProb,0.5,0.8321234119782214
+empirical,aamas2015,aamas2015,PLRA,maxPairProb,0.7,0.916733212341197
+empirical,aamas2015,aamas2015,PLRA,maxPairProb,0.9,0.9741984271022377
+empirical,aamas2015,aamas2015,PLRA,maxPairProb,1.0,1.0
+empirical,aamas2015,aamas2015,PLRA,manipulationGain,0.2,nan
+empirical,aamas2015,aamas2015,PLRA,manipulationGain,0.4,0.7721234119782215
+empirical,aamas2015,aamas2015,PLRA,manipulationGain,0.6,0.8796370235934663
+empirical,aamas2015,aamas2015,PLRA,manipulationGain,0.8,0.9663457744811805
+empirical,aamas2015,aamas2015,PLRA,groupMass,0.75,nan
+empirical,aamas2015,aamas2015,PLRA,groupMass,1.0,0.7215486993345432
+empirical,aamas2015,aamas2015,PLRA,groupMass,1.25,0.7821234119782214
+empirical,aamas2015,aamas2015,PLRA,groupMass,1.5,0.8321234119782214
+empirical,aamas2015,aamas2015,PLRA,groupMass,2.0,0.9758110254083485
+empirical,aamas2015,aamas2015,PM-Q,maxPairProb,0.3,0.6511141533181246
+empirical,aamas2015,aamas2015,PM-Q,maxPairProb,0.5,0.7782356998332058
+empirical,aamas2015,aamas2015,PM-Q,maxPairProb,0.7,0.8509927028272747
+empirical,aamas2015,aamas2015,PM-Q,maxPairProb,0.9,0.9347205622560678
+empirical,aamas2015,aamas2015,PM-Q,maxPairProb,1.0,0.9991961023391748
+empirical,aamas2015,aamas2015,PM-Q,manipulationGain,0.2,nan
+empirical,aamas2015,aamas2015,PM-Q,manipulationGain,0.4,0.7531053325332193
+empirical,aamas2015,aamas2015,PM-Q,manipulationGain,0.6,0.8811784457569637
+empirical,aamas2015,aamas2015,PM-Q,manipulationGain,0.8,0.9905066579692805
+empirical,aamas2015,aamas2015,PM-Q,groupMass,0.75,0.6171138174897455
+empirical,aamas2015,aamas2015,PM-Q,groupMass,1.0,0.703993955828255
+empirical,aamas2015,aamas2015,PM-Q,groupMass,1.25,0.7952472836644622
+empirical,aamas2015,aamas2015,PM-Q,groupMass,1.5,0.8633500666904941
+empirical,aamas2015,aamas2015,PM-Q,groupMass,2.0,0.9885947313062355
+empirical,aamas2015,aamas2015,PM-E,maxPairProb,0.3,0.628667123695504
+empirical,aamas2015,aamas2015,PM-E,maxPairProb,0.5,0.7492650673607034
+empirical,aamas2015,aamas2015,PM-E,maxPairProb,0.7,0.8280329120974144
+empirical,aamas2015,aamas2015,PM-E,maxPairProb,0.9,0.9046123981521635
+empirical,aamas2015,aamas2015,PM-E,maxPairProb,1.0,0.9885186987446423
+empirical,aamas2015,aamas2015,PM-E,manipulationGain,0.2,nan
+empirical,aamas2015,aamas2015,PM-E,manipulationGain,0.4,0.7399508897353902
+empirical,aamas2015,aamas2015,PM-E,manipulationGain,0.6,0.8716980279783608
+empirical,aamas2015,aamas2015,PM-E,manipulationGain,0.8,0.9823402357131691
+empirical,aamas2015,aamas2015,PM-E,groupMass,0.75,nan
+empirical,aamas2015,aamas2015,PM-E,groupMass,1.0,0.6898478590494513
+empirical,aamas2015,aamas2015,PM-E,groupMass,1.25,0.7976112651218847
+empirical,aamas2015,aamas2015,PM-E,groupMass,1.5,0.8808553388786302
+empirical,aamas2015,aamas2015,PM-E,groupMass,2.0,0.9885186987446423
+empirical,iclr2018,iclr2018,PLRA,maxPairProb,0.3,nan
+empirical,iclr2018,iclr2018,PLRA,maxPairProb,0.5,0.9087817432290072
+empirical,iclr2018,iclr2018,PLRA,maxPairProb,0.7,0.9526726888208061
+empirical,iclr2018,iclr2018,PLRA,maxPairProb,0.9,0.9850466804952989
+empirical,iclr2018,iclr2018,PLRA,maxPairProb,1.0,1.0
+empirical,iclr2018,iclr2018,PLRA,manipulationGain,0.2,nan
+empirical,iclr2018,iclr2018,PLRA,manipulationGain,0.4,0.8791062639631165
+empirical,iclr2018,iclr2018,PLRA,manipulationGain,0.6,0.9330469912666869
+empirical,iclr2018,iclr2018,PLRA,manipulationGain,0.8,0.9692709101022345
+empirical,iclr2018,iclr2018,PLRA,groupMass,0.75,nan
+empirical,iclr2018,iclr2018,PLRA,groupMass,1.0,0.854244822883423
+empirical,iclr2018,iclr2018,PLRA,groupMass,1.25,0.8840521771740983
+empirical,iclr2018,iclr2018,PLRA,groupMass,1.5,0.9087817432290072
+empirical,iclr2018,iclr2018,PLRA,groupMass,2.0,0.9461307896361
+empirical,iclr2018,iclr2018,PM-Q,maxPairProb,0.3,nan
+empirical,iclr2018,iclr2018,PM-Q,maxPairProb,0.5,0.7900237234968303
+empirical,iclr2018,iclr2018,PM-Q,maxPairProb,0.7,0.8313407550162742
+empirical,iclr2018,iclr2018,PM-Q,maxPairProb,0.9,0.8653932410475332
+empirical,iclr2018,iclr2018,PM-Q,maxPairProb,1.0,0.9877946871030574
+empirical,iclr2018,iclr2018,PM-Q,manipulationGain,0.2,nan
+empirical,iclr2018,iclr2018,PM-Q,manipulationGain,0.4,0.7600269764811424
+empirical,iclr2018,iclr2018,PM-Q,manipulationGain,0.6,0.812177985295446
+empirical,iclr2018,iclr2018,PM-Q,manipulationGain,0.8,0.847215316277751
+empirical,iclr2018,iclr2018,PM-Q,groupMass,0.75,nan
+empirical,iclr2018,iclr2018,PM-Q,groupMass,1.0,0.7403590044808643
+empirical,iclr2018,iclr2018,PM-Q,groupMass,1.25,0.7673873227473609
+empirical,iclr2018,iclr2018,PM-Q,groupMass,1.5,0.7910132489572091
+empirical,iclr2018,iclr2018,PM-Q,groupMass,2.0,0.8276166703072041
+empirical,iclr2018,iclr2018,PM-E,maxPairProb,0.3,nan
+empirical,iclr2018,iclr2018,PM-E,maxPairProb,0.5,nan
+empirical,iclr2018,iclr2018,PM-E,maxPairProb,0.7,0.7465454379080843
+empirical,iclr2018,iclr2018,PM-E,maxPairProb,0.9,0.789231595408006
+empirical,iclr2018,iclr2018,PM-E,maxPairProb,1.0,0.9561344584214311
+empirical,iclr2018,iclr2018,PM-E,manipulationGain,0.2,nan
+empirical,iclr2018,iclr2018,PM-E,manipulationGain,0.4,nan
+empirical,iclr2018,iclr2018,PM-E,manipulationGain,0.6,0.7206573444361211
+empirical,iclr2018,iclr2018,PM-E,manipulationGain,0.8,0.7562339441945679
+empirical,iclr2018,iclr2018,PM-E,groupMass,0.75,nan
+empirical,iclr2018,iclr2018,PM-E,groupMass,1.0,nan
+empirical,iclr2018,iclr2018,PM-E,groupMass,1.25,nan
+empirical,iclr2018,iclr2018,PM-E,groupMass,1.5,nan
+empirical,iclr2018,iclr2018,PM-E,groupMass,2.0,0.7464201802235431
+empirical,preflib1,preflib1,FIRM,maxPairProb,0.3,nan
+empirical,preflib1,preflib1,FIRM,maxPairProb,0.5,nan
+empirical,preflib1,preflib1,FIRM,maxPairProb,0.7,0.8607181675139192
+empirical,preflib1,preflib1,FIRM,maxPairProb,0.9,0.9380858853081075
+empirical,preflib1,preflib1,FIRM,maxPairProb,1.0,0.9670781893004116
+empirical,preflib1,preflib1,FIRM,manipulationGain,0.2,nan
+empirical,preflib1,preflib1,FIRM,manipulationGain,0.4,0.9670781893004116
+empirical,preflib1,preflib1,FIRM,manipulationGain,0.6,0.9670781893004116
+empirical,preflib1,preflib1,FIRM,manipulationGain,0.8,0.9670781893004116
+empirical,preflib1,preflib1,FIRM,groupMass,0.75,nan
+empirical,preflib1,preflib1,FIRM,groupMass,1.0,nan
+empirical,preflib1,preflib1,FIRM,groupMass,1.25,0.8073279835390946
+empirical,preflib1,preflib1,FIRM,groupMass,1.5,0.9039052307587662
+empirical,preflib1,preflib1,FIRM,groupMass,2.0,0.9670781893004116
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,maxPairProb,0.3,nan
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,maxPairProb,0.5,0.6745469551948954
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,maxPairProb,0.7,0.7684920238590651
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,maxPairProb,0.9,0.8816553348839984
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,maxPairProb,1.0,0.9670781893004116
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,manipulationGain,0.2,0.6175102065762132
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,manipulationGain,0.4,0.7865646615883023
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,manipulationGain,0.6,0.9670781893004116
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,manipulationGain,0.8,0.9670781893004116
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,groupMass,0.75,nan
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,groupMass,1.0,0.6965920754960895
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,groupMass,1.25,0.8013575798020243
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,groupMass,1.5,0.891324861898936
+empirical,preflib1,preflib1,perturbed-ILP-gaussian,groupMass,2.0,0.9670781893004116
+empirical,preflib2,preflib2,FIRM,maxPairProb,0.3,nan
+empirical,preflib2,preflib2,FIRM,maxPairProb,0.5,0.7653126261236469
+empirical,preflib2,preflib2,FIRM,maxPairProb,0.7,0.8578968370544457
+empirical,preflib2,preflib2,FIRM,maxPairProb,0.9,0.9260230179028133
+empirical,preflib2,preflib2,FIRM,maxPairProb,1.0,0.9528985507246377
+empirical,preflib2,preflib2,FIRM,manipulationGain,0.2,nan
+empirical,preflib2,preflib2,FIRM,manipulationGain,0.4,0.789432131495228
+empirical,preflib2,preflib2,FIRM,manipulationGain,0.6,0.9528985507246377
+empirical,preflib2,preflib2,FIRM,manipulationGain,0.8,0.9528985507246377
+empirical,preflib2,preflib2,FIRM,groupMass,0.75,nan
+empirical,preflib2,preflib2,FIRM,groupMass,1.0,nan
+empirical,preflib2,preflib2,FIRM,groupMass,1.25,0.8156529547726137
+empirical,preflib2,preflib2,FIRM,groupMass,1.5,0.8969224713559449
+empirical,preflib2,preflib2,FIRM,groupMass,2.0,0.9528985507246377
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,maxPairProb,0.3,nan
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,maxPairProb,0.5,0.6470095785440614
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,maxPairProb,0.7,0.7326959020489756
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,maxPairProb,0.9,0.8541473429951691
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,maxPairProb,1.0,0.9528985507246377
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,manipulationGain,0.2,0.625359500805153
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,manipulationGain,0.4,0.7839600835175633
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,manipulationGain,0.6,0.9327033514492753
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,manipulationGain,0.8,0.9528985507246377
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,groupMass,0.75,0.6002092665788319
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,groupMass,1.0,0.7131594202898551
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,groupMass,1.25,0.8321720593191777
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,groupMass,1.5,0.925232780516958
+empirical,preflib2,preflib2,perturbed-ILP-gaussian,groupMass,2.0,0.9528985507246377
+empirical,preflib3,preflib3,FIRM,maxPairProb,0.3,0.6526222111514868
+empirical,preflib3,preflib3,FIRM,maxPairProb,0.5,0.7754133298583139
+empirical,preflib3,preflib3,FIRM,maxPairProb,0.7,0.8604436145363681
+empirical,preflib3,preflib3,FIRM,maxPairProb,0.9,0.9166342498196306
+empirical,preflib3,preflib3,FIRM,maxPairProb,1.0,0.9403246102449889
+empirical,preflib3,preflib3,FIRM,manipulationGain,0.2,0.5661016199520948
+empirical,preflib3,preflib3,FIRM,manipulationGain,0.4,0.7493202558391867
+empirical,preflib3,preflib3,FIRM,manipulationGain,0.6,0.8542816185329877
+empirical,preflib3,preflib3,FIRM,manipulationGain,0.8,0.9403246102449889
+empirical,preflib3,preflib3,FIRM,groupMass,0.75,0.6135908557323535
+empirical,preflib3,preflib3,FIRM,groupMass,1.0,0.6938733989165637
+empirical,preflib3,preflib3,FIRM,groupMass,1.25,0.7593405317602017
+empirical,preflib3,preflib3,FIRM,groupMass,1.5,0.8218349854836143
+empirical,preflib3,preflib3,FIRM,groupMass,2.0,0.9403246102449889
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,maxPairProb,0.3,0.5410694488634354
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,maxPairProb,0.5,0.657218315122345
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,maxPairProb,0.7,0.7552000343791572
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,maxPairProb,0.9,0.8531817536359696
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,maxPairProb,1.0,0.9443207126948775
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,manipulationGain,0.2,0.5347152236451373
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,manipulationGain,0.4,0.6934133442854307
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,manipulationGain,0.6,0.837960633090035
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,manipulationGain,0.8,0.9443207126948775
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,groupMass,0.75,0.5786348943598386
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,groupMass,1.0,0.6483707889491729
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,groupMass,1.25,0.7122905620195101
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,groupMass,1.5,0.7762103350898475
+empirical,preflib3,preflib3,perturbed-ILP-gaussian,groupMass,2.0,0.9181055986483372
+empirical,aamas2016,aamas2016,FIRM,maxPairProb,0.3,0.6260667290658388
+empirical,aamas2016,aamas2016,FIRM,maxPairProb,0.5,0.7362355215639066
+empirical,aamas2016,aamas2016,FIRM,maxPairProb,0.7,0.8393682178244052
+empirical,aamas2016,aamas2016,FIRM,maxPairProb,0.9,0.8988194153669004
+empirical,aamas2016,aamas2016,FIRM,maxPairProb,1.0,0.9246244635193133
+empirical,aamas2016,aamas2016,FIRM,manipulationGain,0.2,0.5646577700286123
+empirical,aamas2016,aamas2016,FIRM,manipulationGain,0.4,0.7011568836021903
+empirical,aamas2016,aamas2016,FIRM,manipulationGain,0.6,0.7938838100187767
+empirical,aamas2016,aamas2016,FIRM,manipulationGain,0.8,0.8748292464509738
+empirical,aamas2016,aamas2016,FIRM,groupMass,0.75,0.6017570337377129
+empirical,aamas2016,aamas2016,FIRM,groupMass,1.0,0.6651497074948058
+empirical,aamas2016,aamas2016,FIRM,groupMass,1.25,0.7171254598405886
+empirical,aamas2016,aamas2016,FIRM,groupMass,1.5,0.7659332223973565
+empirical,aamas2016,aamas2016,FIRM,groupMass,2.0,0.8571159942130971
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,maxPairProb,0.3,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,maxPairProb,0.5,0.6272740820219362
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,maxPairProb,0.7,0.7129604792560802
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,maxPairProb,0.9,0.7986468764902241
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,maxPairProb,1.0,0.9246727467811159
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,manipulationGain,0.2,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,manipulationGain,0.4,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,manipulationGain,0.6,0.6882560894041582
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,manipulationGain,0.8,0.7884090212362744
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,groupMass,0.75,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,groupMass,1.0,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,groupMass,1.25,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,groupMass,1.5,nan
+empirical,aamas2016,aamas2016,perturbed-ILP-gaussian,groupMass,2.0,nan
+empirical,aamas2015,aamas2015,FIRM,maxPairProb,0.3,0.6659981116584565
+empirical,aamas2015,aamas2015,FIRM,maxPairProb,0.5,0.7713121036617914
+empirical,aamas2015,aamas2015,FIRM,maxPairProb,0.7,0.860501133813399
+empirical,aamas2015,aamas2015,FIRM,maxPairProb,0.9,0.913493503716779
+empirical,aamas2015,aamas2015,FIRM,maxPairProb,1.0,0.9399711433756806
+empirical,aamas2015,aamas2015,FIRM,manipulationGain,0.2,0.589759625205757
+empirical,aamas2015,aamas2015,FIRM,manipulationGain,0.4,0.7265949608410589
+empirical,aamas2015,aamas2015,FIRM,manipulationGain,0.6,0.8330187493812903
+empirical,aamas2015,aamas2015,FIRM,manipulationGain,0.8,0.9021684588626739
+empirical,aamas2015,aamas2015,FIRM,groupMass,0.75,0.6294111909113808
+empirical,aamas2015,aamas2015,FIRM,groupMass,1.0,0.7084453172262554
+empirical,aamas2015,aamas2015,FIRM,groupMass,1.25,0.763405250865865
+empirical,aamas2015,aamas2015,FIRM,groupMass,1.5,0.8089288830615774
+empirical,aamas2015,aamas2015,FIRM,groupMass,2.0,0.9399711433756806
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,maxPairProb,0.3,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,maxPairProb,0.5,0.6414455832911845
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,maxPairProb,0.7,0.7298273630656631
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,maxPairProb,0.9,0.8182091428401417
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,maxPairProb,1.0,0.9398802177858439
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,manipulationGain,0.2,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,manipulationGain,0.4,0.6483197217180884
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,manipulationGain,0.6,0.773118068158903
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,manipulationGain,0.8,0.9132632314710356
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,groupMass,0.75,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,groupMass,1.0,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,groupMass,1.25,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,groupMass,1.5,nan
+empirical,aamas2015,aamas2015,perturbed-ILP-gaussian,groupMass,2.0,nan
+empirical,iclr2018,iclr2018,FIRM,maxPairProb,0.3,0.7860407140436299
+empirical,iclr2018,iclr2018,FIRM,maxPairProb,0.5,0.8542614463472593
+empirical,iclr2018,iclr2018,FIRM,maxPairProb,0.7,0.8869298412040002
+empirical,iclr2018,iclr2018,FIRM,maxPairProb,0.9,0.9089905965729139
+empirical,iclr2018,iclr2018,FIRM,maxPairProb,1.0,0.9345556338420334
+empirical,iclr2018,iclr2018,FIRM,manipulationGain,0.2,nan
+empirical,iclr2018,iclr2018,FIRM,manipulationGain,0.4,0.8288425919916762
+empirical,iclr2018,iclr2018,FIRM,manipulationGain,0.6,0.8737569501013052
+empirical,iclr2018,iclr2018,FIRM,manipulationGain,0.8,0.9074966165833864
+empirical,iclr2018,iclr2018,FIRM,groupMass,0.75,0.7737820142163558
+empirical,iclr2018,iclr2018,FIRM,groupMass,1.0,0.8054273026782767
+empirical,iclr2018,iclr2018,FIRM,groupMass,1.25,0.8296384168862451
+empirical,iclr2018,iclr2018,FIRM,groupMass,1.5,0.8574442290300263
+empirical,iclr2018,iclr2018,FIRM,groupMass,2.0,0.8971302248193185

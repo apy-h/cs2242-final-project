@@ -1,0 +1,56 @@
+{
+  "mode": "log",
+  "out": "/Users/prishasheth/cs2242-final-project/experiments/rq5-fair-comparison/results/failures-log",
+  "data": [
+    "adversarial",
+    "benchmark",
+    "empirical"
+  ],
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "objectives": [
+    "PLRA",
+    "PM",
+    "RAMP"
+  ],
+  "samplers": [
+    "pivotal",
+    "independent"
+  ],
+  "seed": 0,
+  "Q0": 0.5,
+  "c": 4,
+  "rho": 0.5,
+  "beta": 0.5,
+  "runs": 20,
+  "maxGraphs": 50,
+  "cs": [
+    2,
+    3,
+    4,
+    6,
+    8
+  ],
+  "rhos": [
+    0.3,
+    0.5,
+    0.7,
+    0.9,
+    1.0
+  ],
+  "keeps": [
+    1.0,
+    0.9,
+    0.85
+  ],
+  "stressSeeds": 3,
+  "stressRuns": 10,
+  "quick": false,
+  "threads": 2
+}

@@ -1,0 +1,70 @@
+{
+  "data": "adversarial",
+  "out": "experiments/rq5-fair-comparison/results/sweep-adversarial-resumed",
+  "datasets": [
+    "preflib1",
+    "preflib2",
+    "preflib3",
+    "aamas2016",
+    "aamas2015",
+    "iclr2018"
+  ],
+  "methods": [
+    "FIRM",
+    "perturbed-gaussian",
+    "perturbed-gumbel"
+  ],
+  "seed": 0,
+  "Q0s": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.85,
+    1.0
+  ],
+  "c": 4,
+  "rho": 0.5,
+  "sigmas": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.5,
+    1.0
+  ],
+  "gumbelKinds": [
+    "adversarial"
+  ],
+  "firmDraws": 1000,
+  "firmAttackDraws": 200,
+  "ilpDraws": 500,
+  "ilpAttackDraws": 100,
+  "ilpTimeLimit": 600,
+  "trials": 5,
+  "groupTrials": 5,
+  "groupSize": 3,
+  "heavyDatasets": [
+    "iclr2018"
+  ],
+  "heavyTrials": 3,
+  "reducedDatasets": [
+    "aamas2016",
+    "aamas2015"
+  ],
+  "reducedSigmas": [
+    0.05,
+    0.1,
+    0.2,
+    0.5
+  ],
+  "reducedDraws": 200,
+  "skipPerturbed": [
+    "iclr2018"
+  ],
+  "resumeFrom": "experiments/rq5-fair-comparison/results/sweep-adversarial/frontier.csv",
+  "quick": false,
+  "threads": 2
+}
