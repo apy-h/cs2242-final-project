@@ -65,7 +65,7 @@ def rejectionBound(c, ell, numRegions):
 
 def pairMasses(instance, x):
     """FIRM's pair masses: X2 = sum over 2-cycle patterns of x[p2,r1] x[p1,r2]; Xco = sum_p sum_{r~r'} x[p,r] x[p,r']."""
-    authorship = instance.conflicts().astype(float)       # [p, r]: r wrote p
+    authorship = instance.authorship().astype(float)       # [p, r]: r wrote p
     toAuthorsOf = x @ authorship.T                         # [p2, p1] = sum_{r1 wrote p1} x[p2, r1]
     np.fill_diagonal(toAuthorsOf, 0.0)
     x2 = 0.5 * float((toAuthorsOf * toAuthorsOf.T).sum())  # each unordered pattern counted twice

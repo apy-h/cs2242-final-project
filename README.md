@@ -27,6 +27,11 @@ kind of data its measures apply to:
 - **benchmark:** synthetic instances observed through text scores, bids or both;
 - **empirical:** PrefLib 1–3, AAMAS 2016, AAMAS 2015 and ICLR 2018.
 
+Four more empirical datasets load through `experiments/shared/externalDatasets.py` (`externalInstance(name)`):
+malicious bidding (28 × 56), AAMAS 2021 (526 × 667), S2ORC (2,446 × 2,483) and ICLR 2024 (7,401 × 6,221, reviewers
+built from authors). They are not committed: run `python scripts/fetchExternalData.py` (S2ORC: `... s2orc`), after
+`pip install -r requirements-external.txt` for ICLR 2024 and S2ORC. No results in `results/` use them yet.
+
 Each experiment's `results/` (small CSVs, reports and figures) is committed, so everyone has the same
 numbers. All of them come from the canonical suite, run with a full Gurobi academic license.
 

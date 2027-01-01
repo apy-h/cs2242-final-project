@@ -25,5 +25,5 @@ def ruleViolations(instance, assignment):
         # papers with no senior; coauthor pairs on one paper; pairs of authors reviewing each other
         "seniority": int((~assignment[:, isSenior(instance.seniority)].any(axis=1)).sum()),
         "coauthor": coauthorCoReviews(assignment, coauthorPairArray(instance.coauthorPairs)),
-        "twoCycle": twoCycles(assignment, conflicts.astype(np.int32)),
+        "twoCycle": twoCycles(assignment, instance.authorship().astype(np.int32)),
     }

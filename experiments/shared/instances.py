@@ -54,6 +54,7 @@ class Instance:
     authors: list = field(default_factory=list)       # authors[p] = reviewers who wrote paper p
     coauthorPairs: list = field(default_factory=list)  # (r1, r2) with r1 < r2
     realAuthorship: bool = False    # authors come from the data (ICLR's conflicts)
+    extraConflicts: np.ndarray = None  # (P x R) bool conflicts that are not authorship (AAMAS 2021), or None
     rings: list = field(default_factory=list)          # adversarial: each ring is a list of reviewers
     ringPaperAuthors: list = field(default_factory=list)  # adversarial: (paper, its ring author)
 
@@ -69,11 +70,18 @@ class Instance:
     def numRegions(self):
         return int(self.region.max()) + 1
 
-    def conflicts(self):
-        """(P x R) bool: a reviewer may not review a paper they wrote."""
+    def authorship(self):
+        """(P x R) bool: reviewer r wrote paper p. Only these pairs make coauthors and 2-cycles."""
         mask = np.zeros(self.similarity.shape, dtype=bool)
         for paper, writers in enumerate(self.authors):
             mask[paper, list(writers)] = True
+        return mask
+
+    def conflicts(self):
+        """(P x R) bool: a reviewer may not review a paper they wrote, or one they declared a conflict with."""
+        mask = self.authorship()
+        if self.extraConflicts is not None:
+            mask |= self.extraConflicts
         return mask
 
     def authoredBy(self):

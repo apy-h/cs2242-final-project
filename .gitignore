@@ -237,3 +237,6 @@ experiments/*/results/*quick*/
 # Local coding-agent state
 .claude/
 CLAUDE.md
+
+# External empirical datasets (fetched by scripts/fetchExternalData.py; never committed)
+data/external/

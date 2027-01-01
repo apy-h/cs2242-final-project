@@ -126,7 +126,7 @@ class DrawMetrics:
     def __init__(self, instance):
         self.instance = instance
         self.pairs = coauthorPairArray(instance.coauthorPairs)
-        self.authorship = sparse.csr_matrix(instance.conflicts().astype(np.int32))
+        self.authorship = sparse.csr_matrix(instance.authorship().astype(np.int32))
         self.ringPapers = instance.ringPapers()
         self.totals, self.squares, self.count = {}, {}, 0
 

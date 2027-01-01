@@ -1,0 +1,8 @@
+# Only for the external datasets (scripts/fetchExternalData.py, experiments/shared/externalDatasets.py):
+#   .venv/bin/pip install -r requirements-external.txt
+# pandas and pyarrow read ICLR 2024's parquet file, scikit-learn builds its TF-IDF scores, gdown downloads S2ORC.
+# Versions are the ones the loaders were tested with.
+pandas==3.0.5
+pyarrow==27.0.0
+scikit-learn==1.9.1
+gdown
